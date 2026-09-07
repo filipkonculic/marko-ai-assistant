@@ -63,6 +63,16 @@ def load_static_configuration(base_dir: Path) -> dict:
     return {
         "SECRET_KEY": environment.string("DJANGO_SECRET_KEY"),
         "DEBUG": environment.boolean("DJANGO_DEBUG"),
+        "DATABASES": {
+            "default": {
+                "ENGINE": "django.db.backends.postgresql",
+                "NAME": environment.string("DB_NAME"),
+                "USER": environment.string("DB_USER"),
+                "PASSWORD": environment.string("DB_PASSWORD"),
+                "HOST": environment.string("DB_HOST"),
+                "PORT": environment.integer("DB_PORT"),
+            }
+        },
         "RAG_DOCS_DIR": environment.path("RAG_DOCS_DIR"),
         "RAG_CHUNKS_PATH": environment.path("RAG_CHUNKS_PATH"),
         "RAG_INDEX_PATH": environment.path("RAG_INDEX_PATH"),

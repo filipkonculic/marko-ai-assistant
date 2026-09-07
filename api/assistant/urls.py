@@ -4,6 +4,6 @@ from assistant.views import answer_question
 
 
 urlpatterns = [
-    path("questions/", answer_question, name="answer-question"),
+    path("question/", answer_question, name="answer-question"),
 ]
 
