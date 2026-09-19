@@ -5,4 +5,3 @@ __pycache__/
 *.docx
 *.jsonl
 *.npz
-db.sqlite3

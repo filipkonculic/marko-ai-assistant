@@ -1,0 +1,74 @@
+type ErrorBody = Record<string, unknown>
+
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly body: ErrorBody,
+  ) {
+    super(typeof body.detail === 'string' ? body.detail : 'API request failed')
+    this.name = 'ApiError'
+  }
+
+  get isCsrfFailure() {
+    return this.status === 403 && this.message.toLowerCase().includes('csrf')
+  }
+}
+
+export function errorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.isCsrfFailure) return 'Bezbjednosna provjera nije uspjela. Pokušajte ponovo.'
+    if (error.status === 429) return 'Previše pokušaja. Sačekajte pa pokušajte ponovo.'
+    if (error.status >= 500 || error.status === 0) {
+      return 'Server trenutno nije dostupan. Provjerite vezu i pokušajte ponovo.'
+    }
+    return 'Zahtjev nije uspio. Pokušajte ponovo.'
+  }
+  return 'Došlo je do greške. Pokušajte ponovo.'
+}
+
+let csrfToken: string | null = null
+
+export function setCsrfToken(token: string | null) {
+  csrfToken = token
+}
+
+interface RequestOptions {
+  method?: 'GET' | 'POST'
+  body?: unknown
+}
+
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const method = options.method ?? 'GET'
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  if (method !== 'GET' && csrfToken) headers['X-CSRFToken'] = csrfToken
+
+  let response: Response
+  try {
+    response = await fetch('/api' + path, {
+      method,
+      headers,
+      credentials: 'same-origin',
+      cache: 'no-store',
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      signal: AbortSignal.timeout(15000),
+    })
+  } catch {
+    throw new ApiError(0, {})
+  }
+
+  if (response.status === 204) return undefined as T
+  let data: unknown
+  try {
+    data = await response.json()
+  } catch {
+    throw new ApiError(response.ok ? 502 : response.status, {})
+  }
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      typeof data === 'object' && data !== null ? (data as ErrorBody) : {},
+    )
+  }
+  return data as T
+}

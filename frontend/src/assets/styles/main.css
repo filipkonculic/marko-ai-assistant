@@ -1,0 +1,97 @@
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/jetbrains-mono';
+@import 'tailwindcss';
+
+/* Values from Stitch login code.html and Warm Editorial Intelligence DESIGN.md.
+   For conflicting radius names, the login HTML's actual values take precedence. */
+@theme {
+  --color-background: #f9f9f6;
+  --color-surface: #fdfbfa;
+  --color-surface-subtle: #f4f3ee;
+  --color-surface-container-lowest: #ffffff;
+  --color-primary: #12100a;
+  --color-primary-container: #27251e;
+  --color-primary-hover: #3c3930;
+  --color-on-primary: #ffffff;
+  --color-on-surface: #1a1c1b;
+  --color-secondary: #635e54;
+  --color-secondary-fixed-dim: #cdc6ba;
+  --color-secondary-container: #e9e2d5;
+  --color-border-subtle: rgba(39, 37, 30, 0.08);
+  --color-border-prominent: rgba(39, 37, 30, 0.16);
+  --color-interactive-hover: rgba(39, 37, 30, 0.04);
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  --font-sans: 'Manrope Variable', sans-serif;
+  --font-editorial: 'Newsreader Variable', serif;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+  --text-headline-lg: 28px;
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 48px;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 500;
+  --text-display-mobile: 30px;
+  --text-display-mobile--line-height: 38px;
+  --text-display-mobile--letter-spacing: -0.015em;
+  --text-display-mobile--font-weight: 500;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-lg--letter-spacing: -0.01em;
+  --text-headline-lg--font-weight: 500;
+  --text-headline-mobile: 22px;
+  --text-headline-mobile--line-height: 30px;
+  --text-headline-mobile--font-weight: 500;
+  --text-headline-sm: 16px;
+  --text-headline-sm--line-height: 24px;
+  --text-headline-sm--font-weight: 600;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22px;
+  --text-body-md--font-weight: 400;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--letter-spacing: 0.01em;
+  --text-label-md--font-weight: 600;
+  --text-code-sm: 12px;
+  --text-code-sm--line-height: 16px;
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --container-app: 76rem;
+  --container-login: 480px;
+  --container-reading: 46rem;
+  --shadow-paper: 0 1px 3px rgba(39, 37, 30, 0.05), 0 8px 24px rgba(39, 37, 30, 0.03);
+}
+
+@layer base {
+  html {
+    /* Keep the same layout width when moving between short and scrollable pages. */
+    scrollbar-gutter: stable;
+  }
+  body {
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: var(--color-secondary-container);
+    color: var(--color-primary);
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary-container);
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

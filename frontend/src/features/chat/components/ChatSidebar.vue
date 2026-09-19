@@ -1,0 +1,99 @@
+<script setup lang="ts">
+import AppButton from '../../../components/ui/AppButton.vue'
+import AppDropdown from '../../../components/ui/AppDropdown.vue'
+import AppIcon from '../../../components/ui/AppIcon.vue'
+import { exampleConversation } from '../data/exampleConversation'
+
+defineProps<{
+  username: string
+  busy: boolean
+  error: string
+  mobile?: boolean
+  exampleSelected: boolean
+}>()
+defineEmits<{ newChat: []; selectExample: []; logout: []; close: [] }>()
+</script>
+
+<template>
+  <div class="flex h-full flex-col bg-surface-subtle p-4">
+    <div class="mb-8 flex min-h-11 items-center gap-3 px-2">
+      <span class="text-headline-sm text-primary">AI asistent Borko</span>
+      <button
+        v-if="mobile"
+        type="button"
+        autofocus
+        aria-label="Zatvori meni"
+        class="ml-auto flex size-11 items-center justify-center rounded-control text-secondary hover:bg-interactive-hover"
+        @click="$emit('close')"
+      >
+        <AppIcon name="close" class="size-5" />
+      </button>
+    </div>
+
+    <AppButton :disabled="busy" @click="$emit('newChat')">
+      <AppIcon name="plus" class="size-5" />
+      Novi razgovor
+    </AppButton>
+
+    <section aria-label="Istorija razgovora" class="mt-8 flex-1 px-2">
+      <h2 class="text-label-md text-secondary">Vaši razgovori</h2>
+      <button
+        type="button"
+        :aria-current="exampleSelected ? 'true' : undefined"
+        :class="
+          exampleSelected
+            ? 'bg-secondary-container text-primary'
+            : 'text-secondary hover:bg-interactive-hover'
+        "
+        class="mt-4 flex min-h-11 w-full items-center gap-2.5 rounded-control px-3 py-2 text-left text-body-md"
+        @click="$emit('selectExample')"
+      >
+        <AppIcon name="chat" class="size-4 shrink-0" />
+        <span class="truncate">{{ exampleConversation.title }}</span>
+      </button>
+    </section>
+
+    <div class="mt-8 border-t border-border-subtle pt-4">
+      <AppDropdown>
+        <template #trigger>
+          <span class="flex w-full items-center gap-3 p-2">
+            <span
+              class="flex size-9 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-surface"
+            >
+              <AppIcon name="user" class="size-[18px] text-secondary" />
+            </span>
+            <span class="min-w-0 text-left">
+              <span class="block truncate text-label-md text-primary" :title="username">{{
+                username
+              }}</span>
+              <span class="mt-0.5 block text-code-sm text-secondary">Korisnički nalog</span>
+            </span>
+            <AppIcon
+              name="chevron-down"
+              class="ml-auto size-4 shrink-0 rotate-180 transition-transform group-open:rotate-0"
+            />
+          </span>
+        </template>
+        <template #default>
+          <button
+            type="button"
+            :disabled="busy"
+            :aria-busy="busy"
+            class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-label-md text-secondary hover:bg-interactive-hover hover:text-primary disabled:cursor-wait disabled:opacity-60"
+            @click="$emit('logout')"
+          >
+            <AppIcon name="logout" class="size-[18px]" />
+            {{ busy ? 'Odjavljivanje…' : 'Odjavi se' }}
+          </button>
+        </template>
+      </AppDropdown>
+      <p
+        v-if="error"
+        role="alert"
+        class="mt-3 rounded-control bg-error-container p-3 text-body-md text-on-error-container"
+      >
+        {{ error }}
+      </p>
+    </div>
+  </div>
+</template>
