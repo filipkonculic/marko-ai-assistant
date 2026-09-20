@@ -17,11 +17,29 @@ export const router = createRouter({
       meta: { requiresAuth: true, application: true, title: 'Novi razgovor' },
     },
     {
+      path: '/conversations/:conversationId',
+      name: 'conversation',
+      component: () => import('../features/chat/views/ChatView.vue'),
+      meta: { requiresAuth: true, application: true, title: 'Razgovor' },
+    },
+    {
       path: '/admin',
       component: () => import('../features/admin/layouts/AdminLayout.vue'),
       meta: { requiresAuth: true, requiresStaff: true, application: true },
       children: [
-        { path: '', redirect: { name: 'admin-documents' } },
+        { path: '', redirect: { name: 'admin-users' } },
+        {
+          path: 'users',
+          name: 'admin-users',
+          component: () => import('../features/admin/users/views/UserListView.vue'),
+          meta: { title: 'Korisnici' },
+        },
+        {
+          path: 'users/:userId',
+          name: 'admin-user-detail',
+          component: () => import('../features/admin/users/views/UserDetailView.vue'),
+          meta: { title: 'Korisnik' },
+        },
         {
           path: 'documents',
           name: 'admin-documents',

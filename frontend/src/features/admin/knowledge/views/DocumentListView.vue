@@ -16,11 +16,6 @@ const loadError = ref('')
 const saveError = ref('')
 const search = ref('')
 const status = ref<'all' | 'active' | 'inactive'>('all')
-const statusOptions = [
-  { value: 'all', label: 'Svi' },
-  { value: 'active', label: 'Aktivni' },
-  { value: 'inactive', label: 'Neaktivni' },
-] as const
 const createDialog = ref<HTMLDialogElement | null>(null)
 const form = ref<DocumentPayload>(emptyForm())
 
@@ -40,6 +35,12 @@ const filteredDocuments = computed(() => {
       .includes(query)
   })
 })
+
+const statusOptions = [
+  { value: 'all', label: 'Svi' },
+  { value: 'active', label: 'Aktivni' },
+  { value: 'inactive', label: 'Neaktivni' },
+] as const
 
 const dateFormatter = new Intl.DateTimeFormat('sr-Latn-BA', {
   day: '2-digit',
@@ -129,7 +130,7 @@ onMounted(load)
           <p class="mt-2 font-editorial text-headline-lg text-primary">
             {{ documents.filter((document) => !document.allowed_groups.length).length }}
           </p>
-          <p class="mt-1 text-code-sm text-secondary">Dostupno samo administratorima</p>
+          <p class="mt-1 text-code-sm text-secondary">Dostupni samo administratorima</p>
         </div>
       </div>
 
@@ -200,16 +201,6 @@ onMounted(load)
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-headline-sm text-primary">{{ document.title }}</h2>
-                <span
-                  :class="
-                    document.is_active
-                      ? 'bg-emerald-50 text-emerald-800'
-                      : 'bg-surface-subtle text-secondary'
-                  "
-                  class="rounded-full px-2 py-0.5 text-code-sm"
-                >
-                  {{ document.is_active ? 'Aktivan' : 'Neaktivan' }}
-                </span>
               </div>
               <p v-if="document.description" class="mt-1 line-clamp-2 text-body-md text-secondary">
                 {{ document.description }}
@@ -226,7 +217,13 @@ onMounted(load)
           <div
             class="flex items-center justify-between gap-4 text-code-sm text-secondary sm:justify-end"
           >
-            <span>Ažurirano {{ dateFormatter.format(new Date(document.updated_at)) }}</span>
+            <span>Ažuriran {{ dateFormatter.format(new Date(document.updated_at)) }}</span>
+            <span
+              :class="document.is_active ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
+              class="size-2 shrink-0 rounded-full"
+              :aria-label="document.is_active ? 'Aktivan dokument' : 'Neaktivan dokument'"
+              :title="document.is_active ? 'Aktivan dokument' : 'Neaktivan dokument'"
+            />
             <AppIcon name="arrow" class="size-[18px] group-hover:translate-x-0.5" />
           </div>
         </RouterLink>

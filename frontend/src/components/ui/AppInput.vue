@@ -7,8 +7,9 @@ withDefaults(
     label: string
     type?: string
     error?: string
+    compactLabel?: boolean
   }>(),
-  { type: 'text', error: '' },
+  { type: 'text', error: '', compactLabel: false },
 )
 const model = defineModel<string>({ required: true })
 const input = ref<HTMLInputElement | null>(null)
@@ -17,7 +18,13 @@ defineExpose({ focus: () => input.value?.focus() })
 
 <template>
   <div>
-    <label :for="id" class="mb-2 block text-label-md text-primary">{{ label }}</label>
+    <label
+      :for="id"
+      :class="compactLabel ? 'mb-1' : 'mb-2'"
+      class="block text-label-md text-primary"
+    >
+      {{ label }}
+    </label>
     <div class="relative flex items-center">
       <span v-if="$slots.leading" class="pointer-events-none absolute left-3 text-secondary">
         <slot name="leading" />

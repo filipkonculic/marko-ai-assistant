@@ -1,7 +1,7 @@
 export interface AdminNavigationItem {
   label: string
   routeName: string
-  icon: 'open-book'
+  icon: 'open-book' | 'user'
 }
 
 export interface AdminNavigationGroup {
@@ -12,6 +12,9 @@ export interface AdminNavigationGroup {
 export const adminNavigation: AdminNavigationGroup[] = [
   {
     label: 'Administracija',
-    items: [{ label: 'Baza znanja', routeName: 'admin-documents', icon: 'open-book' }],
+    items: [
+      { label: 'Korisnici', routeName: 'admin-users', icon: 'user' },
+      { label: 'Baza znanja', routeName: 'admin-documents', icon: 'open-book' },
+    ],
   },
 ]

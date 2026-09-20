@@ -6,6 +6,8 @@ import type { ChatSource } from '../types'
 
 const draft = defineModel<string>({ required: true })
 const source = defineModel<ChatSource>('source', { required: true })
+const props = defineProps<{ busy?: boolean }>()
+const emit = defineEmits<{ submit: [] }>()
 const input = ref<HTMLTextAreaElement | null>(null)
 let observer: ResizeObserver | undefined
 let previousWidth = 0
@@ -14,6 +16,12 @@ function resize() {
   if (!input.value) return
   input.value.style.height = 'auto'
   input.value.style.height = `${Math.min(input.value.scrollHeight, 180)}px`
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return
+  event.preventDefault()
+  if (draft.value.trim() && !props.busy) emit('submit')
 }
 
 watch(draft, resize, { flush: 'post' })
@@ -32,7 +40,7 @@ defineExpose({ focus: () => input.value?.focus() })
 </script>
 
 <template>
-  <form aria-label="Novo pitanje" class="w-full" @submit.prevent>
+  <form aria-label="Novo pitanje" class="w-full" @submit.prevent="$emit('submit')">
     <div
       class="rounded-2xl border border-border-prominent bg-surface-container-lowest p-3 shadow-paper focus-within:border-primary-container sm:rounded-3xl sm:p-4"
     >
@@ -43,15 +51,18 @@ defineExpose({ focus: () => input.value?.focus() })
         v-model="draft"
         rows="1"
         maxlength="8000"
+        :disabled="busy"
         placeholder="Postavite pitanje…"
         class="block min-h-6 w-full resize-none bg-transparent text-base leading-relaxed text-primary outline-none placeholder:text-secondary focus-visible:outline-none"
+        @keydown="handleKeydown"
       />
       <div class="mt-2 flex items-center justify-between gap-3">
         <ChatSourceSelect v-model="source" />
         <button
           type="submit"
-          disabled
-          aria-label="Pošalji pitanje (uskoro dostupno)"
+          :disabled="busy || !draft.trim()"
+          :aria-busy="busy"
+          aria-label="Pošalji pitanje"
           class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary disabled:cursor-not-allowed disabled:opacity-40"
         >
           <AppIcon name="arrow-up" class="size-5" />

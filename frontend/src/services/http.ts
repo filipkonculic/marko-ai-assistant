@@ -14,6 +14,23 @@ export class ApiError extends Error {
   }
 }
 
+function firstError(value: unknown): string | null {
+  if (typeof value === 'string') return value
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const message = firstError(item)
+      if (message) return message
+    }
+  }
+  if (typeof value === 'object' && value !== null) {
+    for (const item of Object.values(value)) {
+      const message = firstError(item)
+      if (message) return message
+    }
+  }
+  return null
+}
+
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.isCsrfFailure) return 'Bezbjednosna provjera nije uspjela. Pokušajte ponovo.'
@@ -21,6 +38,8 @@ export function errorMessage(error: unknown): string {
     if (error.status >= 500 || error.status === 0) {
       return 'Server trenutno nije dostupan. Provjerite vezu i pokušajte ponovo.'
     }
+    const apiMessage = firstError(error.body)
+    if (apiMessage) return apiMessage
     return 'Zahtjev nije uspio. Pokušajte ponovo.'
   }
   return 'Došlo je do greške. Pokušajte ponovo.'

@@ -1,1 +1,46 @@
 export type ChatSource = 'documents' | 'email' | 'calendar' | 'jira' | 'slack'
+
+export type MessageRole = 'user' | 'assistant' | 'system'
+export type MessageStatus = 'pending' | 'completed' | 'failed'
+
+export interface MessageSource {
+  position: number
+  chunk_id: string
+  document_id: number
+  document_version_id: number
+  version_number: number
+  document_title: string
+  original_filename: string
+  section_title: string
+  text: string
+}
+
+export interface Message {
+  id: number
+  role: MessageRole
+  content: string
+  sequence_number: number
+  status: MessageStatus
+  error_code: string
+  sources: MessageSource[]
+  created_at: string
+  completed_at: string | null
+}
+
+export interface Conversation {
+  id: number
+  title: string
+  icon: string
+  icon_color: string
+  created_at: string
+  updated_at: string
+}
+
+export interface ConversationDetail extends Conversation {
+  messages: Message[]
+}
+
+export interface MessageExchange {
+  user_message: Message
+  assistant_message: Message
+}

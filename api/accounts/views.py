@@ -1,12 +1,25 @@
+from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.middleware.csrf import get_token
+from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
+from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 
-from accounts.serializers import LoginSerializer, UserSerializer
-from accounts.services import login_user, logout_user
+from accounts.serializers import (
+    AdminPasswordSerializer,
+    AdminUserCreateSerializer,
+    AdminUserSerializer,
+    LoginSerializer,
+    UserSerializer,
+)
+from accounts.services import create_user, login_user, logout_user
+
+
+def _admin_users():
+    return get_user_model().objects.prefetch_related("groups").order_by("username")
 
 
 @never_cache
@@ -45,3 +58,48 @@ def current_user(request):
 def logout_view(request):
     logout_user(request)
     return Response(status=204)
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAdminUser])
+def admin_user_list(request):
+    if request.method == "GET":
+        return Response(AdminUserSerializer(_admin_users(), many=True).data)
+
+    serializer = AdminUserCreateSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    user = create_user(serializer.validated_data)
+    return Response(
+        AdminUserSerializer(user).data,
+        status=status.HTTP_201_CREATED,
+    )
+
+
+@api_view(["GET", "PATCH"])
+@permission_classes([IsAdminUser])
+def admin_user_detail(request, user_id):
+    user = get_object_or_404(_admin_users(), pk=user_id)
+    if request.method == "GET":
+        return Response(AdminUserSerializer(user).data)
+
+    serializer = AdminUserSerializer(
+        user,
+        data=request.data,
+        partial=True,
+        context={"request": request},
+    )
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
+    return Response(serializer.data)
+
+
+@api_view(["POST"])
+@permission_classes([IsAdminUser])
+def admin_user_password(request, user_id):
+    user = get_object_or_404(get_user_model(), pk=user_id)
+    serializer = AdminPasswordSerializer(user, data=request.data)
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
+    if user == request.user:
+        update_session_auth_hash(request, user)
+    return Response(status=status.HTTP_204_NO_CONTENT)

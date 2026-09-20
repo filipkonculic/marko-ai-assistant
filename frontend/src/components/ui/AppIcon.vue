@@ -18,6 +18,8 @@ const imageIcons = {
 const paths = {
   'chevron-down': 'm6 9 6 6 6-6',
   check: 'm5 12 4 4L19 6',
+  loader: 'M21 12a9 9 0 0 0-9-9',
+  minus: 'M5 12h14',
   plus: 'M12 5v14M5 12h14',
   menu: 'M4 6h16M4 12h16M4 18h16',
   close: 'm6 6 12 12M6 18 18 6',

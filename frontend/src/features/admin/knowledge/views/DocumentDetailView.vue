@@ -158,15 +158,11 @@ onMounted(load)
             Dokument #{{ document.id }}
           </p>
           <span
-            :class="
-              document.is_active
-                ? 'bg-emerald-50 text-emerald-800'
-                : 'bg-surface-subtle text-secondary'
-            "
-            class="rounded-full px-2.5 py-1 text-code-sm"
-          >
-            {{ document.is_active ? 'Aktivan' : 'Neaktivan' }}
-          </span>
+            :class="document.is_active ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
+            class="size-2 rounded-full"
+            :aria-label="document.is_active ? 'Aktivan dokument' : 'Neaktivan dokument'"
+            :title="document.is_active ? 'Aktivan dokument' : 'Neaktivan dokument'"
+          />
         </div>
         <h1 class="mt-2 font-editorial text-headline-lg text-primary">{{ document.title }}</h1>
         <p class="mt-2 max-w-reading text-body-md text-secondary">
@@ -226,7 +222,10 @@ onMounted(load)
             class="mt-6 flex cursor-pointer flex-col items-center rounded-card border-2 border-dashed border-border-prominent bg-surface-subtle p-7 text-center hover:bg-interactive-hover"
           >
             <AppIcon name="upload" class="size-7 text-secondary" />
-            <span class="mt-3 text-label-md text-primary">
+            <span
+              class="mt-3 max-w-full text-label-md text-primary [overflow-wrap:anywhere]"
+              :title="selectedFile?.name"
+            >
               {{ selectedFile?.name ?? 'Izaberite fajl' }}
             </span>
             <span class="mt-1 text-code-sm text-secondary">Podržan je format .docx</span>

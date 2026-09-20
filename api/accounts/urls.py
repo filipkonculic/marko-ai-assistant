@@ -9,4 +9,15 @@ urlpatterns = [
     path("login/", views.login_view, name="login"),
     path("me/", views.current_user, name="me"),
     path("logout/", views.logout_view, name="logout"),
+    path("admin/users/", views.admin_user_list, name="admin-user-list"),
+    path(
+        "admin/users/<int:user_id>/",
+        views.admin_user_detail,
+        name="admin-user-detail",
+    ),
+    path(
+        "admin/users/<int:user_id>/password/",
+        views.admin_user_password,
+        name="admin-user-password",
+    ),
 ]

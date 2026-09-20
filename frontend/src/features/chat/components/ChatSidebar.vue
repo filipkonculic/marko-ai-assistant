@@ -3,7 +3,7 @@ import AppButton from '../../../components/ui/AppButton.vue'
 import AppDropdown from '../../../components/ui/AppDropdown.vue'
 import AppIcon from '../../../components/ui/AppIcon.vue'
 import AppLogo from '../../../components/ui/AppLogo.vue'
-import { exampleConversation } from '../data/exampleConversation'
+import type { Conversation } from '../types'
 
 defineProps<{
   username: string
@@ -12,9 +12,10 @@ defineProps<{
   busy: boolean
   error: string
   mobile?: boolean
-  exampleSelected: boolean
+  conversations: Conversation[]
+  selectedConversationId: number | null
 }>()
-defineEmits<{ newChat: []; selectExample: []; logout: []; close: [] }>()
+defineEmits<{ newChat: []; selectConversation: [conversationId: number]; logout: []; close: [] }>()
 </script>
 
 <template>
@@ -42,18 +43,21 @@ defineEmits<{ newChat: []; selectExample: []; logout: []; close: [] }>()
     <section aria-label="Istorija razgovora" class="mt-8 flex-1 px-2">
       <h2 class="text-label-md text-secondary">Vaši razgovori</h2>
       <button
+        v-for="conversation in conversations"
+        :key="conversation.id"
         type="button"
-        :aria-current="exampleSelected ? 'true' : undefined"
+        :disabled="busy"
+        :aria-current="selectedConversationId === conversation.id ? 'page' : undefined"
         :class="
-          exampleSelected
+          selectedConversationId === conversation.id
             ? 'bg-secondary-container text-primary'
             : 'text-secondary hover:bg-interactive-hover'
         "
-        class="mt-4 flex min-h-11 w-full items-center gap-2.5 rounded-control px-3 py-2 text-left text-body-md"
-        @click="$emit('selectExample')"
+        class="mt-4 flex min-h-11 w-full items-center gap-2.5 rounded-control px-3 py-2 text-left text-body-md disabled:cursor-wait disabled:opacity-60"
+        @click="$emit('selectConversation', conversation.id)"
       >
         <AppIcon name="chat" class="size-4 shrink-0" />
-        <span class="truncate">{{ exampleConversation.title }}</span>
+        <span class="truncate">{{ conversation.title || 'Novi razgovor' }}</span>
       </button>
     </section>
 
