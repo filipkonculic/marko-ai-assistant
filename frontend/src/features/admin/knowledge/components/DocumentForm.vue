@@ -68,19 +68,32 @@ const model = defineModel<DocumentPayload>({ required: true })
       </p>
     </fieldset>
 
-    <label class="flex items-start gap-3 rounded-control border border-border-subtle p-3">
-      <input
-        v-model="model.is_active"
-        type="checkbox"
-        :disabled="disabled"
-        class="mt-0.5 size-4 accent-primary"
-      />
-      <span>
-        <span class="block text-label-md text-primary">Aktivan dokument</span>
-        <span class="mt-1 block text-body-md text-secondary">
-          Neaktivan dokument se ne koristi pri generisanju odgovora.
-        </span>
-      </span>
-    </label>
+    <fieldset>
+      <legend class="sr-only">Status dokumenta</legend>
+      <div class="flex items-center justify-between gap-5">
+        <div>
+          <p class="text-label-md text-primary">Status dokumenta</p>
+          <p class="mt-1 text-body-md text-secondary">
+            {{
+              model.is_active
+                ? 'Dokument se koristi pri generisanju odgovora.'
+                : 'Dokument je isključen iz generisanja odgovora.'
+            }}
+          </p>
+        </div>
+        <label class="relative inline-flex shrink-0 items-center">
+          <span class="sr-only">Aktivan dokument</span>
+          <input
+            v-model="model.is_active"
+            type="checkbox"
+            :disabled="disabled"
+            class="peer sr-only"
+          />
+          <span
+            class="h-6 w-11 rounded-full border border-border-prominent bg-surface-subtle transition-colors peer-checked:border-primary-container peer-checked:bg-primary-container peer-disabled:opacity-60 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-primary-container after:absolute after:top-1 after:left-1 after:size-4 after:rounded-full after:bg-secondary after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:bg-on-primary"
+          />
+        </label>
+      </div>
+    </fieldset>
   </div>
 </template>

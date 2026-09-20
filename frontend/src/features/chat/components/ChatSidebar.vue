@@ -7,6 +7,7 @@ import { exampleConversation } from '../data/exampleConversation'
 
 defineProps<{
   username: string
+  role: string
   isStaff: boolean
   busy: boolean
   error: string
@@ -69,7 +70,9 @@ defineEmits<{ newChat: []; selectExample: []; logout: []; close: [] }>()
               <span class="block truncate text-label-md text-primary" :title="username">
                 {{ username }}
               </span>
-              <span class="mt-0.5 block text-code-sm text-secondary">Korisnički nalog</span>
+              <span class="mt-0.5 block truncate text-code-sm text-secondary" :title="role">
+                {{ role }}
+              </span>
             </span>
             <AppIcon
               name="chevron-down"

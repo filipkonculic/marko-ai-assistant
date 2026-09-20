@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '../../../components/ui/AppIcon.vue'
 import { useAuthStore } from '../../auth/stores/auth'
+import { getUserRoleLabel } from '../../auth/user'
 import { errorMessage } from '../../../services/http'
 import ChatComposer from '../components/ChatComposer.vue'
 import ChatSidebar from '../components/ChatSidebar.vue'
@@ -12,6 +13,7 @@ import { exampleConversation } from '../data/exampleConversation'
 import type { ChatSource } from '../types'
 
 const auth = useAuthStore()
+const userRole = computed(() => getUserRoleLabel(auth.user))
 const router = useRouter()
 const route = useRoute()
 const draft = ref('')
@@ -86,6 +88,7 @@ onUnmounted(() => {
     >
       <ChatSidebar
         :username="auth.user?.username ?? ''"
+        :role="userRole"
         :is-staff="auth.user?.is_staff ?? false"
         :busy="auth.busy"
         :error="logoutError"
@@ -107,6 +110,7 @@ onUnmounted(() => {
       <ChatSidebar
         mobile
         :username="auth.user?.username ?? ''"
+        :role="userRole"
         :is-staff="auth.user?.is_staff ?? false"
         :busy="auth.busy"
         :error="logoutError"

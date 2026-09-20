@@ -170,7 +170,7 @@ onMounted(load)
         </div>
         <h1 class="mt-2 font-editorial text-headline-lg text-primary">{{ document.title }}</h1>
         <p class="mt-2 max-w-reading text-body-md text-secondary">
-          Uredite pristup dokumentu i upravljajte verzijama u RAG indeksu.
+          Uredite pristup dokumentu i upravljajte verzijama.
         </p>
       </header>
 
@@ -220,14 +220,14 @@ onMounted(load)
         >
           <h2 id="upload-title" class="text-headline-sm text-primary">Nova verzija</h2>
           <p class="mt-1 text-body-md text-secondary">
-            Dodajte DOCX fajl. Obradu i aktiviranje pokrećete nakon uploada.
+            Dodajte fajl. Obradu i aktiviranje pokrećete nakon uploada.
           </p>
           <label
             class="mt-6 flex cursor-pointer flex-col items-center rounded-card border-2 border-dashed border-border-prominent bg-surface-subtle p-7 text-center hover:bg-interactive-hover"
           >
             <AppIcon name="upload" class="size-7 text-secondary" />
             <span class="mt-3 text-label-md text-primary">
-              {{ selectedFile?.name ?? 'Izaberite DOCX fajl' }}
+              {{ selectedFile?.name ?? 'Izaberite fajl' }}
             </span>
             <span class="mt-1 text-code-sm text-secondary">Podržan je format .docx</span>
             <input

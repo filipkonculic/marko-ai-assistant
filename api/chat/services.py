@@ -1,0 +1,170 @@
+from dataclasses import dataclass
+
+from django.db import transaction
+from django.db.models import Max
+from django.utils import timezone
+
+from assistant.services.answering import AnswerResult, AssistantService
+from chat.exceptions import ConversationAccessError, ConversationBusyError
+from chat.models import Conversation, ConversationParticipant, Message, MessageSource
+from knowledge.models import DocumentChunk
+
+
+@dataclass(frozen=True)
+class MessageExchange:
+    user_message: Message
+    assistant_message: Message
+
+
+@transaction.atomic
+def create_conversation(user) -> Conversation:
+    conversation = Conversation.objects.create(created_by=user)
+    ConversationParticipant.objects.create(
+        conversation=conversation,
+        user=user,
+        role=ConversationParticipant.Role.OWNER,
+        status=ConversationParticipant.Status.ACTIVE,
+        added_by=user,
+    )
+    return conversation
+
+
+def _conversation_title(question: str) -> str:
+    first_line = question.splitlines()[0].strip()
+    if len(first_line) <= 80:
+        return first_line
+    return first_line[:79].rstrip() + "…"
+
+
+def _error_code(error: Exception) -> str:
+    return error.__class__.__name__[:100]
+
+
+def _messages_with_sources(*message_ids: int) -> dict[int, Message]:
+    return {
+        message.id: message
+        for message in Message.objects.filter(id__in=message_ids).prefetch_related(
+            "sources__document_chunk__document_version__document"
+        )
+    }
+
+
+def _start_exchange(
+    conversation: Conversation,
+    user,
+    content: str,
+) -> MessageExchange:
+    with transaction.atomic():
+        locked_conversation = Conversation.objects.select_for_update().get(
+            pk=conversation.pk
+        )
+        is_participant = locked_conversation.participants.filter(
+            user=user,
+            status=ConversationParticipant.Status.ACTIVE,
+        ).exists()
+        if not is_participant:
+            raise ConversationAccessError("Active conversation membership is required.")
+        if locked_conversation.messages.filter(
+            role=Message.Role.ASSISTANT,
+            status=Message.Status.PENDING,
+        ).exists():
+            raise ConversationBusyError("An assistant response is already in progress.")
+
+        last_sequence = locked_conversation.messages.aggregate(
+            maximum=Max("sequence_number")
+        )["maximum"] or 0
+        now = timezone.now()
+        user_message = Message.objects.create(
+            conversation=locked_conversation,
+            author=user,
+            role=Message.Role.USER,
+            content=content,
+            sequence_number=last_sequence + 1,
+            status=Message.Status.COMPLETED,
+            completed_at=now,
+        )
+        assistant_message = Message.objects.create(
+            conversation=locked_conversation,
+            role=Message.Role.ASSISTANT,
+            content="",
+            sequence_number=last_sequence + 2,
+            status=Message.Status.PENDING,
+        )
+        if not locked_conversation.title:
+            locked_conversation.title = _conversation_title(content)
+        locked_conversation.save(update_fields=["title", "updated_at"])
+
+    return MessageExchange(
+        user_message=user_message,
+        assistant_message=assistant_message,
+    )
+
+
+def _complete_exchange(
+    conversation_id: int,
+    exchange: MessageExchange,
+    result: AnswerResult,
+) -> MessageExchange:
+    with transaction.atomic():
+        assistant_message = exchange.assistant_message
+        assistant_message.content = result.answer
+        assistant_message.status = Message.Status.COMPLETED
+        assistant_message.completed_at = timezone.now()
+        assistant_message.save(update_fields=["content", "status", "completed_at"])
+
+        chunks = DocumentChunk.objects.in_bulk(
+            source.chunk_id for source in result.sources
+        )
+        if len(chunks) != len(result.sources):
+            raise RuntimeError("An answer source chunk no longer exists.")
+        MessageSource.objects.bulk_create(
+            [
+                MessageSource(
+                    message=assistant_message,
+                    document_chunk=chunks[source.chunk_id],
+                    position=position,
+                )
+                for position, source in enumerate(result.sources)
+            ]
+        )
+        Conversation.objects.filter(pk=conversation_id).update(
+            updated_at=timezone.now()
+        )
+
+    messages = _messages_with_sources(
+        exchange.user_message.pk,
+        exchange.assistant_message.pk,
+    )
+    return MessageExchange(
+        user_message=messages[exchange.user_message.pk],
+        assistant_message=messages[exchange.assistant_message.pk],
+    )
+
+
+def _fail_exchange(
+    conversation_id: int,
+    assistant_message: Message,
+    error: Exception,
+) -> None:
+    Message.objects.filter(pk=assistant_message.pk).update(
+        status=Message.Status.FAILED,
+        error_code=_error_code(error),
+        completed_at=timezone.now(),
+    )
+    Conversation.objects.filter(pk=conversation_id).update(updated_at=timezone.now())
+
+
+def send_message(
+    conversation: Conversation,
+    user,
+    content: str,
+    assistant: AssistantService,
+) -> MessageExchange:
+    exchange = _start_exchange(conversation, user, content)
+
+    try:
+        result = assistant.answer(content, user)
+        return _complete_exchange(conversation.pk, exchange, result)
+    except Exception as error:
+        _fail_exchange(conversation.pk, exchange.assistant_message, error)
+        raise

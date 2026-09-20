@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppDropdown from '../../../components/ui/AppDropdown.vue'
 import AppIcon from '../../../components/ui/AppIcon.vue'
 import AppLogo from '../../../components/ui/AppLogo.vue'
 import { errorMessage } from '../../../services/http'
 import { useAuthStore } from '../../auth/stores/auth'
+import { getUserRoleLabel } from '../../auth/user'
 import AdminNavigation from '../components/AdminNavigation.vue'
 
 const auth = useAuthStore()
+const userRole = computed(() => getUserRoleLabel(auth.user))
 const router = useRouter()
 const logoutError = ref('')
 
@@ -49,7 +51,9 @@ async function logout() {
                 <span class="block truncate text-label-md text-primary">{{
                   auth.user?.username
                 }}</span>
-                <span class="mt-0.5 block text-code-sm text-secondary">Korisnički nalog</span>
+                <span class="mt-0.5 block truncate text-code-sm text-secondary" :title="userRole">
+                  {{ userRole }}
+                </span>
               </span>
               <AppIcon
                 name="chevron-down"

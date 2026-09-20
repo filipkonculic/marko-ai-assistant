@@ -24,19 +24,24 @@ const dateFormatter = new Intl.DateTimeFormat('sr-Latn-BA', {
     >
       <div class="flex min-w-0 gap-3">
         <span
-          class="flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-subtle text-secondary"
+          class="relative flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-subtle text-secondary"
         >
           <AppIcon name="docx" class="size-6" />
+          <span
+            v-if="version.is_active"
+            class="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full border-2 border-surface bg-emerald-700 text-white"
+            aria-label="Aktivna verzija"
+            title="Aktivna verzija"
+          >
+            <AppIcon name="check" class="size-2.5" />
+          </span>
         </span>
         <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <h3 class="truncate text-label-md text-primary" :title="version.original_filename">
-              {{ version.original_filename }}
-            </h3>
-            <span v-if="version.is_active" class="text-code-sm text-emerald-800">Aktivna</span>
-          </div>
+          <h3 class="truncate text-label-md text-primary" :title="version.original_filename">
+            {{ version.original_filename }}
+          </h3>
           <p class="mt-1 text-code-sm text-secondary">
-            Verzija {{ version.version_number }} · {{ version.chunk_count }} segmenata ·
+            Verzija {{ version.version_number }} ({{ version.chunk_count }} segmenata),
             {{ dateFormatter.format(new Date(version.created_at)) }}
           </p>
           <p

@@ -7,7 +7,7 @@ const props = defineProps<{ status: DocumentVersionStatus }>()
 const labels: Record<DocumentVersionStatus, string> = {
   pending: 'Čeka obradu',
   processing: 'Obrada u toku',
-  ready: 'Spreman',
+  ready: 'Spremna',
   failed: 'Obrada nije uspjela',
 }
 

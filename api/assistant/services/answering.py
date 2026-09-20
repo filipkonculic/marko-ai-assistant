@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from assistant.llm.base import LanguageModelClient
 from assistant.prompts import build_prompt
-from assistant.sources import get_chunk_sources
+from assistant.sources import AnswerSource, get_chunk_sources
 from config.assistant_configuration import AssistantConfiguration
 from rag.reranking import select_within_score_margin
 from rag.retrieval import RetrievalService
@@ -11,7 +11,7 @@ from rag.retrieval import RetrievalService
 @dataclass(frozen=True)
 class AnswerResult:
     answer: str
-    sources: list[str]
+    sources: list[AnswerSource]
 
 
 class AssistantService:

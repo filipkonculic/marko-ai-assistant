@@ -214,18 +214,13 @@ onMounted(load)
               <p v-if="document.description" class="mt-1 line-clamp-2 text-body-md text-secondary">
                 {{ document.description }}
               </p>
-              <div class="mt-3 flex flex-wrap gap-2">
-                <span
-                  v-for="group in document.allowed_groups"
-                  :key="group.id"
-                  class="rounded-full bg-secondary-container px-2.5 py-1 text-code-sm text-primary"
-                >
-                  {{ group.name }}
-                </span>
-                <span v-if="!document.allowed_groups.length" class="text-code-sm text-secondary">
-                  Samo administratori
-                </span>
-              </div>
+              <p class="mt-3 truncate text-code-sm text-secondary">
+                {{
+                  document.allowed_groups.length
+                    ? document.allowed_groups.map((group) => group.name).join(', ')
+                    : 'samo administratori'
+                }}
+              </p>
             </div>
           </div>
           <div
@@ -270,7 +265,7 @@ onMounted(load)
               Novi dokument
             </h2>
             <p class="mt-2 text-body-md text-secondary">
-              Prvo definišite dokument i pristup, a zatim dodajte njegovu DOCX verziju.
+              Prvo definišite dokument i pristup, a zatim dodajte njegovu verziju.
             </p>
           </div>
           <button

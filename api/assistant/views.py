@@ -38,4 +38,18 @@ def answer_question(request):
         logger.exception("Unexpected assistant failure")
         return Response({"error": "The assistant could not process the request."}, status=500)
 
-    return Response({"answer": result.answer, "sources": result.sources})
+    return Response(
+        {
+            "answer": result.answer,
+            "sources": [
+                {
+                    "chunk_id": str(source.chunk_id),
+                    "document_title": source.document_title,
+                    "original_filename": source.original_filename,
+                    "section_title": source.section_title,
+                    "label": source.label,
+                }
+                for source in result.sources
+            ],
+        }
+    )
