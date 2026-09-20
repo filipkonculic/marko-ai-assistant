@@ -3,6 +3,7 @@ import jiraUrl from '../../assets/icons/jira.svg'
 import emailUrl from '../../assets/icons/email-generic.png'
 import calendarUrl from '../../assets/icons/calendar-generic.png'
 import documentsUrl from '../../assets/icons/documents-generic.png'
+import docxUrl from '../../assets/icons/docx.svg'
 import slackUrl from '../../assets/icons/slack.png'
 
 defineProps<{ name: keyof typeof paths | keyof typeof imageIcons }>()
@@ -12,6 +13,7 @@ const imageIcons = {
   calendar: calendarUrl,
   slack: slackUrl,
   book: documentsUrl,
+  docx: docxUrl,
 }
 const paths = {
   'chevron-down': 'm6 9 6 6 6-6',
@@ -30,6 +32,19 @@ const paths = {
   'eye-off':
     'm3 3 18 18M10.6 5.1 12 5c6.5 0 10 7 10 7a20 20 0 0 1-3 3.8M6.5 6.5A22 22 0 0 0 2 12s3.5 7 10 7a11 11 0 0 0 5-1.2M10 10a3 3 0 0 0 4 4',
   arrow: 'M5 12h14m-6-6 6 6-6 6',
+  settings:
+    'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.74v.5a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  folder: 'M3 6h7l2 2h9v11H3z',
+  'folder-files': 'M3 6h7l2 2h9v13H3zM8 12h8M8 15h8',
+  'open-book':
+    'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2V3ZM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7V3Z',
+  database:
+    'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Zm0 0v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6',
+  search: 'm21 21-4.35-4.35M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
+  upload: 'M12 16V4m-5 5 5-5 5 5M4 20h16',
+  file: 'M6 3h8l4 4v14H6zM14 3v5h5',
+  'arrow-left': 'M19 12H5m6-6-6 6 6 6',
+  warning: 'M12 3 2 21h20L12 3Zm0 6v5m0 3v.01',
   shield: 'M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6zM9 12l2 2 4-4',
   key: 'm21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4',
 }
@@ -42,7 +57,8 @@ const paths = {
       name === 'mail' ||
       name === 'calendar' ||
       name === 'slack' ||
-      name === 'book'
+      name === 'book' ||
+      name === 'docx'
     "
     :src="imageIcons[name]"
     alt=""

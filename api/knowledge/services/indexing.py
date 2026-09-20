@@ -1,0 +1,49 @@
+from typing import Protocol
+
+import numpy as np
+from django.db.models import Q
+from sentence_transformers import SentenceTransformer
+
+from knowledge.models import DocumentChunk, DocumentVersion
+from vector.base import VectorStore
+
+
+class EmbeddingModel(Protocol):
+    def encode(
+        self,
+        texts: list[str],
+        *,
+        normalize_embeddings: bool,
+        show_progress_bar: bool,
+    ) -> np.ndarray: ...
+
+
+def create_embedding_model(model_name: str) -> EmbeddingModel:
+    return SentenceTransformer(model_name)
+
+
+def rebuild_vector_index(
+    replacement_version: DocumentVersion,
+    vector_store: VectorStore,
+    embedding_model: EmbeddingModel,
+) -> None:
+    chunks = list(
+        DocumentChunk.objects.filter(
+            Q(document_version=replacement_version)
+            | Q(
+                document_version__is_active=True,
+                document_version__document__is_active=True,
+            )
+        )
+        .exclude(
+            ~Q(document_version=replacement_version),
+            document_version__document_id=replacement_version.document_id,
+        )
+        .order_by("document_version_id", "position")
+    )
+    embeddings = embedding_model.encode(
+        [chunk.text for chunk in chunks],
+        normalize_embeddings=True,
+        show_progress_bar=True,
+    )
+    vector_store.replace([chunk.id for chunk in chunks], embeddings)

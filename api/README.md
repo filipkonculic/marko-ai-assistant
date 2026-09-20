@@ -56,27 +56,47 @@ Obtain a CSRF token from `GET /api/auth/csrf/`, then submit `username` and
 
 ## Ingestion
 
-Place source files in `resources/documents/`. Open a Django shell with
-`python manage.py shell`, then run:
+Create a `Document` and a pending `DocumentVersion`, then process that version
+from a Django shell:
 
 ```python
 from django.conf import settings
 
 from config.assistant_configuration import AssistantConfiguration
-from knowledge.ingestion import ingest_documents
+from knowledge.services import ingest_document_version
+from knowledge.models import DocumentVersion
 from vector.factory import create_vector_store
 
 configuration = AssistantConfiguration.from_environment(settings.BASE_DIR)
 vector_store = create_vector_store(configuration.retrieval_index)
-result = ingest_documents(configuration, vector_store, settings.RAG_DOCS_DIR)
+version = DocumentVersion.objects.get(pk=1)
+result = ingest_document_version(configuration, vector_store, version)
 ```
 
-The callable uses the configured vector store. The NumPy implementation produces
-the existing `chunks.jsonl` and `rag_index.npz` formats; a future database-backed
-implementation can store the same chunks and embeddings without changing ingestion.
+For bulk processing, pass an iterable of versions to `ingest_documents`. This
+helper calls the same single-version service for each item and contains no separate
+ingestion logic.
 
-Source documents belong in `resources/documents/`. Generated index files are
-stored in `var/indexes/`.
+Extracted chunks are stored in PostgreSQL. The NumPy implementation stores only
+chunk UUIDs and embeddings in `rag_index.npz`. A future vector-store implementation
+can replace NumPy without changing the ingestion service.
+
+## Document API
+
+Document management requires a signed-in staff user. Version uploads use
+`multipart/form-data` with a `file` field.
+
+```text
+GET  /api/knowledge/groups/
+GET  /api/knowledge/documents/
+POST /api/knowledge/documents/
+GET  /api/knowledge/documents/{id}/
+PUT  /api/knowledge/documents/{id}/
+PATCH /api/knowledge/documents/{id}/
+GET  /api/knowledge/documents/{id}/versions/
+POST /api/knowledge/documents/{id}/versions/
+POST /api/knowledge/document-versions/{id}/ingest/
+```
 
 ## Checks
 

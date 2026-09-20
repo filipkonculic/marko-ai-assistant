@@ -1,14 +1,10 @@
 from dataclasses import dataclass
-from functools import lru_cache
 
-from django.conf import settings
-
-from assistant.llm import OpenAICompatibleClient
+from assistant.llm.base import LanguageModelClient
 from assistant.prompts import build_prompt
 from assistant.sources import get_chunk_sources
 from config.assistant_configuration import AssistantConfiguration
-from assistant.llm.base import LanguageModelClient
-from rag.reranking import CrossEncoderReranker, select_within_score_margin
+from rag.reranking import select_within_score_margin
 from rag.retrieval import RetrievalService
 
 
@@ -31,9 +27,10 @@ class AssistantService:
         self.generator = generator
         self.reranker = reranker
 
-    def answer(self, question: str) -> AnswerResult:
+    def answer(self, question: str, user) -> AnswerResult:
         candidates = self.retrieval.search(
             question,
+            user,
             top_k=self.configuration.retrieval_top_k,
             min_score=self.configuration.min_relevance_score,
         )
@@ -66,22 +63,3 @@ class AssistantService:
         if answer == self.configuration.fallback_answer:
             return AnswerResult(answer, [])
         return AnswerResult(answer, get_chunk_sources(context))
-
-
-@lru_cache(maxsize=1)
-def get_assistant_service() -> AssistantService:
-    configuration = AssistantConfiguration.from_environment(settings.BASE_DIR)
-    retrieval = RetrievalService.from_configuration(configuration)
-    reranker = (
-        CrossEncoderReranker(configuration.reranker_model_name)
-        if configuration.use_reranking
-        else None
-    )
-    language_model = OpenAICompatibleClient(
-        url=configuration.openai_compatible_url,
-        model_name=configuration.llm_model_name,
-        temperature=configuration.llm_temperature,
-        max_tokens=configuration.llm_max_tokens,
-        timeout_seconds=configuration.llm_timeout_seconds,
-    )
-    return AssistantService(configuration, retrieval, language_model, reranker)

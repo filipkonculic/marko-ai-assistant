@@ -73,7 +73,5 @@ def load_static_configuration(base_dir: Path) -> dict:
                 "PORT": environment.integer("DB_PORT"),
             }
         },
-        "RAG_DOCS_DIR": environment.path("RAG_DOCS_DIR"),
-        "RAG_CHUNKS_PATH": environment.path("RAG_CHUNKS_PATH"),
         "RAG_INDEX_PATH": environment.path("RAG_INDEX_PATH"),
     }

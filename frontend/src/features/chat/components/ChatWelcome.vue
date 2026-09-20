@@ -4,7 +4,7 @@ import AppLogo from '../../../components/ui/AppLogo.vue'
 
 <template>
   <header class="mb-8 text-center">
-    <AppLogo class="mx-auto mb-6 size-12" />
+    <AppLogo variant="magnify" class="mx-auto mb-6 size-12" />
     <h1 id="chat-title" class="font-editorial text-display-mobile text-primary sm:text-display-lg">
       Kako mogu da vam pomognem?
     </h1>

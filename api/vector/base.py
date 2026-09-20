@@ -1,14 +1,22 @@
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from uuid import UUID
 
 import numpy as np
+
+
+@dataclass(frozen=True)
+class VectorSearchResult:
+    chunk_id: UUID
+    score: float
 
 
 class VectorStore(ABC):
     """Storage-neutral vector store where higher scores mean better matches."""
 
     @abstractmethod
-    def replace(self, chunks: list[dict], embeddings: np.ndarray) -> None:
-        """Replace the indexed collection with the supplied chunks and vectors."""
+    def replace(self, chunk_ids: list[UUID], embeddings: np.ndarray) -> None:
+        """Replace the indexed collection with chunk identifiers and vectors."""
         raise NotImplementedError
 
     @abstractmethod
@@ -17,6 +25,7 @@ class VectorStore(ABC):
         query_embedding: np.ndarray,
         top_k: int,
         min_score: float | None,
-    ) -> list[dict]:
-        """Return best-first chunks containing a comparable embedding_score."""
+        allowed_chunk_ids: set[UUID],
+    ) -> list[VectorSearchResult]:
+        """Return best-first allowed chunk identifiers and similarity scores."""
         raise NotImplementedError

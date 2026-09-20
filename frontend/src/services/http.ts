@@ -32,15 +32,23 @@ export function setCsrfToken(token: string | null) {
   csrfToken = token
 }
 
+export async function refreshCsrfToken() {
+  const result = await request<{ csrfToken: string }>('/auth/csrf/')
+  setCsrfToken(result.csrfToken)
+}
+
 interface RequestOptions {
-  method?: 'GET' | 'POST'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH'
   body?: unknown
+  timeoutMs?: number
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const method = options.method ?? 'GET'
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  const body = options.body
+  const multipart = body instanceof FormData
+  if (options.body !== undefined && !multipart) headers['Content-Type'] = 'application/json'
   if (method !== 'GET' && csrfToken) headers['X-CSRFToken'] = csrfToken
 
   let response: Response
@@ -50,8 +58,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       headers,
       credentials: 'same-origin',
       cache: 'no-store',
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
-      signal: AbortSignal.timeout(15000),
+      body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
+      signal: AbortSignal.timeout(options.timeoutMs ?? 15000),
     })
   } catch {
     throw new ApiError(0, {})

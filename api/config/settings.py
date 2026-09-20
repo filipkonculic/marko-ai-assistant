@@ -16,6 +16,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "accounts",
     "assistant",
+    "chat",
     "knowledge",
     "rag",
     "vector",
@@ -36,6 +37,8 @@ ASGI_APPLICATION = "config.asgi.application"
 
 AUTH_USER_MODEL = "accounts.User"
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
+MEDIA_ROOT = BASE_DIR / "var" / "media"
+MEDIA_URL = "/media/"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",

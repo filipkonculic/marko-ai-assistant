@@ -1,7 +1,17 @@
 <script setup lang="ts">
-import iconUrl from '../../assets/icons/icon.png'
+import headsetUrl from '../../assets/icons/assistant_headset.png'
+import magnifyUrl from '../../assets/icons/assistant_magnify.png'
+import regularUrl from '../../assets/icons/assistant_regular.png'
+
+withDefaults(defineProps<{ variant?: keyof typeof icons }>(), { variant: 'regular' })
+
+const icons = {
+  regular: regularUrl,
+  headset: headsetUrl,
+  magnify: magnifyUrl,
+}
 </script>
 
 <template>
-  <img :src="iconUrl" alt="" class="object-contain" />
+  <img :src="icons[variant]" alt="" class="object-contain" />
 </template>

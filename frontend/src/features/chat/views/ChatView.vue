@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '../../../components/ui/AppIcon.vue'
 import { useAuthStore } from '../../auth/stores/auth'
 import { errorMessage } from '../../../services/http'
@@ -13,8 +13,9 @@ import type { ChatSource } from '../types'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 const draft = ref('')
-const exampleSelected = ref(true)
+const exampleSelected = ref(route.query.new !== '1')
 const source = ref<ChatSource>('documents')
 const logoutError = ref('')
 const composer = ref<InstanceType<typeof ChatComposer> | null>(null)
@@ -85,6 +86,7 @@ onUnmounted(() => {
     >
       <ChatSidebar
         :username="auth.user?.username ?? ''"
+        :is-staff="auth.user?.is_staff ?? false"
         :busy="auth.busy"
         :error="logoutError"
         :example-selected="exampleSelected"
@@ -105,6 +107,7 @@ onUnmounted(() => {
       <ChatSidebar
         mobile
         :username="auth.user?.username ?? ''"
+        :is-staff="auth.user?.is_staff ?? false"
         :busy="auth.busy"
         :error="logoutError"
         :example-selected="exampleSelected"

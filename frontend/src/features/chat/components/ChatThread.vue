@@ -15,9 +15,9 @@ import { exampleConversation } from '../data/exampleConversation'
           <p class="whitespace-pre-line text-body-md text-primary">{{ message.text }}</p>
         </article>
         <article v-else class="flex items-start gap-3 sm:gap-4">
-          <AppLogo class="mt-0.5 size-7 shrink-0" />
+          <AppLogo variant="headset" class="mt-0.5 size-7 shrink-0" />
           <div class="min-w-0 flex-1">
-            <h2 class="mb-2 text-label-md text-primary">Borko</h2>
+            <h2 class="mb-2 text-label-md text-primary">Dane</h2>
             <p class="whitespace-pre-line text-body-md leading-7 text-primary">
               {{ message.text }}
             </p>

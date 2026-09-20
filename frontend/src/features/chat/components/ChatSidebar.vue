@@ -2,10 +2,12 @@
 import AppButton from '../../../components/ui/AppButton.vue'
 import AppDropdown from '../../../components/ui/AppDropdown.vue'
 import AppIcon from '../../../components/ui/AppIcon.vue'
+import AppLogo from '../../../components/ui/AppLogo.vue'
 import { exampleConversation } from '../data/exampleConversation'
 
 defineProps<{
   username: string
+  isStaff: boolean
   busy: boolean
   error: string
   mobile?: boolean
@@ -17,7 +19,8 @@ defineEmits<{ newChat: []; selectExample: []; logout: []; close: [] }>()
 <template>
   <div class="flex h-full flex-col bg-surface-subtle p-4">
     <div class="mb-8 flex min-h-11 items-center gap-3 px-2">
-      <span class="text-headline-sm text-primary">AI asistent Borko</span>
+      <AppLogo class="size-7 shrink-0" />
+      <span class="text-headline-sm text-primary">Dane</span>
       <button
         v-if="mobile"
         type="button"
@@ -63,9 +66,9 @@ defineEmits<{ newChat: []; selectExample: []; logout: []; close: [] }>()
               <AppIcon name="user" class="size-[18px] text-secondary" />
             </span>
             <span class="min-w-0 text-left">
-              <span class="block truncate text-label-md text-primary" :title="username">{{
-                username
-              }}</span>
+              <span class="block truncate text-label-md text-primary" :title="username">
+                {{ username }}
+              </span>
               <span class="mt-0.5 block text-code-sm text-secondary">Korisnički nalog</span>
             </span>
             <AppIcon
@@ -75,6 +78,14 @@ defineEmits<{ newChat: []; selectExample: []; logout: []; close: [] }>()
           </span>
         </template>
         <template #default>
+          <RouterLink
+            v-if="isStaff"
+            :to="{ name: 'admin-documents' }"
+            class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-label-md text-secondary hover:bg-interactive-hover hover:text-primary"
+          >
+            <AppIcon name="settings" class="size-[18px]" />
+            Administracija
+          </RouterLink>
           <button
             type="button"
             :disabled="busy"

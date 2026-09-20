@@ -26,7 +26,7 @@ def answer_question(request):
         return Response({"error": "A non-empty question is required."}, status=400)
 
     try:
-        result = get_assistant_service().answer(question.strip())
+        result = get_assistant_service().answer(question.strip(), request.user)
     except LanguageModelUnavailableError:
         return Response({"error": "The local language model is not available."}, status=503)
     except LanguageModelTimeoutError:

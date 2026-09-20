@@ -1,4 +1,4 @@
-import { ApiError, request, setCsrfToken } from '../../../services/http'
+import { ApiError, refreshCsrfToken, request, setCsrfToken } from '../../../services/http'
 import type { Credentials, LoginResponse, User } from '../types'
 
 export async function currentUser(): Promise<User | null> {
@@ -18,13 +18,8 @@ export async function currentUser(): Promise<User | null> {
   }
 }
 
-async function refreshCsrf() {
-  const result = await request<{ csrfToken: string }>('/auth/csrf/')
-  setCsrfToken(result.csrfToken)
-}
-
 export async function signIn(credentials: Credentials) {
-  await refreshCsrf()
+  await refreshCsrfToken()
   const result = await request<LoginResponse>('/auth/login/', {
     method: 'POST',
     body: credentials,
@@ -34,7 +29,7 @@ export async function signIn(credentials: Credentials) {
 }
 
 export async function signOut() {
-  await refreshCsrf()
+  await refreshCsrfToken()
   try {
     await request<void>('/auth/logout/', { method: 'POST' })
   } catch (error) {

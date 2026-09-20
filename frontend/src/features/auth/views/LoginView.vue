@@ -19,7 +19,7 @@ import LoginForm from '../components/LoginForm.vue'
         Dobrodošli
       </h1>
       <p class="text-body-md text-secondary">
-        Pronađite informacije i obavljajte zadatke uz Borka.
+        Pronađite informacije i obavljajte zadatke uz Daneta.
       </p>
     </div>
     <p

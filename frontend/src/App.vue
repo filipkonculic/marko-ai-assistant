@@ -8,7 +8,7 @@ import { useAuthStore } from './features/auth/stores/auth'
 const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
-const showChat = computed(() => route.name === 'chat' && auth.isAuthenticated)
+const showApplication = computed(() => route.meta.application === true && auth.isAuthenticated)
 const retrying = ref(false)
 
 async function retry() {
@@ -37,12 +37,12 @@ onUnmounted(() => document.removeEventListener('visibilitychange', checkOnReturn
 </script>
 
 <template>
-  <RouterView v-if="showChat" />
+  <RouterView v-if="showApplication" />
   <div v-else class="flex min-h-dvh flex-col">
     <header class="mx-auto flex w-full max-w-app items-center gap-3 px-6 py-5">
       <AppLogo class="size-7 shrink-0" />
       <span class="text-headline-sm text-primary"
-        >Borko <span class="ml-1 text-xs font-normal text-secondary">AI asistent</span></span
+        >Dane <span class="ml-1 text-xs font-normal text-secondary">AI asistent</span></span
       >
     </header>
     <main id="main" class="flex w-full flex-1 items-start justify-center px-4 py-8">
@@ -71,7 +71,7 @@ onUnmounted(() => document.removeEventListener('visibilitychange', checkOnReturn
     <footer
       class="mx-auto flex w-full max-w-app flex-wrap justify-between gap-2 border-t border-border-subtle px-6 py-5 text-code-sm text-secondary"
     >
-      <span>Nest d.o.o.</span>
+      <span>Preduzeće za biznis d.o.o.</span>
     </footer>
   </div>
 </template>

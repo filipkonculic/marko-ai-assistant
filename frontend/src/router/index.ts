@@ -14,7 +14,27 @@ export const router = createRouter({
       path: '/',
       name: 'chat',
       component: () => import('../features/chat/views/ChatView.vue'),
-      meta: { requiresAuth: true, title: 'Novi razgovor' },
+      meta: { requiresAuth: true, application: true, title: 'Novi razgovor' },
+    },
+    {
+      path: '/admin',
+      component: () => import('../features/admin/layouts/AdminLayout.vue'),
+      meta: { requiresAuth: true, requiresStaff: true, application: true },
+      children: [
+        { path: '', redirect: { name: 'admin-documents' } },
+        {
+          path: 'documents',
+          name: 'admin-documents',
+          component: () => import('../features/admin/knowledge/views/DocumentListView.vue'),
+          meta: { title: 'Baza znanja' },
+        },
+        {
+          path: 'documents/:documentId',
+          name: 'admin-document-detail',
+          component: () => import('../features/admin/knowledge/views/DocumentDetailView.vue'),
+          meta: { title: 'Dokument' },
+        },
+      ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
@@ -25,7 +45,8 @@ router.beforeEach(async (to) => {
   if (!auth.busy) await auth.refreshSession()
   if (auth.status === 'unavailable') return true // App shows a retry screen.
   if (to.meta.requiresAuth && !auth.isAuthenticated) return { name: 'login' }
-  if (to.name === 'login' && auth.isAuthenticated) return { name: 'chat' }
+  if (to.meta.requiresStaff && !auth.user?.is_staff) return { name: 'chat' }
+  if (to.name === 'login' && auth.isAuthenticated) return { name: 'chat', query: { new: '1' } }
 })
 
 router.afterEach((to) => {
