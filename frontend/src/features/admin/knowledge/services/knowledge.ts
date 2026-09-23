@@ -1,7 +1,5 @@
 import { refreshCsrfToken, request } from '../../../../services/http'
-import type { DocumentPayload, DocumentVersion, Group, KnowledgeDocument } from '../types'
-
-export const listGroups = () => request<Group[]>('/knowledge/groups/')
+import type { DocumentPayload, DocumentVersion, KnowledgeDocument } from '../types'
 
 export const listDocuments = () => request<KnowledgeDocument[]>('/knowledge/documents/')
 

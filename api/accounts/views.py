@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model, update_session_auth_hash
+from django.contrib.auth.models import Group
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
@@ -10,6 +11,7 @@ from rest_framework.response import Response
 
 from accounts.serializers import (
     AdminPasswordSerializer,
+    AdminGroupSerializer,
     AdminUserCreateSerializer,
     AdminUserSerializer,
     LoginSerializer,
@@ -20,6 +22,10 @@ from accounts.services import create_user, login_user, logout_user
 
 def _admin_users():
     return get_user_model().objects.prefetch_related("groups").order_by("username")
+
+
+def _admin_groups():
+    return Group.objects.order_by("name")
 
 
 @never_cache
@@ -103,3 +109,31 @@ def admin_user_password(request, user_id):
     if user == request.user:
         update_session_auth_hash(request, user)
     return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAdminUser])
+def admin_group_list(request):
+    if request.method == "GET":
+        return Response(AdminGroupSerializer(_admin_groups(), many=True).data)
+
+    serializer = AdminGroupSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    group = serializer.save()
+    return Response(
+        AdminGroupSerializer(group).data,
+        status=status.HTTP_201_CREATED,
+    )
+
+
+@api_view(["GET", "PATCH"])
+@permission_classes([IsAdminUser])
+def admin_group_detail(request, group_id):
+    group = get_object_or_404(_admin_groups(), pk=group_id)
+    if request.method == "GET":
+        return Response(AdminGroupSerializer(group).data)
+
+    serializer = AdminGroupSerializer(group, data=request.data, partial=True)
+    serializer.is_valid(raise_exception=True)
+    serializer.save()
+    return Response(serializer.data)

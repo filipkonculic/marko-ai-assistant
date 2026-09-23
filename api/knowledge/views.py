@@ -1,5 +1,4 @@
 from django.conf import settings
-from django.contrib.auth.models import Group
 from django.db.models import Count
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -19,7 +18,6 @@ from knowledge.serializers import (
     DocumentSerializer,
     DocumentVersionSerializer,
     DocumentVersionUploadSerializer,
-    GroupSerializer,
 )
 from knowledge.services import create_document_version, ingest_document_version
 from vector.factory import create_vector_store
@@ -27,13 +25,6 @@ from vector.factory import create_vector_store
 
 def _document_versions():
     return DocumentVersion.objects.annotate(chunk_count=Count("chunks"))
-
-
-@api_view(["GET"])
-@permission_classes([IsAdminUser])
-def group_list(request):
-    groups = Group.objects.order_by("name")
-    return Response(GroupSerializer(groups, many=True).data)
 
 
 @api_view(["GET", "POST"])

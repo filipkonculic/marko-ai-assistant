@@ -3,9 +3,11 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppIcon from '../../../../components/ui/AppIcon.vue'
 import { errorMessage } from '../../../../services/http'
+import { listGroups } from '../../groups/services/groups'
+import type { Group } from '../../groups/types'
 import DocumentForm from '../components/DocumentForm.vue'
-import { createDocument, listDocuments, listGroups } from '../services/knowledge'
-import type { DocumentPayload, Group, KnowledgeDocument } from '../types'
+import { createDocument, listDocuments } from '../services/knowledge'
+import type { DocumentPayload, KnowledgeDocument } from '../types'
 
 const router = useRouter()
 const documents = ref<KnowledgeDocument[]>([])
@@ -185,48 +187,85 @@ onMounted(load)
           Pokušaj ponovo
         </button>
       </div>
-      <div v-else-if="filteredDocuments.length" class="mt-6 grid gap-3">
-        <RouterLink
-          v-for="document in filteredDocuments"
-          :key="document.id"
-          :to="{ name: 'admin-document-detail', params: { documentId: document.id } }"
-          class="group grid gap-4 rounded-card border border-border-subtle bg-surface p-5 shadow-paper transition-colors hover:border-border-prominent sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
-        >
-          <div class="flex min-w-0 gap-4">
-            <span
-              class="flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-subtle text-secondary"
+      <div
+        v-else-if="filteredDocuments.length"
+        class="mt-6 overflow-hidden rounded-card border border-border-subtle bg-surface shadow-paper"
+      >
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[860px] border-collapse text-left">
+            <thead
+              class="border-b border-border-subtle bg-surface-subtle text-code-sm text-secondary"
             >
-              <AppIcon name="docx" class="size-6" />
-            </span>
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-headline-sm text-primary">{{ document.title }}</h2>
-              </div>
-              <p v-if="document.description" class="mt-1 line-clamp-2 text-body-md text-secondary">
-                {{ document.description }}
-              </p>
-              <p class="mt-3 truncate text-code-sm text-secondary">
-                {{
-                  document.allowed_groups.length
-                    ? document.allowed_groups.map((group) => group.name).join(', ')
-                    : 'samo administratori'
-                }}
-              </p>
-            </div>
-          </div>
-          <div
-            class="flex items-center justify-between gap-4 text-code-sm text-secondary sm:justify-end"
-          >
-            <span>Ažuriran {{ dateFormatter.format(new Date(document.updated_at)) }}</span>
-            <span
-              :class="document.is_active ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
-              class="size-2 shrink-0 rounded-full"
-              :aria-label="document.is_active ? 'Aktivan dokument' : 'Neaktivan dokument'"
-              :title="document.is_active ? 'Aktivan dokument' : 'Neaktivan dokument'"
-            />
-            <AppIcon name="arrow" class="size-[18px] group-hover:translate-x-0.5" />
-          </div>
-        </RouterLink>
+              <tr>
+                <th class="px-5 py-3 font-normal">Dokument</th>
+                <th class="px-5 py-3 font-normal">Grupe</th>
+                <th class="px-5 py-3 font-normal">Ažuriran</th>
+                <th class="px-5 py-3 text-center font-normal">
+                  <span class="sr-only">Status</span>
+                </th>
+                <th class="px-5 py-3 font-normal"><span class="sr-only">Akcije</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border-subtle">
+              <tr
+                v-for="document in filteredDocuments"
+                :key="document.id"
+                class="group hover:bg-interactive-hover"
+              >
+                <td class="px-5 py-4">
+                  <RouterLink
+                    :to="{ name: 'admin-document-detail', params: { documentId: document.id } }"
+                    class="flex min-w-0 items-center gap-3"
+                  >
+                    <span
+                      class="flex size-9 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-surface-subtle text-secondary"
+                    >
+                      <AppIcon name="docx" class="size-5" />
+                    </span>
+                    <span class="min-w-0">
+                      <span class="block truncate text-label-md text-primary">{{
+                        document.title
+                      }}</span>
+                      <span
+                        v-if="document.description"
+                        class="mt-0.5 block max-w-md truncate text-code-sm text-secondary"
+                      >
+                        {{ document.description }}
+                      </span>
+                    </span>
+                  </RouterLink>
+                </td>
+                <td class="px-5 py-4 text-code-sm text-secondary">
+                  {{
+                    document.allowed_groups.length
+                      ? document.allowed_groups.map((group) => group.name).join(', ')
+                      : 'Samo administratori'
+                  }}
+                </td>
+                <td class="px-5 py-4 text-code-sm whitespace-nowrap text-secondary">
+                  {{ dateFormatter.format(new Date(document.updated_at)) }}
+                </td>
+                <td class="px-5 py-4 text-center">
+                  <span
+                    :class="document.is_active ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
+                    class="inline-block size-2 rounded-full"
+                    :aria-label="document.is_active ? 'Aktivan dokument' : 'Neaktivan dokument'"
+                    :title="document.is_active ? 'Aktivan dokument' : 'Neaktivan dokument'"
+                  />
+                </td>
+                <td class="px-5 py-4 text-right">
+                  <RouterLink
+                    :to="{ name: 'admin-document-detail', params: { documentId: document.id } }"
+                    :aria-label="`Otvori dokument ${document.title}`"
+                    class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-primary"
+                  >
+                    <AppIcon name="arrow" class="size-[18px] group-hover:translate-x-0.5" />
+                  </RouterLink>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
       <div
         v-else

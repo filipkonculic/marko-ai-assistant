@@ -6,7 +6,7 @@ import type { ChatSource } from '../types'
 
 const source = defineModel<ChatSource>({ required: true })
 const sources = [
-  { value: 'documents', label: 'Dokumenti kompanije', icon: 'book', available: true },
+  { value: 'documents', label: 'Pretraga dokumenata', icon: 'book', available: true },
   { value: 'email', label: 'Email', icon: 'mail', available: false },
   { value: 'calendar', label: 'Kalendar', icon: 'calendar', available: false },
   { value: 'jira', label: 'Jira', icon: 'jira', available: false },

@@ -3,17 +3,18 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '../../../../components/ui/AppIcon.vue'
 import { errorMessage } from '../../../../services/http'
+import { listGroups } from '../../groups/services/groups'
+import type { Group } from '../../groups/types'
 import DocumentForm from '../components/DocumentForm.vue'
 import DocumentVersionList from '../components/DocumentVersionList.vue'
 import {
   getDocument,
   ingestDocumentVersion,
   listDocumentVersions,
-  listGroups,
   updateDocument,
   uploadDocumentVersion,
 } from '../services/knowledge'
-import type { DocumentPayload, DocumentVersion, Group, KnowledgeDocument } from '../types'
+import type { DocumentPayload, DocumentVersion, KnowledgeDocument } from '../types'
 
 const route = useRoute()
 const router = useRouter()

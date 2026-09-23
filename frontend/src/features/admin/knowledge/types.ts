@@ -1,7 +1,4 @@
-export interface Group {
-  id: number
-  name: string
-}
+import type { Group } from '../groups/types'
 
 export interface KnowledgeDocument {
   id: number

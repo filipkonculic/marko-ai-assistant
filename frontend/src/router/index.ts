@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { adminHomeRouteName } from '../features/admin/navigation'
 import { useAuthStore } from '../features/auth/stores/auth'
 
 export const router = createRouter({
@@ -27,7 +28,7 @@ export const router = createRouter({
       component: () => import('../features/admin/layouts/AdminLayout.vue'),
       meta: { requiresAuth: true, requiresStaff: true, application: true },
       children: [
-        { path: '', redirect: { name: 'admin-users' } },
+        { path: '', redirect: { name: adminHomeRouteName } },
         {
           path: 'users',
           name: 'admin-users',
@@ -39,6 +40,18 @@ export const router = createRouter({
           name: 'admin-user-detail',
           component: () => import('../features/admin/users/views/UserDetailView.vue'),
           meta: { title: 'Korisnik' },
+        },
+        {
+          path: 'groups',
+          name: 'admin-groups',
+          component: () => import('../features/admin/groups/views/GroupListView.vue'),
+          meta: { title: 'Grupe' },
+        },
+        {
+          path: 'groups/:groupId',
+          name: 'admin-group-detail',
+          component: () => import('../features/admin/groups/views/GroupDetailView.vue'),
+          meta: { title: 'Grupa' },
         },
         {
           path: 'documents',

@@ -1,4 +1,4 @@
-import type { Group } from '../knowledge/types'
+import type { Group } from '../groups/types'
 
 export interface AdminUser {
   id: number

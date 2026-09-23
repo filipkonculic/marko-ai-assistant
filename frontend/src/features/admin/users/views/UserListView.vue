@@ -4,8 +4,8 @@ import { useRouter } from 'vue-router'
 import AppIcon from '../../../../components/ui/AppIcon.vue'
 import AppInput from '../../../../components/ui/AppInput.vue'
 import { errorMessage } from '../../../../services/http'
-import { listGroups } from '../../knowledge/services/knowledge'
-import type { Group } from '../../knowledge/types'
+import { listGroups } from '../../groups/services/groups'
+import type { Group } from '../../groups/types'
 import UserForm from '../components/UserForm.vue'
 import { createUser, listUsers } from '../services/users'
 import type { AdminUser, UserCreatePayload } from '../types'
@@ -134,17 +134,12 @@ onMounted(load)
         <div class="rounded-card border border-border-subtle bg-surface p-5 shadow-paper">
           <p class="text-label-md text-secondary">Ukupno korisnika</p>
           <p class="mt-2 font-editorial text-headline-lg text-primary">{{ users.length }}</p>
+          <p class="mt-1 text-code-sm text-secondary">‎</p>
         </div>
         <div class="rounded-card border border-border-subtle bg-surface p-5 shadow-paper">
           <p class="text-label-md text-secondary">Aktivni korisnici</p>
           <p class="mt-2 font-editorial text-headline-lg text-primary">
             {{ users.filter((user) => user.is_active).length }}
-          </p>
-        </div>
-        <div class="rounded-card border border-border-subtle bg-surface p-5 shadow-paper">
-          <p class="text-label-md text-secondary">Neaktivni korisnici</p>
-          <p class="mt-2 font-editorial text-headline-lg text-primary">
-            {{ users.filter((user) => !user.is_active).length }}
           </p>
           <p class="mt-1 text-code-sm text-secondary">‎</p>
         </div>
@@ -206,12 +201,13 @@ onMounted(load)
         class="mt-6 overflow-hidden rounded-card border border-border-subtle bg-surface shadow-paper"
       >
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[820px] border-collapse text-left">
+          <table class="w-full min-w-[920px] border-collapse text-left">
             <thead
               class="border-b border-border-subtle bg-surface-subtle text-code-sm text-secondary"
             >
               <tr>
                 <th class="px-5 py-3 font-normal">Korisnik</th>
+                <th class="px-5 py-3 font-normal">Email</th>
                 <th class="px-5 py-3 font-normal">Grupe</th>
                 <th class="px-5 py-3 font-normal">Posljednja prijava</th>
                 <th class="px-5 py-3 text-center font-normal"></th>
@@ -238,17 +234,20 @@ onMounted(load)
                         }}
                       </span>
                       <span class="mt-0.5 block text-code-sm text-secondary">
-                        {{ user.email || 'email nije unesen' }}
+                        {{ user.username }}
                       </span>
                     </span>
                   </RouterLink>
+                </td>
+                <td class="px-5 py-4 text-code-sm text-secondary">
+                  {{ user.email || 'Email nije unesen' }}
                 </td>
                 <td class="px-5 py-4 text-code-sm text-secondary">
                   {{
                     user.groups.length
                       ? user.groups.map((group) => group.name).join(', ')
                       : user.is_staff
-                        ? 'Administrator'
+                        ? 'Administracija'
                         : 'Bez grupa'
                   }}
                 </td>
@@ -280,11 +279,6 @@ onMounted(load)
             </tbody>
           </table>
         </div>
-        <footer
-          class="border-t border-border-subtle bg-surface-subtle px-5 py-3 text-code-sm text-secondary"
-        >
-          Prikazano {{ filteredUsers.length }} od {{ users.length }} korisnika
-        </footer>
       </div>
       <div
         v-else

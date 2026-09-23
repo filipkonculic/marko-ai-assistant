@@ -6,11 +6,12 @@ import AppIcon from '../../../components/ui/AppIcon.vue'
 import AppLogo from '../../../components/ui/AppLogo.vue'
 import { errorMessage } from '../../../services/http'
 import { useAuthStore } from '../../auth/stores/auth'
-import { getUserRoleLabel } from '../../auth/user'
+import { getUserDisplayName, getUserRoleLabel } from '../../auth/user'
 import AdminNavigation from '../components/AdminNavigation.vue'
 
 const auth = useAuthStore()
 const userRole = computed(() => getUserRoleLabel(auth.user))
+const userDisplayName = computed(() => getUserDisplayName(auth.user))
 const router = useRouter()
 const logoutError = ref('')
 
@@ -48,9 +49,9 @@ async function logout() {
                 <AppIcon name="user" class="size-[18px] text-secondary" />
               </span>
               <span class="min-w-0 text-left">
-                <span class="block truncate text-label-md text-primary">{{
-                  auth.user?.username
-                }}</span>
+                <span class="block truncate text-label-md text-primary" :title="userDisplayName">
+                  {{ userDisplayName }}
+                </span>
                 <span class="mt-0.5 block truncate text-code-sm text-secondary" :title="userRole">
                   {{ userRole }}
                 </span>

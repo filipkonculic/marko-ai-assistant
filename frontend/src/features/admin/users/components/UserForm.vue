@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppInput from '../../../../components/ui/AppInput.vue'
-import type { Group } from '../../knowledge/types'
+import type { Group } from '../../groups/types'
 import type { UserPayload } from '../types'
 
 withDefaults(

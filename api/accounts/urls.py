@@ -20,4 +20,10 @@ urlpatterns = [
         views.admin_user_password,
         name="admin-user-password",
     ),
+    path("admin/groups/", views.admin_group_list, name="admin-group-list"),
+    path(
+        "admin/groups/<int:group_id>/",
+        views.admin_group_detail,
+        name="admin-group-detail",
+    ),
 ]

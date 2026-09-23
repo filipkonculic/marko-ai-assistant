@@ -4,7 +4,6 @@ from knowledge import views
 
 
 urlpatterns = [
-    path("groups/", views.group_list, name="group-list"),
     path("documents/", views.document_list, name="document-list"),
     path(
         "documents/<int:document_id>/",

@@ -4,7 +4,7 @@ import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '../../../components/ui/AppIcon.vue'
 import { useAuthStore } from '../../auth/stores/auth'
-import { getUserRoleLabel } from '../../auth/user'
+import { getUserDisplayName, getUserRoleLabel } from '../../auth/user'
 import { errorMessage } from '../../../services/http'
 import ChatComposer from '../components/ChatComposer.vue'
 import ChatSidebar from '../components/ChatSidebar.vue'
@@ -18,6 +18,7 @@ const chat = useChatStore()
 const { conversations, currentConversation, loading, sending, loadError, sendError } =
   storeToRefs(chat)
 const userRole = computed(() => getUserRoleLabel(auth.user))
+const userDisplayName = computed(() => getUserDisplayName(auth.user))
 const router = useRouter()
 const route = useRoute()
 const draft = ref('')
@@ -27,6 +28,7 @@ const composer = ref<InstanceType<typeof ChatComposer> | null>(null)
 const chatEnd = ref<HTMLDivElement | null>(null)
 const mobileMenu = ref<HTMLDialogElement | null>(null)
 const menuOpen = ref(false)
+const showScrollToBottom = ref(false)
 let desktop: MediaQueryList | undefined
 let navigationVersion = 0
 const selectedConversationId = computed(() => {
@@ -47,6 +49,16 @@ function closeMenu() {
 
 function closeOnDesktop() {
   if (desktop?.matches) closeMenu()
+}
+
+function updateScrollToBottom() {
+  const root = document.documentElement
+  const distanceFromBottom = root.scrollHeight - window.scrollY - window.innerHeight
+  showScrollToBottom.value = hasConversation.value && distanceFromBottom > 240
+}
+
+function scrollToBottom() {
+  chatEnd.value?.scrollIntoView({ behavior: 'smooth', block: 'end' })
 }
 
 async function newChat() {
@@ -114,6 +126,9 @@ onMounted(() => {
   void chat.loadConversations()
   desktop = window.matchMedia('(min-width: 1024px)')
   desktop.addEventListener('change', closeOnDesktop)
+  window.addEventListener('scroll', updateScrollToBottom, { passive: true })
+  window.addEventListener('resize', updateScrollToBottom)
+  updateScrollToBottom()
 })
 watch(selectedConversationId, loadSelectedConversation, { immediate: true })
 watch(
@@ -126,10 +141,13 @@ watch(
     if (!messageState || messageState === previousMessageState) return
     await nextTick()
     chatEnd.value?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    updateScrollToBottom()
   },
 )
 onUnmounted(() => {
   desktop?.removeEventListener('change', closeOnDesktop)
+  window.removeEventListener('scroll', updateScrollToBottom)
+  window.removeEventListener('resize', updateScrollToBottom)
   mobileMenu.value?.close()
 })
 </script>
@@ -147,7 +165,7 @@ onUnmounted(() => {
       class="sticky top-0 hidden h-dvh w-64 shrink-0 overflow-y-auto border-r border-border-subtle lg:block"
     >
       <ChatSidebar
-        :username="auth.user?.username ?? ''"
+        :display-name="userDisplayName"
         :role="userRole"
         :is-staff="auth.user?.is_staff ?? false"
         :busy="auth.busy"
@@ -170,7 +188,7 @@ onUnmounted(() => {
     >
       <ChatSidebar
         mobile
-        :username="auth.user?.username ?? ''"
+        :display-name="userDisplayName"
         :role="userRole"
         :is-staff="auth.user?.is_staff ?? false"
         :busy="auth.busy"
@@ -232,6 +250,16 @@ onUnmounted(() => {
           >
             {{ sendError }}
           </p>
+          <button
+            v-if="showScrollToBottom"
+            type="button"
+            aria-label="Idi na kraj razgovora"
+            title="Idi na kraj razgovora"
+            class="fixed bottom-35 left-1/2 z-20 flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-border-prominent bg-surface text-secondary shadow-paper hover:bg-interactive-hover hover:text-primary lg:ml-32"
+            @click="scrollToBottom"
+          >
+            <AppIcon name="chevron-down" class="size-5" />
+          </button>
           <div
             class="w-full"
             :class="hasConversation ? 'sticky bottom-0 mt-auto bg-background pt-4 pb-5' : ''"

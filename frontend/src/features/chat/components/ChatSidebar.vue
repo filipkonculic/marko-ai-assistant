@@ -3,10 +3,11 @@ import AppButton from '../../../components/ui/AppButton.vue'
 import AppDropdown from '../../../components/ui/AppDropdown.vue'
 import AppIcon from '../../../components/ui/AppIcon.vue'
 import AppLogo from '../../../components/ui/AppLogo.vue'
+import { adminHomeRouteName } from '../../admin/navigation'
 import type { Conversation } from '../types'
 
 defineProps<{
-  username: string
+  displayName: string
   role: string
   isStaff: boolean
   busy: boolean
@@ -71,8 +72,8 @@ defineEmits<{ newChat: []; selectConversation: [conversationId: number]; logout:
               <AppIcon name="user" class="size-[18px] text-secondary" />
             </span>
             <span class="min-w-0 text-left">
-              <span class="block truncate text-label-md text-primary" :title="username">
-                {{ username }}
+              <span class="block truncate text-label-md text-primary" :title="displayName">
+                {{ displayName }}
               </span>
               <span class="mt-0.5 block truncate text-code-sm text-secondary" :title="role">
                 {{ role }}
@@ -87,7 +88,7 @@ defineEmits<{ newChat: []; selectConversation: [conversationId: number]; logout:
         <template #default>
           <RouterLink
             v-if="isStaff"
-            :to="{ name: 'admin-documents' }"
+            :to="{ name: adminHomeRouteName }"
             class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-label-md text-secondary hover:bg-interactive-hover hover:text-primary"
           >
             <AppIcon name="settings" class="size-[18px]" />

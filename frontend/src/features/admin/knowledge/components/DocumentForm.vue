@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { DocumentPayload, Group } from '../types'
+import type { Group } from '../../groups/types'
+import type { DocumentPayload } from '../types'
 
 withDefaults(defineProps<{ groups: Group[]; idPrefix?: string; disabled?: boolean }>(), {
   idPrefix: 'document',
