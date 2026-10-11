@@ -1,6 +1,14 @@
 from rest_framework import serializers
 
 from chat.models import Conversation, Message, MessageSource
+from runtime_config.models import Functionality
+
+
+class ChatFunctionalitySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Functionality
+        fields = ["code", "name"]
+        read_only_fields = fields
 
 
 class MessageSourceSerializer(serializers.ModelSerializer):
@@ -49,11 +57,16 @@ class MessageSourceSerializer(serializers.ModelSerializer):
 
 class MessageSerializer(serializers.ModelSerializer):
     sources = MessageSourceSerializer(many=True, read_only=True)
+    functionality_code = serializers.CharField(
+        source="functionality.code",
+        read_only=True,
+    )
 
     class Meta:
         model = Message
         fields = [
             "id",
+            "functionality_code",
             "role",
             "content",
             "sequence_number",
@@ -69,7 +82,12 @@ class MessageSerializer(serializers.ModelSerializer):
 class ConversationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Conversation
-        fields = ["id", "title", "icon", "icon_color", "created_at", "updated_at"]
+        fields = [
+            "id",
+            "title",
+            "created_at",
+            "updated_at",
+        ]
         read_only_fields = fields
 
 
@@ -82,3 +100,4 @@ class ConversationDetailSerializer(ConversationSerializer):
 
 class MessageCreateSerializer(serializers.Serializer):
     content = serializers.CharField(max_length=8000, trim_whitespace=True)
+    functionality_code = serializers.SlugField(max_length=100)

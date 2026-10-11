@@ -20,6 +20,11 @@ class VectorStore(ABC):
         raise NotImplementedError
 
     @abstractmethod
+    def delete(self) -> None:
+        """Delete the stored collection if it exists."""
+        raise NotImplementedError
+
+    @abstractmethod
     def search(
         self,
         query_embedding: np.ndarray,

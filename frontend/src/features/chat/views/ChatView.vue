@@ -4,25 +4,28 @@ import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '../../../components/ui/AppIcon.vue'
 import { useAuthStore } from '../../auth/stores/auth'
-import { getUserDisplayName, getUserRoleLabel } from '../../auth/user'
+import { getUserDisplayName } from '../../auth/user'
 import { errorMessage } from '../../../services/http'
+import { listFunctionalities } from '../services/chat'
 import ChatComposer from '../components/ChatComposer.vue'
 import ChatSidebar from '../components/ChatSidebar.vue'
 import ChatWelcome from '../components/ChatWelcome.vue'
 import ChatThread from '../components/ChatThread.vue'
 import { useChatStore } from '../stores/chat'
-import type { ChatSource } from '../types'
+import type { ChatFunctionality, ChatSource } from '../types'
 
 const auth = useAuthStore()
 const chat = useChatStore()
 const { conversations, currentConversation, loading, sending, loadError, sendError } =
   storeToRefs(chat)
-const userRole = computed(() => getUserRoleLabel(auth.user))
 const userDisplayName = computed(() => getUserDisplayName(auth.user))
+const username = computed(() => auth.user?.username ?? '')
 const router = useRouter()
 const route = useRoute()
 const draft = ref('')
-const source = ref<ChatSource>('documents')
+const source = ref<ChatSource>('')
+const functionalities = ref<ChatFunctionality[]>([])
+const functionalityError = ref('')
 const logoutError = ref('')
 const composer = ref<InstanceType<typeof ChatComposer> | null>(null)
 const chatEnd = ref<HTMLDivElement | null>(null)
@@ -65,9 +68,9 @@ async function newChat() {
   navigationVersion += 1
   chat.startNewConversation()
   draft.value = ''
-  source.value = 'documents'
+  source.value = functionalities.value[0]?.code ?? ''
   closeMenu()
-  await router.push({ name: 'chat', query: { new: '1' } })
+  await router.push({ name: 'chat' })
   await nextTick()
   composer.value?.focus()
 }
@@ -80,12 +83,12 @@ async function selectConversation(conversationId: number) {
 
 async function submitMessage() {
   const content = draft.value.trim()
-  if (!content || sending.value) return
+  if (!content || !source.value || sending.value) return
   draft.value = ''
   const wasNewConversation = selectedConversationId.value === null
   const submittedAtNavigationVersion = navigationVersion
   try {
-    const conversationId = await chat.submitMessage(content)
+    const conversationId = await chat.submitMessage(content, source.value)
     if (
       wasNewConversation &&
       selectedConversationId.value === null &&
@@ -122,13 +125,32 @@ async function logout() {
   }
 }
 
-onMounted(() => {
+async function loadFunctionalities() {
+  functionalityError.value = ''
+  try {
+    functionalities.value = await listFunctionalities()
+    if (!functionalities.value.some((item) => item.code === source.value)) {
+      source.value = functionalities.value[0]?.code ?? ''
+    }
+  } catch (error) {
+    functionalities.value = []
+    source.value = ''
+    functionalityError.value = errorMessage(error)
+  }
+}
+
+onMounted(async () => {
   void chat.loadConversations()
+  void loadFunctionalities()
   desktop = window.matchMedia('(min-width: 1024px)')
   desktop.addEventListener('change', closeOnDesktop)
   window.addEventListener('scroll', updateScrollToBottom, { passive: true })
   window.addEventListener('resize', updateScrollToBottom)
   updateScrollToBottom()
+  if (selectedConversationId.value === null) {
+    await nextTick()
+    composer.value?.focus()
+  }
 })
 watch(selectedConversationId, loadSelectedConversation, { immediate: true })
 watch(
@@ -162,11 +184,11 @@ onUnmounted(() => {
     </a>
     <aside
       aria-label="Bočni meni"
-      class="sticky top-0 hidden h-dvh w-64 shrink-0 overflow-y-auto border-r border-border-subtle lg:block"
+      class="sticky top-0 hidden h-dvh w-64 shrink-0 overflow-hidden border-r border-border-subtle lg:block"
     >
       <ChatSidebar
         :display-name="userDisplayName"
-        :role="userRole"
+        :username="username"
         :is-staff="auth.user?.is_staff ?? false"
         :busy="auth.busy"
         :error="logoutError"
@@ -189,7 +211,7 @@ onUnmounted(() => {
       <ChatSidebar
         mobile
         :display-name="userDisplayName"
-        :role="userRole"
+        :username="username"
         :is-staff="auth.user?.is_staff ?? false"
         :busy="auth.busy"
         :error="logoutError"
@@ -240,7 +262,7 @@ onUnmounted(() => {
           <ChatThread
             v-else-if="currentConversation"
             :messages="currentConversation.messages"
-            :username="auth.user?.username ?? ''"
+            :participant-name="userDisplayName"
           />
           <ChatWelcome v-else />
           <p
@@ -250,12 +272,19 @@ onUnmounted(() => {
           >
             {{ sendError }}
           </p>
+          <p
+            v-if="functionalityError"
+            role="alert"
+            class="mb-3 rounded-control bg-error-container p-3 text-body-md text-on-error-container"
+          >
+            {{ functionalityError }}
+          </p>
           <button
             v-if="showScrollToBottom"
             type="button"
             aria-label="Idi na kraj razgovora"
             title="Idi na kraj razgovora"
-            class="fixed bottom-35 left-1/2 z-20 flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-border-prominent bg-surface text-secondary shadow-paper hover:bg-interactive-hover hover:text-primary lg:ml-32"
+            class="fixed bottom-35 left-1/2 z-20 flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-border-prominent bg-surface text-secondary shadow-paper hover:bg-surface-subtle hover: lg:ml-32"
             @click="scrollToBottom"
           >
             <AppIcon name="chevron-down" class="size-5" />
@@ -269,6 +298,7 @@ onUnmounted(() => {
               v-model="draft"
               v-model:source="source"
               :busy="sending"
+              :functionalities="functionalities"
               @submit="submitMessage"
             />
           </div>

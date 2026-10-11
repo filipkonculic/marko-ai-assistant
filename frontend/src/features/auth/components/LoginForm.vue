@@ -40,7 +40,7 @@ async function submit() {
     await auth.login({ username: username.value.trim(), password: password.value })
     password.value = ''
     showPassword.value = false
-    await router.replace({ name: 'chat', query: { new: '1' } })
+    await router.replace({ name: 'chat' })
   } catch (error) {
     if (error instanceof ApiError && error.status === 400) {
       formError.value = 'Korisničko ime ili lozinka nisu ispravni.'
@@ -60,7 +60,7 @@ async function submit() {
       ref="errorBox"
       role="alert"
       tabindex="-1"
-      class="rounded-control bg-error-container p-3 text-body-md text-on-error-container"
+      class="rounded-control bg-error-container p-3 text-body-md text-on-error-container focus-visible:outline-none"
     >
       {{ formError }}
     </div>

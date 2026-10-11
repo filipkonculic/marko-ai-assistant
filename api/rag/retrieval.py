@@ -2,24 +2,32 @@ from sentence_transformers import SentenceTransformer
 
 from config.assistant_configuration import AssistantConfiguration
 from knowledge.models import DocumentChunk
+from vector.configuration import VectorStoreConfiguration
 from vector.factory import create_vector_store
 
 
 class RetrievalService:
-    def __init__(self, model, vector_store):
+    def __init__(self, model, vector_store, knowledge_base_index_id: int):
         self.model = model
         self.vector_store = vector_store
+        self.knowledge_base_index_id = knowledge_base_index_id
 
     @classmethod
-    def from_configuration(cls, configuration: AssistantConfiguration):
+    def from_configuration(
+        cls,
+        configuration: AssistantConfiguration,
+        vector_store_configuration: VectorStoreConfiguration,
+        knowledge_base_index_id: int,
+    ):
         model = SentenceTransformer(configuration.embedding_model_name)
-        vector_store = create_vector_store(configuration.retrieval_index)
-        return cls(model, vector_store)
+        vector_store = create_vector_store(vector_store_configuration)
+        return cls(model, vector_store, knowledge_base_index_id)
 
     def search(self, query: str, user, top_k: int, min_score: float | None) -> list[dict]:
         accessible_chunks = DocumentChunk.objects.filter(
             document_version__is_active=True,
             document_version__document__is_active=True,
+            knowledge_base_index_id=self.knowledge_base_index_id,
         )
         if not user.is_staff:
             accessible_chunks = accessible_chunks.filter(
@@ -31,7 +39,7 @@ class RetrievalService:
             return []
 
         query_embedding = self.model.encode(
-            [query],
+            [f"query: {query}"],
             normalize_embeddings=True,
         )[0]
         results = self.vector_store.search(

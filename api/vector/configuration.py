@@ -1,0 +1,21 @@
+from dataclasses import dataclass, field
+
+
+SUPPORTED_VECTOR_STORES = frozenset({"numpy"})
+
+
+def is_supported_vector_store(implementation: str) -> bool:
+    return implementation in SUPPORTED_VECTOR_STORES
+
+
+def create_storage_identifier(implementation: str, prefix: str) -> str:
+    if implementation == "numpy":
+        return f"{prefix}.npz"
+    raise ValueError(f"Nepodržana implementacija vektorske pohrane: {implementation!r}.")
+
+
+@dataclass(frozen=True)
+class VectorStoreConfiguration:
+    implementation: str
+    storage_identifier: str
+    storage_metadata: dict = field(default_factory=dict)

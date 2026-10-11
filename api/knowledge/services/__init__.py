@@ -1,12 +1,16 @@
 from knowledge.services.documents import create_document_version
-from knowledge.services.ingestion import (
-    ingest_document_version,
-    ingest_documents,
+from knowledge.services.memberships import (
+    add_document_to_functionality,
+    add_documents_to_functionality,
+    remove_documents_from_functionality,
 )
+from knowledge.services.version_activation import activate_document_version
 
 
 __all__ = [
+    "add_document_to_functionality",
+    "add_documents_to_functionality",
     "create_document_version",
-    "ingest_document_version",
-    "ingest_documents",
+    "activate_document_version",
+    "remove_documents_from_functionality",
 ]

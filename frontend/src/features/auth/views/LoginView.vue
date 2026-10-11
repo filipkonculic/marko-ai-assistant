@@ -19,7 +19,7 @@ import LoginForm from '../components/LoginForm.vue'
         Dobrodošli
       </h1>
       <p class="text-body-md text-secondary">
-        Pronađite informacije i obavljajte zadatke uz Daneta.
+        Pronađite informacije i obavljajte zadatke uz Marka.
       </p>
     </div>
     <p
@@ -31,9 +31,7 @@ import LoginForm from '../components/LoginForm.vue'
     </p>
     <LoginForm />
     <div class="mt-8 border-t border-border-subtle pt-4 text-center">
-      <p
-        class="flex flex-wrap items-center justify-center gap-1.5 font-mono text-code-sm text-secondary"
-      >
+      <p class="flex flex-wrap items-center justify-center gap-1.5 text-body-md text-secondary">
         <AppIcon name="key" class="size-4" />
         <a href="">
           <span>Zaboravili ste lozinku?</span>

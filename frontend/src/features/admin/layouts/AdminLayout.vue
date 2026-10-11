@@ -6,12 +6,12 @@ import AppIcon from '../../../components/ui/AppIcon.vue'
 import AppLogo from '../../../components/ui/AppLogo.vue'
 import { errorMessage } from '../../../services/http'
 import { useAuthStore } from '../../auth/stores/auth'
-import { getUserDisplayName, getUserRoleLabel } from '../../auth/user'
+import { getUserDisplayName } from '../../auth/user'
 import AdminNavigation from '../components/AdminNavigation.vue'
 
 const auth = useAuthStore()
-const userRole = computed(() => getUserRoleLabel(auth.user))
 const userDisplayName = computed(() => getUserDisplayName(auth.user))
+const username = computed(() => auth.user?.username ?? '')
 const router = useRouter()
 const logoutError = ref('')
 
@@ -31,12 +31,9 @@ async function logout() {
     <aside
       class="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border-subtle bg-surface-subtle p-4 lg:flex"
     >
-      <RouterLink
-        :to="{ name: 'chat', query: { new: '1' } }"
-        class="flex min-h-11 items-center gap-3 px-2"
-      >
+      <RouterLink :to="{ name: 'chat' }" class="flex min-h-11 items-center gap-3 px-2">
         <AppLogo class="size-7" />
-        <span class="text-headline-sm text-primary">Dane</span>
+        <span class="text-headline-sm text-primary">Marko</span>
       </RouterLink>
       <AdminNavigation class="mt-8 flex-1" />
       <div class="border-t border-border-subtle pt-4">
@@ -52,8 +49,8 @@ async function logout() {
                 <span class="block truncate text-label-md text-primary" :title="userDisplayName">
                   {{ userDisplayName }}
                 </span>
-                <span class="mt-0.5 block truncate text-code-sm text-secondary" :title="userRole">
-                  {{ userRole }}
+                <span class="mt-0.5 block truncate text-code-sm text-secondary" :title="username">
+                  {{ username }}
                 </span>
               </span>
               <AppIcon
@@ -64,7 +61,7 @@ async function logout() {
           </template>
           <template #default>
             <RouterLink
-              :to="{ name: 'chat', query: { new: '1' } }"
+              :to="{ name: 'chat' }"
               class="flex min-h-11 items-center gap-3 rounded-control px-3 text-label-md text-secondary hover:bg-interactive-hover hover:text-primary"
             >
               <AppIcon name="arrow-left" class="size-[18px]" />
@@ -91,16 +88,13 @@ async function logout() {
       <header class="border-b border-border-subtle bg-surface-subtle px-4 py-3 lg:hidden">
         <div class="flex items-center justify-between gap-4">
           <RouterLink
-            :to="{ name: 'chat', query: { new: '1' } }"
+            :to="{ name: 'chat' }"
             class="flex items-center gap-2 text-headline-sm text-primary"
           >
             <AppLogo class="size-6" />
-            Dane
+            Marko
           </RouterLink>
-          <RouterLink
-            :to="{ name: 'chat', query: { new: '1' } }"
-            class="text-label-md text-secondary"
-          >
+          <RouterLink :to="{ name: 'chat' }" class="text-label-md text-secondary">
             Razgovori
           </RouterLink>
         </div>

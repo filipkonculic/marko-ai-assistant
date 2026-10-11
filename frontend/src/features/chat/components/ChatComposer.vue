@@ -2,11 +2,11 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import AppIcon from '../../../components/ui/AppIcon.vue'
 import ChatSourceSelect from './ChatSourceSelect.vue'
-import type { ChatSource } from '../types'
+import type { ChatFunctionality, ChatSource } from '../types'
 
 const draft = defineModel<string>({ required: true })
 const source = defineModel<ChatSource>('source', { required: true })
-const props = defineProps<{ busy?: boolean }>()
+const props = defineProps<{ busy?: boolean; functionalities: ChatFunctionality[] }>()
 const emit = defineEmits<{ submit: [] }>()
 const input = ref<HTMLTextAreaElement | null>(null)
 let observer: ResizeObserver | undefined
@@ -21,7 +21,7 @@ function resize() {
 function handleKeydown(event: KeyboardEvent) {
   if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return
   event.preventDefault()
-  if (draft.value.trim() && !props.busy) emit('submit')
+  if (draft.value.trim() && !props.busy && source.value) emit('submit')
 }
 
 watch(draft, resize, { flush: 'post' })
@@ -42,7 +42,7 @@ defineExpose({ focus: () => input.value?.focus() })
 <template>
   <form aria-label="Novo pitanje" class="w-full" @submit.prevent="$emit('submit')">
     <div
-      class="rounded-2xl border border-border-prominent bg-surface-container-lowest p-3 shadow-paper focus-within:border-primary-container sm:rounded-3xl sm:p-4"
+      class="rounded-2xl border border-border-subtle bg-surface-container-lowest p-3 shadow-paper transition-colors duration-75 focus-within:border-secondary/50 focus-within:ring-2 focus-within:ring-border-subtle sm:rounded-3xl sm:p-4"
     >
       <label for="chat-question" class="sr-only">Vaše pitanje</label>
       <textarea
@@ -53,14 +53,14 @@ defineExpose({ focus: () => input.value?.focus() })
         maxlength="8000"
         :disabled="busy"
         placeholder="Postavite pitanje…"
-        class="block min-h-6 w-full resize-none bg-transparent text-base leading-relaxed text-primary outline-none placeholder:text-secondary focus-visible:outline-none"
+        class="block min-h-6 w-full resize-none bg-transparent pl-1 text-base leading-relaxed text-primary outline-none placeholder:text-secondary focus-visible:outline-none"
         @keydown="handleKeydown"
       />
-      <div class="mt-2 flex items-center justify-between gap-3">
-        <ChatSourceSelect v-model="source" />
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <ChatSourceSelect v-model="source" :functionalities="functionalities" />
         <button
           type="submit"
-          :disabled="busy || !draft.trim()"
+          :disabled="busy || !draft.trim() || !source"
           :aria-busy="busy"
           aria-label="Pošalji pitanje"
           class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary disabled:cursor-not-allowed disabled:opacity-40"

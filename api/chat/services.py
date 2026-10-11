@@ -8,6 +8,7 @@ from assistant.services.answering import AnswerResult, AssistantService
 from chat.exceptions import ConversationAccessError, ConversationBusyError
 from chat.models import Conversation, ConversationParticipant, Message, MessageSource
 from knowledge.models import DocumentChunk
+from runtime_config.models import Functionality
 
 
 @dataclass(frozen=True)
@@ -22,9 +23,6 @@ def create_conversation(user) -> Conversation:
     ConversationParticipant.objects.create(
         conversation=conversation,
         user=user,
-        role=ConversationParticipant.Role.OWNER,
-        status=ConversationParticipant.Status.ACTIVE,
-        added_by=user,
     )
     return conversation
 
@@ -53,6 +51,7 @@ def _start_exchange(
     conversation: Conversation,
     user,
     content: str,
+    functionality: Functionality,
 ) -> MessageExchange:
     with transaction.atomic():
         locked_conversation = Conversation.objects.select_for_update().get(
@@ -60,15 +59,14 @@ def _start_exchange(
         )
         is_participant = locked_conversation.participants.filter(
             user=user,
-            status=ConversationParticipant.Status.ACTIVE,
         ).exists()
         if not is_participant:
-            raise ConversationAccessError("Active conversation membership is required.")
+            raise ConversationAccessError("Potrebno je aktivno članstvo u razgovoru.")
         if locked_conversation.messages.filter(
             role=Message.Role.ASSISTANT,
             status=Message.Status.PENDING,
         ).exists():
-            raise ConversationBusyError("An assistant response is already in progress.")
+            raise ConversationBusyError("Odgovor asistenta se već priprema.")
 
         last_sequence = locked_conversation.messages.aggregate(
             maximum=Max("sequence_number")
@@ -76,6 +74,7 @@ def _start_exchange(
         now = timezone.now()
         user_message = Message.objects.create(
             conversation=locked_conversation,
+            functionality=functionality,
             author=user,
             role=Message.Role.USER,
             content=content,
@@ -85,6 +84,7 @@ def _start_exchange(
         )
         assistant_message = Message.objects.create(
             conversation=locked_conversation,
+            functionality=functionality,
             role=Message.Role.ASSISTANT,
             content="",
             sequence_number=last_sequence + 2,
@@ -116,7 +116,7 @@ def _complete_exchange(
             source.chunk_id for source in result.sources
         )
         if len(chunks) != len(result.sources):
-            raise RuntimeError("An answer source chunk no longer exists.")
+            raise RuntimeError("Izvor odgovora više ne postoji.")
         MessageSource.objects.bulk_create(
             [
                 MessageSource(
@@ -158,9 +158,10 @@ def send_message(
     conversation: Conversation,
     user,
     content: str,
+    functionality: Functionality,
     assistant: AssistantService,
 ) -> MessageExchange:
-    exchange = _start_exchange(conversation, user, content)
+    exchange = _start_exchange(conversation, user, content, functionality)
 
     try:
         result = assistant.answer(content, user)

@@ -21,6 +21,11 @@ class Message(models.Model):
         on_delete=models.CASCADE,
         related_name="messages",
     )
+    functionality = models.ForeignKey(
+        "runtime_config.Functionality",
+        on_delete=models.PROTECT,
+        related_name="messages",
+    )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -50,6 +55,21 @@ class Message(models.Model):
             models.CheckConstraint(
                 condition=(Q(role="user", author__isnull=False) | ~Q(role="user")),
                 name="user_message_requires_author",
+            ),
+            models.CheckConstraint(
+                condition=(~Q(status="failed") | ~Q(error_code="")),
+                name="failed_message_has_error_code",
+            ),
+            models.CheckConstraint(
+                condition=(Q(status="failed") | Q(error_code="")),
+                name="nonfailed_message_has_no_error_code",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(status="pending", completed_at__isnull=True)
+                    | Q(status__in=["completed", "failed"], completed_at__isnull=False)
+                ),
+                name="message_completion_matches_status",
             ),
         ]
 

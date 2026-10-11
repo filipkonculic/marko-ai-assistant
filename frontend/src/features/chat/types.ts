@@ -1,7 +1,12 @@
-export type ChatSource = 'documents' | 'email' | 'calendar' | 'jira' | 'slack'
+export type ChatSource = string
 
-export type MessageRole = 'user' | 'assistant' | 'system'
-export type MessageStatus = 'pending' | 'completed' | 'failed'
+export interface ChatFunctionality {
+  code: string
+  name: string
+}
+
+type MessageRole = 'user' | 'assistant' | 'system'
+type MessageStatus = 'pending' | 'completed' | 'failed'
 
 export interface MessageSource {
   position: number
@@ -30,8 +35,6 @@ export interface Message {
 export interface Conversation {
   id: number
   title: string
-  icon: string
-  icon_color: string
   created_at: string
   updated_at: string
 }

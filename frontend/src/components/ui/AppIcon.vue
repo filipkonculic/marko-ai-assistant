@@ -5,6 +5,7 @@ import calendarUrl from '../../assets/icons/calendar-generic.png'
 import documentsUrl from '../../assets/icons/documents-generic.png'
 import docxUrl from '../../assets/icons/docx.svg'
 import slackUrl from '../../assets/icons/slack.png'
+import lmStudioUrl from '../../assets/icons/lm-studio.svg'
 
 defineProps<{ name: keyof typeof paths | keyof typeof imageIcons }>()
 const imageIcons = {
@@ -14,11 +15,13 @@ const imageIcons = {
   slack: slackUrl,
   book: documentsUrl,
   docx: docxUrl,
+  'lm-studio': lmStudioUrl,
 }
 const paths = {
   'chevron-down': 'm6 9 6 6 6-6',
   check: 'm5 12 4 4L19 6',
   loader: 'M21 12a9 9 0 0 0-9-9',
+  refresh: 'M20 6v5h-5M4 18v-5h5M6.1 9a7 7 0 0 1 11.8-2.6L20 11M4 13l2.1 4.6A7 7 0 0 0 17.9 15',
   minus: 'M5 12h14',
   plus: 'M12 5v14M5 12h14',
   menu: 'M4 6h16M4 12h16M4 18h16',
@@ -27,7 +30,6 @@ const paths = {
   'arrow-up': 'M12 19V5m-6 6 6-6 6 6',
   logout: 'M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-13 5 5-5 5M9 12h11',
   login: 'M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-5-5 5 5-5 5',
-  bee: 'M10.5 5.5 9 3m4.5 2.5L15 3M9.5 9V8a2.5 2.5 0 0 1 5 0v1M9 11C2 13 1 6 4.5 5.5 7 5 8.5 8 9 11Zm6 0c7 2 8-5 4.5-5.5C17 5 15.5 8 15 11ZM12 9c-2.5 0-4 2-4 5s1.5 5.5 4 7c2.5-1.5 4-4 4-7s-1.5-5-4-5ZM8 13h8m-7.5 4h7',
   user: 'M20 21v-2a7 7 0 0 0-14 0v2M17 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
   users:
     'M16 21v-2a5 5 0 0 0-5-5H6a5 5 0 0 0-5 5v2M11 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 11a4 4 0 0 0 0-8M23 21v-2a5 5 0 0 0-4-4.9',
@@ -38,7 +40,7 @@ const paths = {
   arrow: 'M5 12h14m-6-6 6 6-6 6',
   settings:
     'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.74v.5a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
-  folder: 'M3 6h7l2 2h9v11H3z',
+  functionality: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   'folder-files': 'M3 6h7l2 2h9v13H3zM8 12h8M8 15h8',
   'open-book':
     'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2V3ZM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7V3Z',
@@ -46,12 +48,12 @@ const paths = {
     'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Zm0 0v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6',
   search: 'm21 21-4.35-4.35M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
   upload: 'M12 16V4m-5 5 5-5 5 5M4 20h16',
+  import: 'M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4',
   file: 'M6 3h8l4 4v14H6zM14 3v5h5',
   'arrow-left': 'M19 12H5m6-6-6 6 6 6',
-  warning: 'M12 3 2 21h20L12 3Zm0 6v5m0 3v.01',
-  shield: 'M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6zM9 12l2 2 4-4',
   key: 'm21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4',
   copy: 'M8 8h11v11H8zM5 16H4V4h12v1',
+  edit: 'M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5Z',
   'copy-sources': 'M9 8h10v11H9zM5 16H4V4h12v1M12 12h4m-4 3h4',
   'thumb-up':
     'M7 10v11H3V10h4Zm0 9h10.4a2 2 0 0 0 1.9-1.4l1.4-5A2 2 0 0 0 18.8 10H14l.7-3.2A3.2 3.2 0 0 0 11.6 3L7 10Z',
@@ -68,7 +70,8 @@ const paths = {
       name === 'calendar' ||
       name === 'slack' ||
       name === 'book' ||
-      name === 'docx'
+      name === 'docx' ||
+      name === 'lm-studio'
     "
     :src="imageIcons[name]"
     alt=""

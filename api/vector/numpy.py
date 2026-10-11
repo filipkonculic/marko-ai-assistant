@@ -17,7 +17,7 @@ class NumpyVectorStore(VectorStore):
 
     def replace(self, chunk_ids: list[UUID], embeddings: np.ndarray) -> None:
         if len(chunk_ids) != len(embeddings):
-            raise ValueError("Chunk identifier and embedding counts do not match.")
+            raise ValueError("Broj identifikatora segmenata i embeddinga se ne podudara.")
 
         self.index_path.parent.mkdir(parents=True, exist_ok=True)
         temporary_path = None
@@ -41,6 +41,12 @@ class NumpyVectorStore(VectorStore):
         self._chunk_ids = list(chunk_ids)
         self._embeddings = embeddings
         self._index_modified_at = self.index_path.stat().st_mtime_ns
+
+    def delete(self) -> None:
+        self.index_path.unlink(missing_ok=True)
+        self._chunk_ids = None
+        self._embeddings = None
+        self._index_modified_at = None
 
     def search(
         self,
@@ -79,7 +85,7 @@ class NumpyVectorStore(VectorStore):
 
     def _load_if_needed(self) -> None:
         if not self.index_path.exists():
-            raise RuntimeError("rag_index.npz not found. Run ingest_documents first.")
+            raise RuntimeError("Vektorski indeks ne postoji. Prvo pokrenite ingestion.")
         index_modified_at = self.index_path.stat().st_mtime_ns
         if (
             self._chunk_ids is not None
@@ -90,12 +96,12 @@ class NumpyVectorStore(VectorStore):
         with np.load(self.index_path) as data:
             if "chunk_ids" not in data:
                 raise RuntimeError(
-                    "The vector index uses the legacy format. Rebuild it by running ingestion."
+                    "Vektorski indeks koristi zastarjeli format. Ponovo ga izgradite pokretanjem ingestiona."
                 )
             chunk_ids = [UUID(value) for value in data["chunk_ids"].tolist()]
             embeddings = data["embeddings"]
         if len(chunk_ids) != len(embeddings):
-            raise RuntimeError("Chunk identifier and embedding counts do not match.")
+            raise RuntimeError("Broj identifikatora segmenata i embeddinga se ne podudara.")
         self._chunk_ids = chunk_ids
         self._embeddings = embeddings
         self._index_modified_at = index_modified_at

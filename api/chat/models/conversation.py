@@ -4,8 +4,6 @@ from django.db import models
 
 class Conversation(models.Model):
     title = models.CharField(max_length=255, blank=True)
-    icon = models.CharField(max_length=50, default="chat")
-    icon_color = models.CharField(max_length=50, default="neutral")
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,

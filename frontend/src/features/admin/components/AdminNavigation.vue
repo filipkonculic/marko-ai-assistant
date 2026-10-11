@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import AppIcon from '../../../components/ui/AppIcon.vue'
+import {
+  sidebarNavigationActiveItemClass,
+  sidebarNavigationItemClass,
+} from '../../../components/ui/sidebarNavigation'
 import { adminNavigation } from '../navigation'
 
 defineProps<{ compact?: boolean }>()
@@ -25,8 +29,8 @@ defineProps<{ compact?: boolean }>()
         v-for="item in group.items"
         :key="item.routeName"
         :to="{ name: item.routeName }"
-        class="flex min-h-11 items-center gap-3 rounded-control px-3 text-body-md text-secondary hover:bg-interactive-hover hover:text-primary"
-        active-class="bg-secondary-container text-primary"
+        :class="sidebarNavigationItemClass"
+        :active-class="sidebarNavigationActiveItemClass"
       >
         <AppIcon :name="item.icon" class="size-[18px] shrink-0" />
         {{ item.label }}

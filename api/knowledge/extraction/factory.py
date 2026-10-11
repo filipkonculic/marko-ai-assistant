@@ -14,4 +14,4 @@ def create_document_extractor(file_type: str) -> DocumentExtractor:
     file_type = _normalize_file_type(file_type)
     if file_type == "docx":
         return DocxDocumentExtractor()
-    raise ValueError(f"Document format {file_type!r} is not supported.")
+    raise ValueError(f"Format dokumenta {file_type!r} nije podržan.")

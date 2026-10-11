@@ -4,7 +4,16 @@ from knowledge import views
 
 
 urlpatterns = [
-    path("documents/", views.document_list, name="document-list"),
+    path(
+        "document-memberships/",
+        views.document_membership_list,
+        name="document-membership-list",
+    ),
+    path(
+        "documents/",
+        views.document_list,
+        name="document-list",
+    ),
     path(
         "documents/<int:document_id>/",
         views.document_detail,
@@ -16,8 +25,8 @@ urlpatterns = [
         name="document-version-list",
     ),
     path(
-        "document-versions/<int:version_id>/ingest/",
-        views.ingest_document_version_view,
-        name="document-version-ingest",
+        "document-versions/<int:version_id>/activate/",
+        views.activate_document_version_view,
+        name="document-version-activate",
     ),
 ]

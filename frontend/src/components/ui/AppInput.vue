@@ -8,8 +8,9 @@ withDefaults(
     type?: string
     error?: string
     compactLabel?: boolean
+    optional?: boolean
   }>(),
-  { type: 'text', error: '', compactLabel: false },
+  { type: 'text', error: '', compactLabel: false, optional: false },
 )
 const model = defineModel<string>({ required: true })
 const input = ref<HTMLInputElement | null>(null)
@@ -24,6 +25,7 @@ defineExpose({ focus: () => input.value?.focus() })
       class="block text-label-md text-primary"
     >
       {{ label }}
+      <span v-if="optional" class="font-normal text-secondary">(opciono)</span>
     </label>
     <div class="relative flex items-center">
       <span v-if="$slots.leading" class="pointer-events-none absolute left-3 text-secondary">

@@ -61,7 +61,7 @@ export const useChatStore = defineStore('chat', () => {
     sendError.value = ''
   }
 
-  async function submitMessage(content: string): Promise<number> {
+  async function submitMessage(content: string, functionalityCode: string): Promise<number> {
     let conversation = currentConversation.value
     const submittedAtRevision = selectionRevision
     if (
@@ -115,7 +115,7 @@ export const useChatStore = defineStore('chat', () => {
       conversation.title ||= content.split('\n')[0]?.trim().slice(0, 80) || 'Novi razgovor'
       upsertConversation(conversation)
 
-      const exchange = await chat.sendMessage(conversation.id, content)
+      const exchange = await chat.sendMessage(conversation.id, content, functionalityCode)
       conversation.messages = conversation.messages.filter(
         (message) => message.id !== temporaryId && message.id !== temporaryId - 1,
       )

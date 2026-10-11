@@ -12,12 +12,14 @@ class OpenAICompatibleClient(LanguageModelClient):
     def __init__(
         self,
         url: str,
+        api_key: str,
         model_name: str,
         temperature: float,
         max_tokens: int,
         timeout_seconds: int,
     ):
         self.url = url
+        self.api_key = api_key
         self.model_name = model_name
         self.temperature = temperature
         self.max_tokens = max_tokens
@@ -27,6 +29,11 @@ class OpenAICompatibleClient(LanguageModelClient):
         try:
             response = requests.post(
                 self.url,
+                headers=(
+                    {"Authorization": f"Bearer {self.api_key}"}
+                    if self.api_key
+                    else {}
+                ),
                 json={
                     "model": self.model_name,
                     "messages": [{"role": "user", "content": prompt}],

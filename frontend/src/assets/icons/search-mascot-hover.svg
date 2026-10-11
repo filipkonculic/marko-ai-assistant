@@ -1,0 +1,209 @@
+<svg
+  id="search-mascot"
+  role="img"
+  aria-labelledby="mascot-title mascot-description"
+  tabindex="0"
+  width="1280"
+  height="1200"
+  viewBox="0 0 1280 1200"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <title id="mascot-title">Search assistant mascot</title>
+  <desc id="mascot-description">Hover or focus to preview the search animation.</desc>
+  <g id="assistant-master">
+    <g id="ROBOT">
+      <rect id="ANTENNA_STEM" x="612.5" y="215" width="54" height="90" fill="#3D3D3D" />
+      <circle id="ANTENNA_BALL" cx="639.5" cy="156" r="76" fill="#3D3D3D" />
+      <rect id="EAR_LEFT" x="58.5" y="555" width="151" height="365" rx="75.5" fill="#FC9601" />
+      <rect id="EAR_RIGHT" x="1071.5" y="555" width="151" height="365" rx="75.5" fill="#FC9601" />
+      <path
+        id="BODY"
+        d="M639.5 290C907.5 290 1118.5 498 1118.5 743C1118.5 880 1145.5 970 1046.5 1041C935.5 1122 772.5 1116 639.5 1116C506.5 1116 338.5 1122 232.5 1041C134.5 969 163.5 880 163.5 743C163.5 498 371.5 290 639.5 290Z"
+        fill="#FCC201"
+      />
+      <path
+        id="FACE"
+        d="M625.394 413.098C634.48 412.651 643.585 412.596 652.672 412.932C760.941 416.256 868.275 449.919 944.02 530.689C999.77 590.171 1029.51 669.421 1026.64 750.897C1025.06 799.358 1014.8 854.623 977.497 889.06C929.059 933.782 851.054 940.951 789.864 923.028C772.009 917.799 755.136 909.694 737.961 902.713C710.808 891.679 683.438 884.79 654.093 883.631C627.225 882.221 600.299 884.796 574.358 892.09C551.101 898.626 530.245 908.872 507.924 917.343C482.77 926.904 456.214 932.246 429.322 933.171C370.911 935.557 312.33 914.706 282.035 861.912C263.048 828.823 255.832 789.278 254.426 751.571C251.736 671.464 280.62 593.501 334.859 534.484C409.264 454.521 518.027 416.859 625.394 413.098Z"
+        fill="#3D3D3D"
+      />
+      <rect id="EYE_LEFT" x="408.5" y="577" width="91" height="164" rx="45.5" fill="#FDFDFD" />
+      <rect id="EYE_RIGHT" x="775.5" y="577" width="91" height="164" rx="45.5" fill="#FDFDFD" />
+      <path
+        id="MOUTH"
+        d="M572.33 743.459C605.862 740.503 609.286 767.456 634.098 770.413C665.766 774.191 666.879 738.539 705.91 743.722C717.286 745.166 727.612 751.085 734.61 760.173C741.117 768.74 744.108 780.858 742.396 791.435C739.142 811.505 724.467 823.891 709.158 835.113C693.193 845.838 675.127 853.042 656.165 856.244C622.891 861.558 588.39 852.089 561.272 832.413C547.924 822.721 535.324 809.284 532.751 792.354C531.077 781.161 533.915 769.762 540.641 760.658C548.683 749.989 559.428 745.229 572.33 743.459Z"
+        fill="#FDFDFD"
+      />
+    </g>
+    <g id="SEARCH_PROP">
+      <rect
+        id="LENS_HANDLE"
+        width="120"
+        height="238"
+        rx="55"
+        transform="matrix(0.6427876096865394 -0.766044443118978 0.766044443118978 0.6427876096865394 993.693701797614 870.611482324833)"
+        fill="#3D3D3D"
+      />
+      <path
+        id="LENS_RING"
+        fill-rule="evenodd"
+        clip-rule="evenodd"
+        d="M1122.5 718C1122.5 778.735 1098.37 836.982 1055.43 879.927C1012.48 922.873 954.235 947 893.5 947C832.765 947 774.518 922.873 731.573 879.927C688.627 836.982 664.5 778.735 664.5 718C664.5 657.265 688.627 599.018 731.573 556.073C774.518 513.127 832.765 489 893.5 489C954.235 489 1012.48 513.127 1055.43 556.073C1098.37 599.018 1122.5 657.265 1122.5 718ZM1053.5 718C1053.5 675.565 1036.64 634.869 1006.64 604.863C976.631 574.857 935.935 558 893.5 558C851.065 558 810.369 574.857 780.363 604.863C750.357 634.869 733.5 675.565 733.5 718C733.5 760.435 750.357 801.131 780.363 831.137C810.369 861.143 851.065 878 893.5 878C935.935 878 976.631 861.143 1006.64 831.137C1036.64 801.131 1053.5 760.435 1053.5 718Z"
+        fill="#3E8CFA"
+      />
+    </g>
+  </g>
+
+  <style>
+    #search-mascot {
+      cursor: pointer;
+    }
+    #search-mascot:focus {
+      outline: none;
+    }
+  </style>
+  <script>
+    <![CDATA[
+    (() => {
+      const duration = 3000;
+      const tracks = [{"id":"ROBOT","property":"origin","keyframes":[{"time":0,"value":{"x":640.5,"y":598.049927,"type":"corner"},"easing":[0.45,0,0.55,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":250,"value":{"x":640.5,"y":598.049927,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":600,"value":{"x":638.5,"y":598.049927,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":750,"value":{"x":640.5,"y":598.049927,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":1850,"value":{"x":640.5,"y":598.049927,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":2032,"value":{"x":642,"y":598.049927,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":2350,"value":{"x":640.5,"y":598.049927,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":3000,"value":{"x":640.5,"y":598.049927,"type":"corner"},"easing":[0.45,0,0.55,1],"spatial":{"type":"corner","start_control":null,"end_control":null}}]},{"id":"ROBOT","property":"scale","keyframes":[{"time":0,"value":{"x":1,"y":1},"easing":[0.45,0,0.55,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":250,"value":{"x":1,"y":1},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":600,"value":{"x":1.012,"y":0.988},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":750,"value":{"x":1,"y":1},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1850,"value":{"x":1,"y":1},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2032,"value":{"x":0.995,"y":1.008},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2214,"value":{"x":1.006,"y":0.994},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2350,"value":{"x":1,"y":1},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":3000,"value":{"x":1,"y":1},"easing":[0.45,0,0.55,1],"spatial":{"type":null,"start_control":null,"end_control":null}}]},{"id":"ROBOT","property":"rotate","keyframes":[{"time":0,"value":0,"easing":[0.45,0,0.55,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":250,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":450,"value":0.5,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":600,"value":-0.5,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":750,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1850,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1986,"value":0.45,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2168,"value":-0.2,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2350,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":3000,"value":0,"easing":[0.45,0,0.55,1],"spatial":{"type":null,"start_control":null,"end_control":null}}]},{"id":"ANTENNA_STEM","property":"origin","keyframes":[{"time":0,"value":{"x":639.5,"y":260,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":250,"value":{"x":639.5,"y":260,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":450,"value":{"x":637.9295226483874,"y":260.02741278414067,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":600,"value":{"x":642.6390413184856,"y":260.1096177383079,"type":"corner"},"easing":[0.34,1.15,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":750,"value":{"x":639.5,"y":260,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":1850,"value":{"x":639.5,"y":260,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":1986,"value":{"x":641.8551180309324,"y":260.06167093604415,"type":"corner"},"easing":[0.34,1.15,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":2168,"value":{"x":638.7146417103222,"y":260.0068537179624,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":2350,"value":{"x":639.5,"y":260,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":3000,"value":{"x":639.5,"y":260,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}}]},{"id":"ANTENNA_STEM","property":"rotate","keyframes":[{"time":0,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":250,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":450,"value":-2,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":600,"value":4,"easing":[0.34,1.15,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":750,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1850,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1986,"value":3,"easing":[0.34,1.15,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2168,"value":-1,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2350,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":3000,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}}]},{"id":"ANTENNA_BALL","property":"origin","keyframes":[{"time":0,"value":{"x":639.5,"y":156,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":250,"value":{"x":639.5,"y":156,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":450,"value":{"x":634.2999749913273,"y":156.09076677415473,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":600,"value":{"x":649.8937145878747,"y":156.3629565112862,"type":"corner"},"easing":[0.34,1.15,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":750,"value":{"x":639.5,"y":156,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":1850,"value":{"x":639.5,"y":156,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":1986,"value":{"x":647.2980574801986,"y":156.2041993215685,"type":"corner"},"easing":[0.34,1.15,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":2168,"value":{"x":636.8995914408448,"y":156.0226934216977,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":2350,"value":{"x":639.5,"y":156,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":3000,"value":{"x":639.5,"y":156,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}}]},{"id":"ANTENNA_BALL","property":"rotate","keyframes":[{"time":0,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":250,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":450,"value":-2,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":600,"value":4,"easing":[0.34,1.15,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":750,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1850,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1986,"value":3,"easing":[0.34,1.15,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2168,"value":-1,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2350,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":3000,"value":0,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}}]},{"id":"EYE_LEFT","property":"scale","keyframes":[{"time":0,"value":{"x":1,"y":1},"easing":[0.45,0,0.55,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1050,"value":{"x":1,"y":1},"easing":[0.2,0,0,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1115,"value":{"x":1,"y":0.12},"easing":[0.2,0,0,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1180,"value":{"x":1,"y":1},"easing":[0.23,1,0.32,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1500,"value":{"x":1,"y":1},"easing":[0.2,0,0,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1565,"value":{"x":1,"y":0.12},"easing":[0.2,0,0,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1630,"value":{"x":1,"y":1},"easing":[0.23,1,0.32,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":3000,"value":{"x":1,"y":1},"easing":[0.45,0,0.55,1],"spatial":{"type":null,"start_control":null,"end_control":null}}]},{"id":"EYE_RIGHT","property":"scale","keyframes":[{"time":0,"value":{"x":1,"y":1},"easing":[0.45,0,0.55,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":250,"value":{"x":1,"y":1},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":400,"value":{"x":1.12,"y":1.12},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":550,"value":{"x":1.25,"y":1.25},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":680,"value":{"x":1.37,"y":1.37},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":750,"value":{"x":1.45,"y":1.45},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1050,"value":{"x":1.45,"y":1.45},"easing":[0.2,0,0,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1115,"value":{"x":1.45,"y":0.18},"easing":[0.2,0,0,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1180,"value":{"x":1.45,"y":1.45},"easing":[0.23,1,0.32,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1500,"value":{"x":1.45,"y":1.45},"easing":[0.2,0,0,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1565,"value":{"x":1.45,"y":0.18},"easing":[0.2,0,0,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1630,"value":{"x":1.45,"y":1.45},"easing":[0.23,1,0.32,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1850,"value":{"x":1.45,"y":1.45},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2000,"value":{"x":1.35,"y":1.35},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2150,"value":{"x":1.22,"y":1.22},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2270,"value":{"x":1.1,"y":1.1},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2350,"value":{"x":1,"y":1},"easing":[0.45,0,0.55,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":3000,"value":{"x":1,"y":1},"easing":[0.45,0,0.55,1],"spatial":{"type":null,"start_control":null,"end_control":null}}]},{"id":"SEARCH_PROP","property":"origin","keyframes":[{"time":0,"value":{"x":1082.3833422257235,"y":872.1510962980968,"type":"corner"},"easing":[0.45,0,0.55,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":250,"value":{"x":1082.3833422257235,"y":872.1510962980968,"type":"cusp","end":{"x":1057.3833422257235,"y":832.1510962980968}},"easing":[0.4,0,1,1],"spatial":{"type":"cusp","start_control":null,"end_control":{"x":1057.3833422257235,"y":832.1510962980968}}},{"time":480,"value":{"x":1005,"y":760,"type":"cusp","start":{"x":1050,"y":790},"end":{"x":955,"y":720}},"easing":[0.23,1,0.32,1],"spatial":{"type":"cusp","start_control":{"x":1050,"y":790},"end_control":{"x":955,"y":720}}},{"time":720,"value":{"x":890.7805992138146,"y":698.2930111921875,"type":"cusp","start":{"x":920,"y":685}},"easing":[0.4,0,0.2,1],"spatial":{"type":"cusp","start_control":{"x":920,"y":685},"end_control":null}},{"time":750,"value":{"x":893.7805992138146,"y":700.2930111921875,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":1850,"value":{"x":893.7805992138146,"y":700.2930111921875,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":1886,"value":{"x":890.7805992138146,"y":698.2930111921875,"type":"cusp","end":{"x":940,"y":700}},"easing":[0.4,0,1,1],"spatial":{"type":"cusp","start_control":null,"end_control":{"x":940,"y":700}}},{"time":2123,"value":{"x":1008,"y":755,"type":"cusp","start":{"x":955,"y":715},"end":{"x":1050,"y":790}},"easing":[0.23,1,0.32,1],"spatial":{"type":"cusp","start_control":{"x":955,"y":715},"end_control":{"x":1050,"y":790}}},{"time":2323,"value":{"x":1085.3833422257235,"y":874.1510962980968,"type":"cusp","start":{"x":1070,"y":805}},"easing":[0.4,0,0.2,1],"spatial":{"type":"cusp","start_control":{"x":1070,"y":805},"end_control":null}},{"time":2350,"value":{"x":1082.3833422257235,"y":872.1510962980968,"type":"corner"},"easing":[0.4,0,0.2,1],"spatial":{"type":"corner","start_control":null,"end_control":null}},{"time":3000,"value":{"x":1082.3833422257235,"y":872.1510962980968,"type":"corner"},"easing":[0.45,0,0.55,1],"spatial":{"type":"corner","start_control":null,"end_control":null}}]},{"id":"SEARCH_PROP","property":"scale","keyframes":[{"time":0,"value":{"x":1,"y":1},"easing":[0.45,0,0.55,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":250,"value":{"x":1,"y":1},"easing":[0.23,1,0.32,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":720,"value":{"x":1.02,"y":1.02},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":750,"value":{"x":1,"y":1},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1850,"value":{"x":1,"y":1},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2323,"value":{"x":1.01,"y":1.01},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2350,"value":{"x":1,"y":1},"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":3000,"value":{"x":1,"y":1},"easing":[0.45,0,0.55,1],"spatial":{"type":null,"start_control":null,"end_control":null}}]},{"id":"SEARCH_PROP","property":"rotate","keyframes":[{"time":0,"value":25,"easing":[0.45,0,0.55,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":250,"value":25,"easing":[0.23,1,0.32,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":480,"value":10,"easing":[0.23,1,0.32,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":720,"value":-8,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":750,"value":-5,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1850,"value":-5,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":1886,"value":-8,"easing":[0.4,0,1,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2123,"value":12,"easing":[0.23,1,0.32,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2323,"value":28,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":2350,"value":25,"easing":[0.4,0,0.2,1],"spatial":{"type":null,"start_control":null,"end_control":null}},{"time":3000,"value":25,"easing":[0.45,0,0.55,1],"spatial":{"type":null,"start_control":null,"end_control":null}}]}];
+      // Mirror the approved approach scale curve during the return so the lens
+      // continues to conceal the eye-size change as it moves away.
+      const rightEyeReturn = new Map([
+        [2000, { time: 1966, scale: 1.37 }],
+        [2150, { time: 2040, scale: 1.25 }],
+        [2270, { time: 2130, scale: 1.12 }],
+        [2350, { time: 2230, scale: 1 }],
+      ]);
+      const rightEyeTrack = tracks.find(
+        (track) => track.id === 'EYE_RIGHT' && track.property === 'scale',
+      );
+      rightEyeTrack.keyframes.forEach((keyframe) => {
+        const replacement = rightEyeReturn.get(keyframe.time);
+        if (!replacement) return;
+        keyframe.time = replacement.time;
+        keyframe.value = { x: replacement.scale, y: replacement.scale };
+      });
+
+      const svg = document.getElementById('search-mascot');
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const byTrack = new Map(tracks.map((track) => [track.id + ':' + track.property, track.keyframes]));
+      const elements = Object.fromEntries(['ROBOT', 'ANTENNA_STEM', 'ANTENNA_BALL', 'EYE_LEFT', 'EYE_RIGHT', 'SEARCH_PROP'].map((id) => [id, document.getElementById(id)]));
+      let frame = 0;
+      let startedAt = 0;
+      let running = false;
+      let leaving = false;
+
+      const multiply = (a, b) => [
+        a[0] * b[0] + a[2] * b[1],
+        a[1] * b[0] + a[3] * b[1],
+        a[0] * b[2] + a[2] * b[3],
+        a[1] * b[2] + a[3] * b[3],
+        a[0] * b[4] + a[2] * b[5] + a[4],
+        a[1] * b[4] + a[3] * b[5] + a[5],
+      ];
+      const translate = (x, y) => [1, 0, 0, 1, x, y];
+      const rotate = (degrees) => {
+        const radians = degrees * Math.PI / 180;
+        return [Math.cos(radians), Math.sin(radians), -Math.sin(radians), Math.cos(radians), 0, 0];
+      };
+      const scale = (x, y) => [x, 0, 0, y, 0, 0];
+      const compose = (origin, angle, size, offset) => multiply(multiply(multiply(translate(origin.x, origin.y), rotate(angle)), scale(size.x, size.y)), translate(offset.x, offset.y));
+      const inverse = (m) => {
+        const determinant = m[0] * m[3] - m[1] * m[2];
+        return [m[3] / determinant, -m[1] / determinant, -m[2] / determinant, m[0] / determinant, (m[2] * m[5] - m[3] * m[4]) / determinant, (m[1] * m[4] - m[0] * m[5]) / determinant];
+      };
+      const setMatrix = (element, matrix) => element.setAttribute('transform', 'matrix(' + matrix.map((value) => Math.abs(value) < 1e-10 ? 0 : value).join(' ') + ')');
+
+      const cubic = (t, a, b, c, d) => {
+        const mt = 1 - t;
+        return mt * mt * mt * a + 3 * mt * mt * t * b + 3 * mt * t * t * c + t * t * t * d;
+      };
+      const ease = (progress, curve) => {
+        if (!curve) return progress;
+        const [x1, y1, x2, y2] = curve;
+        let low = 0;
+        let high = 1;
+        let parameter = progress;
+        for (let index = 0; index < 14; index += 1) {
+          parameter = (low + high) / 2;
+          const x = cubic(parameter, 0, x1, x2, 1);
+          if (x < progress) low = parameter;
+          else high = parameter;
+        }
+        return cubic(parameter, 0, y1, y2, 1);
+      };
+      const interpolateValue = (from, to, progress) => typeof from === 'number'
+        ? from + (to - from) * progress
+        : { x: from.x + (to.x - from.x) * progress, y: from.y + (to.y - from.y) * progress };
+      const sample = (id, property, time) => {
+        const keyframes = byTrack.get(id + ':' + property);
+        if (!keyframes) return null;
+        if (time <= keyframes[0].time) return keyframes[0].value;
+        for (let index = 0; index < keyframes.length - 1; index += 1) {
+          const from = keyframes[index];
+          const to = keyframes[index + 1];
+          if (time <= to.time) {
+            const linear = (time - from.time) / (to.time - from.time);
+            const progress = ease(linear, from.easing);
+            if (property === 'origin') {
+              const start = from.value;
+              const end = to.value;
+              const control1 = from.spatial && from.spatial.end_control || start;
+              const control2 = to.spatial && to.spatial.start_control || end;
+              return { x: cubic(progress, start.x, control1.x, control2.x, end.x), y: cubic(progress, start.y, control1.y, control2.y, end.y) };
+            }
+            return interpolateValue(from.value, to.value, progress);
+          }
+        }
+        return keyframes[keyframes.length - 1].value;
+      };
+
+      const stemBase = compose({ x: 639.5, y: 260 }, 0, { x: 1, y: 1 }, { x: -27, y: -45 });
+      const ballBase = compose({ x: 639.5, y: 156 }, 0, { x: 1, y: 1 }, { x: 0, y: 0 });
+      const apply = (time) => {
+        setMatrix(elements.ROBOT, compose(sample('ROBOT', 'origin', time), sample('ROBOT', 'rotate', time), sample('ROBOT', 'scale', time), { x: -640.5, y: -598.049927 }));
+        setMatrix(elements.ANTENNA_STEM, multiply(compose(sample('ANTENNA_STEM', 'origin', time), sample('ANTENNA_STEM', 'rotate', time), { x: 1, y: 1 }, { x: -27, y: -45 }), inverse(stemBase)));
+        setMatrix(elements.ANTENNA_BALL, multiply(compose(sample('ANTENNA_BALL', 'origin', time), sample('ANTENNA_BALL', 'rotate', time), { x: 1, y: 1 }, { x: 0, y: 0 }), inverse(ballBase)));
+        const leftScale = sample('EYE_LEFT', 'scale', time);
+        const rightScale = sample('EYE_RIGHT', 'scale', time);
+        setMatrix(elements.EYE_LEFT, compose({ x: 454, y: 659 }, 0, leftScale, { x: -454, y: -659 }));
+        setMatrix(elements.EYE_RIGHT, compose({ x: 821, y: 659 }, 0, rightScale, { x: -821, y: -659 }));
+        setMatrix(elements.SEARCH_PROP, compose(sample('SEARCH_PROP', 'origin', time), sample('SEARCH_PROP', 'rotate', time), sample('SEARCH_PROP', 'scale', time), { x: -962.404724, y: -765.479126 }));
+      };
+      const stopAtHome = () => {
+        cancelAnimationFrame(frame);
+        running = false;
+        leaving = false;
+        apply(0);
+      };
+      const tick = (now) => {
+        const elapsed = now - startedAt;
+        if (leaving && elapsed >= duration) return stopAtHome();
+        apply(elapsed % duration);
+        frame = requestAnimationFrame(tick);
+      };
+      const start = () => {
+        if (reducedMotion.matches) return;
+        leaving = false;
+        if (running) return;
+        running = true;
+        startedAt = performance.now();
+        frame = requestAnimationFrame(tick);
+      };
+      const leave = () => {
+        if (!running) return;
+        const elapsed = performance.now() - startedAt;
+        startedAt = performance.now() - (elapsed % duration);
+        leaving = true;
+      };
+      svg.addEventListener('pointerenter', start);
+      svg.addEventListener('pointerleave', leave);
+      svg.addEventListener('focus', start);
+      svg.addEventListener('blur', leave);
+      reducedMotion.addEventListener('change', () => reducedMotion.matches && stopAtHome());
+      apply(0);
+    })();
+    ]]>
+  </script>
+</svg>

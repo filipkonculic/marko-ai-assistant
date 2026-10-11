@@ -30,14 +30,14 @@ def create_document_version(
     file_type = Path(original_filename).suffix
     if not is_supported_document(file_type):
         raise UnsupportedDocumentFormatError(
-            f"Document format {file_type!r} is not supported."
+            f"Format dokumenta {file_type!r} nije podržan."
         )
 
     checksum = _calculate_checksum(uploaded_file)
     locked_document = Document.objects.select_for_update().get(pk=document.pk)
     if locked_document.versions.filter(checksum=checksum).exists():
         raise DuplicateDocumentVersionError(
-            "This file has already been uploaded for the document."
+            "Ovaj fajl je već dodat kao verzija dokumenta."
         )
 
     latest_version = locked_document.versions.aggregate(
@@ -49,5 +49,6 @@ def create_document_version(
         file=uploaded_file,
         original_filename=original_filename,
         checksum=checksum,
+        is_active=latest_version is None,
         created_by=created_by,
     )

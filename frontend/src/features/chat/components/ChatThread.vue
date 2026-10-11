@@ -4,7 +4,7 @@ import AppIcon from '../../../components/ui/AppIcon.vue'
 import AppLogo from '../../../components/ui/AppLogo.vue'
 import type { Message, MessageSource } from '../types'
 
-defineProps<{ messages: Message[]; username: string }>()
+defineProps<{ messages: Message[]; participantName: string }>()
 
 type Rating = 'like' | 'dislike'
 type CopyAction = 'answer' | 'sources'
@@ -89,26 +89,22 @@ onUnmounted(() => {
           v-if="message.role === 'user'"
           class="ml-auto max-w-[85%] rounded-2xl bg-surface-subtle px-5 py-4"
         >
-          <h2 class="mb-2 text-label-md text-secondary">{{ username }}</h2>
+          <h2 class="mb-2 text-label-md text-secondary">{{ participantName }}</h2>
           <p class="whitespace-pre-line text-body-md text-primary">{{ message.content }}</p>
         </article>
-        <article v-else class="flex items-start gap-3 sm:gap-4">
+        <article v-else-if="message.status !== 'failed'" class="flex items-start gap-3 sm:gap-4">
           <AppLogo variant="headset" class="mt-0.5 size-7 shrink-0" />
           <div class="min-w-0 flex-1">
-            <h2 class="mb-2 text-label-md text-primary">Dane</h2>
+            <h2 class="mb-2 text-label-md text-primary">Marko</h2>
             <p
               v-if="message.status === 'pending'"
               class="text-body-md text-secondary"
               role="status"
             >
-              <span class="pending-answer">Pripremam odgovor…</span>
-            </p>
-            <p
-              v-else-if="message.status === 'failed'"
-              class="rounded-control bg-error-container p-3 text-body-md text-on-error-container"
-              role="alert"
-            >
-              Odgovor nije mogao biti pripremljen. Pokušajte ponovo.
+              <span>Pripremam odgovor</span>
+              <span class="pending-dots" aria-hidden="true">
+                <span>.</span><span>.</span><span>.</span>
+              </span>
             </p>
             <p v-else class="whitespace-pre-line text-body-md leading-7 text-primary">
               {{ message.content }}
@@ -224,30 +220,42 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.pending-answer {
-  background: linear-gradient(
-    90deg,
-    var(--color-secondary) 0%,
-    var(--color-secondary) 38%,
-    var(--color-primary) 50%,
-    var(--color-secondary) 62%,
-    var(--color-secondary) 100%
-  );
-  background-size: 250% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  animation: answer-shimmer 2s linear infinite;
-  will-change: background-position;
+.pending-dots {
+  display: inline-flex;
+  margin-left: 0.05rem;
+  font-weight: 600;
 }
 
-@keyframes answer-shimmer {
-  from {
-    background-position: 150% 0;
+.pending-dots span {
+  opacity: 0.5;
+  animation: pending-dot 1.2s ease-in-out infinite;
+}
+
+.pending-dots span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.pending-dots span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes pending-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.5;
   }
-  to {
-    background-position: -150% 0;
+
+  30% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pending-dots span {
+    animation: none;
+    opacity: 1;
   }
 }
 </style>
+

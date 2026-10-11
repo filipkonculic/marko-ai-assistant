@@ -35,10 +35,11 @@ export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.isCsrfFailure) return 'Bezbjednosna provjera nije uspjela. Pokušajte ponovo.'
     if (error.status === 429) return 'Previše pokušaja. Sačekajte pa pokušajte ponovo.'
+    const apiMessage = firstError(error.body)
     if (error.status >= 500 || error.status === 0) {
+      if (error.status !== 0 && apiMessage) return apiMessage
       return 'Server trenutno nije dostupan. Provjerite vezu i pokušajte ponovo.'
     }
-    const apiMessage = firstError(error.body)
     if (apiMessage) return apiMessage
     return 'Zahtjev nije uspio. Pokušajte ponovo.'
   }

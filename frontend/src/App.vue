@@ -42,7 +42,7 @@ onUnmounted(() => document.removeEventListener('visibilitychange', checkOnReturn
     <header class="mx-auto flex w-full max-w-app items-center gap-3 px-6 py-5">
       <AppLogo class="size-7 shrink-0" />
       <span class="text-headline-sm text-primary"
-        >Dane <span class="ml-1 text-xs font-normal text-secondary">AI asistent</span></span
+        >Marko <span class="ml-1 text-xs font-normal text-secondary">AI asistent</span></span
       >
     </header>
     <main id="main" class="flex w-full flex-1 items-start justify-center px-4 py-8">
@@ -69,9 +69,9 @@ onUnmounted(() => document.removeEventListener('visibilitychange', checkOnReturn
       <RouterView v-else />
     </main>
     <footer
-      class="mx-auto flex w-full max-w-app flex-wrap justify-between gap-2 border-t border-border-subtle px-6 py-5 text-code-sm text-secondary"
+      class="mx-auto flex w-full max-w-app flex-wrap justify-between gap-2 border-t border-border-subtle px-6 py-5 text-secondary"
     >
-      <span>Preduzeće za biznis d.o.o.</span>
+      <span class="text-xs font-normal">Filip Konculić, 2026.</span>
     </footer>
   </div>
 </template>

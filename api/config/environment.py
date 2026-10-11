@@ -62,6 +62,7 @@ def load_static_configuration(base_dir: Path) -> dict:
     environment = Environment(base_dir)
     return {
         "SECRET_KEY": environment.string("DJANGO_SECRET_KEY"),
+        "CONFIG_ENCRYPTION_KEY": environment.string("CONFIG_ENCRYPTION_KEY"),
         "DEBUG": environment.boolean("DJANGO_DEBUG"),
         "DATABASES": {
             "default": {
@@ -73,5 +74,4 @@ def load_static_configuration(base_dir: Path) -> dict:
                 "PORT": environment.integer("DB_PORT"),
             }
         },
-        "RAG_INDEX_PATH": environment.path("RAG_INDEX_PATH"),
     }

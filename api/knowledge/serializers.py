@@ -1,7 +1,7 @@
 from django.contrib.auth.models import Group
 from rest_framework import serializers
 
-from knowledge.models import Document, DocumentVersion
+from knowledge.models import Document, DocumentVersion, KnowledgeBaseDocument
 
 
 class GroupSerializer(serializers.ModelSerializer):
@@ -12,6 +12,7 @@ class GroupSerializer(serializers.ModelSerializer):
 
 
 class DocumentSerializer(serializers.ModelSerializer):
+    active_version_id = serializers.SerializerMethodField()
     allowed_groups = GroupSerializer(many=True, read_only=True)
     allowed_group_ids = serializers.PrimaryKeyRelatedField(
         source="allowed_groups",
@@ -28,6 +29,7 @@ class DocumentSerializer(serializers.ModelSerializer):
             "title",
             "description",
             "is_active",
+            "active_version_id",
             "allowed_groups",
             "allowed_group_ids",
             "created_at",
@@ -35,10 +37,15 @@ class DocumentSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
 
+    def get_active_version_id(self, document):
+        active_version = next(
+            (version for version in document.versions.all() if version.is_active),
+            None,
+        )
+        return active_version.pk if active_version else None
+
 
 class DocumentVersionSerializer(serializers.ModelSerializer):
-    chunk_count = serializers.IntegerField(read_only=True)
-
     class Meta:
         model = DocumentVersion
         fields = [
@@ -46,15 +53,63 @@ class DocumentVersionSerializer(serializers.ModelSerializer):
             "document_id",
             "version_number",
             "original_filename",
-            "status",
             "is_active",
-            "processing_error",
-            "chunk_count",
             "created_at",
-            "processed_at",
         ]
         read_only_fields = fields
 
 
 class DocumentVersionUploadSerializer(serializers.Serializer):
     file = serializers.FileField(write_only=True)
+
+
+class DocumentMembershipBulkSerializer(serializers.Serializer):
+    document_ids = serializers.PrimaryKeyRelatedField(
+        source="documents",
+        queryset=Document.objects.all(),
+        many=True,
+        allow_empty=False,
+        error_messages={
+            "required": "Odaberite najmanje jedan dokument.",
+            "empty": "Odaberite najmanje jedan dokument.",
+        },
+    )
+    functionality_code = serializers.SlugField(
+        max_length=100,
+        error_messages={"required": "Funkcionalnost je obavezna."},
+    )
+
+    def validate_document_ids(self, documents):
+        if len({document.pk for document in documents}) != len(documents):
+            raise serializers.ValidationError("Dokumenti se ne smiju ponavljati.")
+        return documents
+
+
+class DocumentMembershipSerializer(serializers.ModelSerializer):
+    document = DocumentSerializer(read_only=True)
+    functionality_code = serializers.CharField(
+        source="knowledge_base.functionality.code",
+        read_only=True,
+    )
+    knowledge_base_name = serializers.CharField(
+        source="knowledge_base.functionality.name",
+        read_only=True,
+    )
+    added_by_username = serializers.CharField(
+        source="added_by.username",
+        read_only=True,
+    )
+
+    class Meta:
+        model = KnowledgeBaseDocument
+        fields = [
+            "id",
+            "knowledge_base_id",
+            "knowledge_base_name",
+            "functionality_code",
+            "document_id",
+            "document",
+            "added_by_username",
+            "created_at",
+        ]
+        read_only_fields = fields

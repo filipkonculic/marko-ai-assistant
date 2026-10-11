@@ -14,12 +14,6 @@ def document_version_upload_path(instance, filename: str) -> str:
 
 
 class DocumentVersion(models.Model):
-    class Status(models.TextChoices):
-        PENDING = "pending", "Pending"
-        PROCESSING = "processing", "Processing"
-        READY = "ready", "Ready"
-        FAILED = "failed", "Failed"
-
     document = models.ForeignKey(
         Document,
         on_delete=models.CASCADE,
@@ -29,13 +23,7 @@ class DocumentVersion(models.Model):
     file = models.FileField(upload_to=document_version_upload_path)
     original_filename = models.CharField(max_length=255)
     checksum = models.CharField(max_length=64)
-    status = models.CharField(
-        max_length=16,
-        choices=Status.choices,
-        default=Status.PENDING,
-    )
     is_active = models.BooleanField(default=False)
-    processing_error = models.TextField(blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -44,7 +32,6 @@ class DocumentVersion(models.Model):
         related_name="created_document_versions",
     )
     created_at = models.DateTimeField(auto_now_add=True)
-    processed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["document_id", "-version_number"]
@@ -63,7 +50,5 @@ class DocumentVersion(models.Model):
                 name="unique_active_version_per_document",
             ),
         ]
-        indexes = [models.Index(fields=["status"], name="doc_version_status_idx")]
-
     def __str__(self) -> str:
         return f"{self.document} (v{self.version_number})"

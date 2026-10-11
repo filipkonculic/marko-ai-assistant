@@ -10,5 +10,21 @@ class UnsupportedDocumentFormatError(KnowledgeError):
     pass
 
 
-class InvalidDocumentVersionStatusError(KnowledgeError):
+class DocumentVersionAlreadyActiveError(KnowledgeError):
+    pass
+
+
+class DocumentHasNoActiveVersionError(KnowledgeError):
+    pass
+
+
+class KnowledgeBaseNotConfiguredError(KnowledgeError):
+    pass
+
+
+class KnowledgeBaseBusyError(KnowledgeError):
+    pass
+
+
+class KnowledgeBaseRebuildError(KnowledgeError):
     pass

@@ -1,0 +1,113 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import IntegrityError
+from django.shortcuts import get_object_or_404
+from rest_framework import serializers, status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAdminUser
+from rest_framework.response import Response
+
+from runtime_config.exceptions import ConfigurationRevisionError
+from runtime_config.models import Functionality
+from runtime_config.serializers import (
+    ConfigurationProfileSerializer,
+    ConfigurationRevisionSerializer,
+    FunctionalityContextSerializer,
+    ProfileListQuerySerializer,
+)
+from runtime_config.services import (
+    create_configuration_profile,
+    create_draft_revision,
+    create_empty_draft_revision,
+)
+from runtime_config.views.common import profiles, raise_api_validation
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAdminUser])
+def profile_list(request):
+    if request.method == "GET":
+        query = ProfileListQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        result = profiles().filter(
+            functionality__code=query.validated_data["functionality_code"]
+        )
+        return Response(ConfigurationProfileSerializer(result, many=True).data)
+
+    context = FunctionalityContextSerializer(data=request.data)
+    context.is_valid(raise_exception=True)
+    functionality = get_object_or_404(
+        Functionality,
+        code=context.validated_data["functionality_code"],
+    )
+    profile_data = request.data.copy()
+    profile_data.pop("functionality_code", None)
+    serializer = ConfigurationProfileSerializer(data=profile_data)
+    serializer.is_valid(raise_exception=True)
+    if functionality.configurations.filter(
+        name=serializer.validated_data["name"]
+    ).exists():
+        raise serializers.ValidationError(
+            {"name": ["Profil s ovim nazivom već postoji."]}
+        )
+    try:
+        profile = create_configuration_profile(
+            functionality,
+            **serializer.validated_data,
+            user=request.user,
+        )
+    except ConfigurationRevisionError as error:
+        return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
+    except IntegrityError as error:
+        raise serializers.ValidationError(
+            {"name": ["Profil s ovim nazivom već postoji."]}
+        ) from error
+    return Response(
+        ConfigurationProfileSerializer(profile).data,
+        status=status.HTTP_201_CREATED,
+    )
+
+
+@api_view(["GET", "PATCH"])
+@permission_classes([IsAdminUser])
+def profile_detail(request, profile_id):
+    profile = get_object_or_404(profiles(), pk=profile_id)
+    if request.method == "GET":
+        return Response(ConfigurationProfileSerializer(profile).data)
+
+    serializer = ConfigurationProfileSerializer(
+        profile,
+        data=request.data,
+        partial=True,
+    )
+    serializer.is_valid(raise_exception=True)
+    try:
+        serializer.save()
+    except IntegrityError as error:
+        raise serializers.ValidationError(
+            {"name": ["Profil s ovim nazivom već postoji."]}
+        ) from error
+    return Response(serializer.data)
+
+
+@api_view(["POST"])
+@permission_classes([IsAdminUser])
+def profile_draft(request, profile_id):
+    profile = get_object_or_404(profiles(), pk=profile_id)
+    try:
+        if request.data:
+            raise serializers.ValidationError(
+                {"detail": ["Pri kreiranju nacrta nije moguće slati konfiguracijska polja."]}
+            )
+        revision = (
+            create_draft_revision(profile, request.user)
+            if profile.revisions.exists()
+            else create_empty_draft_revision(profile, request.user)
+        )
+    except DjangoValidationError as error:
+        raise_api_validation(error)
+    except ConfigurationRevisionError as error:
+        return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
+    return Response(
+        ConfigurationRevisionSerializer(revision).data,
+        status=status.HTTP_201_CREATED,
+    )

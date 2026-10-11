@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "chat",
     "knowledge",
     "rag",
+    "runtime_config",
     "vector",
 ]
 
@@ -39,6 +40,7 @@ AUTH_USER_MODEL = "accounts.User"
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
 MEDIA_ROOT = BASE_DIR / "var" / "media"
 MEDIA_URL = "/media/"
+VECTOR_INDEX_ROOT = BASE_DIR / "var" / "indexes"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",

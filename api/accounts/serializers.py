@@ -63,19 +63,29 @@ class AdminUserSerializer(serializers.ModelSerializer):
             "date_joined",
         ]
         read_only_fields = ["id", "groups", "last_login", "date_joined"]
-        extra_kwargs = {"email": {"allow_blank": False}}
+        extra_kwargs = {
+            "email": {"allow_blank": False},
+            "first_name": {"allow_blank": False},
+            "last_name": {"allow_blank": False},
+        }
 
     def validate(self, attrs):
         request = self.context.get("request")
         if request and self.instance == request.user:
             if attrs.get("is_active") is False:
                 raise serializers.ValidationError(
-                    {"is_active": ["You cannot deactivate your own account."]}
+                    {"is_active": ["Ne možete deaktivirati vlastiti nalog."]}
                 )
             if attrs.get("is_staff") is False:
                 raise serializers.ValidationError(
-                    {"is_staff": ["You cannot remove your own administrator access."]}
+                    {"is_staff": ["Ne možete ukloniti vlastita administratorska prava."]}
                 )
+        is_staff = attrs.get(
+            "is_staff",
+            self.instance.is_staff if self.instance is not None else False,
+        )
+        if is_staff:
+            attrs["groups"] = []
         return attrs
 
 
@@ -101,9 +111,15 @@ class AdminUserCreateSerializer(serializers.ModelSerializer):
             "group_ids",
             "password",
         ]
-        extra_kwargs = {"email": {"allow_blank": False, "required": True}}
+        extra_kwargs = {
+            "email": {"allow_blank": False, "required": True},
+            "first_name": {"allow_blank": False, "required": True},
+            "last_name": {"allow_blank": False, "required": True},
+        }
 
     def validate(self, attrs):
+        if attrs.get("is_staff", False):
+            attrs["groups"] = []
         user = get_user_model()(
             username=attrs.get("username", ""),
             email=attrs.get("email", ""),

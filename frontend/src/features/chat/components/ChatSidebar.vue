@@ -3,12 +3,16 @@ import AppButton from '../../../components/ui/AppButton.vue'
 import AppDropdown from '../../../components/ui/AppDropdown.vue'
 import AppIcon from '../../../components/ui/AppIcon.vue'
 import AppLogo from '../../../components/ui/AppLogo.vue'
+import {
+  sidebarNavigationActiveItemClass,
+  sidebarNavigationItemClass,
+} from '../../../components/ui/sidebarNavigation'
 import { adminHomeRouteName } from '../../admin/navigation'
 import type { Conversation } from '../types'
 
 defineProps<{
   displayName: string
-  role: string
+  username: string
   isStaff: boolean
   busy: boolean
   error: string
@@ -23,7 +27,7 @@ defineEmits<{ newChat: []; selectConversation: [conversationId: number]; logout:
   <div class="flex h-full flex-col bg-surface-subtle p-4">
     <div class="mb-8 flex min-h-11 items-center gap-3 px-2">
       <AppLogo class="size-7 shrink-0" />
-      <span class="text-headline-sm text-primary">Dane</span>
+      <span class="text-headline-sm text-primary">Marko</span>
       <button
         v-if="mobile"
         type="button"
@@ -41,25 +45,26 @@ defineEmits<{ newChat: []; selectConversation: [conversationId: number]; logout:
       Novi razgovor
     </AppButton>
 
-    <section aria-label="Istorija razgovora" class="mt-8 flex-1 px-2">
-      <h2 class="text-label-md text-secondary">Vaši razgovori</h2>
-      <button
-        v-for="conversation in conversations"
-        :key="conversation.id"
-        type="button"
-        :disabled="busy"
-        :aria-current="selectedConversationId === conversation.id ? 'page' : undefined"
-        :class="
-          selectedConversationId === conversation.id
-            ? 'bg-secondary-container text-primary'
-            : 'text-secondary hover:bg-interactive-hover'
-        "
-        class="mt-4 flex min-h-11 w-full items-center gap-2.5 rounded-control px-3 py-2 text-left text-body-md disabled:cursor-wait disabled:opacity-60"
-        @click="$emit('selectConversation', conversation.id)"
-      >
-        <AppIcon name="chat" class="size-4 shrink-0" />
-        <span class="truncate">{{ conversation.title || 'Novi razgovor' }}</span>
-      </button>
+    <section aria-label="Istorija razgovora" class="mt-8 flex min-h-0 flex-1 flex-col">
+      <h2 class="mb-3 px-3 text-label-md text-secondary">Vaši razgovori</h2>
+      <div class="min-h-0 overflow-y-auto">
+        <button
+          v-for="conversation in conversations"
+          :key="conversation.id"
+          type="button"
+          :disabled="busy"
+          :aria-current="selectedConversationId === conversation.id ? 'page' : undefined"
+          :class="[
+            sidebarNavigationItemClass,
+            selectedConversationId === conversation.id ? sidebarNavigationActiveItemClass : '',
+          ]"
+          class="disabled:cursor-wait disabled:opacity-60"
+          @click="$emit('selectConversation', conversation.id)"
+        >
+          <AppIcon name="chat" class="size-[18px] shrink-0" />
+          <span class="truncate">{{ conversation.title || 'Novi razgovor' }}</span>
+        </button>
+      </div>
     </section>
 
     <div class="mt-8 border-t border-border-subtle pt-4">
@@ -75,8 +80,8 @@ defineEmits<{ newChat: []; selectConversation: [conversationId: number]; logout:
               <span class="block truncate text-label-md text-primary" :title="displayName">
                 {{ displayName }}
               </span>
-              <span class="mt-0.5 block truncate text-code-sm text-secondary" :title="role">
-                {{ role }}
+              <span class="mt-0.5 block truncate text-code-sm text-secondary" :title="username">
+                {{ username }}
               </span>
             </span>
             <AppIcon

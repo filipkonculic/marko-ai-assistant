@@ -46,7 +46,7 @@ def login_view(request):
     serializer.is_valid(raise_exception=True)
     user = login_user(request, **serializer.validated_data)
     if user is None:
-        return Response({"detail": "Invalid username or password."}, status=400)
+        return Response({"detail": "Korisničko ime ili lozinka nisu ispravni."}, status=400)
     return Response({
         "user": UserSerializer(user).data,
         "csrfToken": get_token(request),
