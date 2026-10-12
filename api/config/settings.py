@@ -7,8 +7,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 globals().update(load_static_configuration(BASE_DIR))
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver"]
-
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -41,6 +39,7 @@ SESSION_ENGINE = "django.contrib.sessions.backends.db"
 MEDIA_ROOT = BASE_DIR / "var" / "media"
 MEDIA_URL = "/media/"
 VECTOR_INDEX_ROOT = BASE_DIR / "var" / "indexes"
+MODEL_CACHE_ROOT = BASE_DIR / "var" / "models"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",

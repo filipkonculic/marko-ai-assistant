@@ -1,44 +1,15 @@
-# Assistant API
+# Marko API
 
-## Requirements
-
-- Python 3.13
-- PostgreSQL
-- Configured OpenAI-compatible language model endpoint
-
-## Setup
-
-Run commands from the `api` directory.
-
-Create the virtual environment and install dependencies:
+Run from `api` using Python 3.13:
 
 ```powershell
-python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-Copy the environment template and enter the local database, Django, and
-encryption settings:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Create the configured PostgreSQL database and ensure that `DB_USER` can create
-and modify its tables. Apply migrations:
-
-```powershell
+Copy-Item ..\.env.example ..\.env
 .\.venv\Scripts\python.exe manage.py migrate
-```
-
-Create the first administrator account if needed:
-
-```powershell
 .\.venv\Scripts\python.exe manage.py createsuperuser
-```
-
-Start the configured language model endpoint, then start Django:
-
-```powershell
 .\.venv\Scripts\python.exe manage.py runserver
 ```
+
+The root `.env` is shared with the Docker deployment. Direct execution uses
+`DB_HOST`; the container uses `DOCKER_DB_HOST`. The `DJANGO_SUPERUSER_*`
+variables are processed only by the Docker entrypoint.

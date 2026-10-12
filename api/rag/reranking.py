@@ -1,9 +1,13 @@
+from django.conf import settings
 from sentence_transformers import CrossEncoder
 
 
 class CrossEncoderReranker:
     def __init__(self, model_name: str):
-        self.model = CrossEncoder(model_name)
+        self.model = CrossEncoder(
+            model_name,
+            cache_folder=str(settings.MODEL_CACHE_ROOT),
+        )
 
     def rerank(
         self,

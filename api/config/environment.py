@@ -8,13 +8,17 @@ from dotenv import dotenv_values
 class Environment:
     def __init__(self, base_dir: Path):
         self.base_dir = base_dir
-        self.file_values = dotenv_values(base_dir / ".env")
+        self.file_values = dotenv_values(base_dir.parent / ".env")
 
     def string(self, name: str) -> str:
         configured = os.environ.get(name, self.file_values.get(name))
         if configured is None:
             raise ImproperlyConfigured(f"Missing required configuration: {name}")
         return str(configured)
+
+    def string_list(self, name: str, default: str = "") -> list[str]:
+        configured = os.environ.get(name, self.file_values.get(name, default))
+        return [item.strip() for item in str(configured).split(",") if item.strip()]
 
     def boolean(self, name: str) -> bool:
         value = self.string(name).strip().lower()
@@ -64,6 +68,12 @@ def load_static_configuration(base_dir: Path) -> dict:
         "SECRET_KEY": environment.string("DJANGO_SECRET_KEY"),
         "CONFIG_ENCRYPTION_KEY": environment.string("CONFIG_ENCRYPTION_KEY"),
         "DEBUG": environment.boolean("DJANGO_DEBUG"),
+        "ALLOWED_HOSTS": environment.string_list(
+            "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver"
+        ),
+        "CSRF_TRUSTED_ORIGINS": environment.string_list(
+            "DJANGO_CSRF_TRUSTED_ORIGINS"
+        ),
         "DATABASES": {
             "default": {
                 "ENGINE": "django.db.backends.postgresql",

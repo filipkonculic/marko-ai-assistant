@@ -1,6 +1,7 @@
 from typing import Protocol
 
 import numpy as np
+from django.conf import settings
 from django.db.models import Q
 from sentence_transformers import SentenceTransformer
 
@@ -19,7 +20,10 @@ class EmbeddingModel(Protocol):
 
 
 def create_embedding_model(model_name: str) -> EmbeddingModel:
-    return SentenceTransformer(model_name)
+    return SentenceTransformer(
+        model_name,
+        cache_folder=str(settings.MODEL_CACHE_ROOT),
+    )
 
 
 def build_vector_index(
