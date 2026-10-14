@@ -12,4 +12,3 @@ class LanguageModelTimeoutError(AssistantError):
 
 class LanguageModelResponseError(AssistantError):
     pass
-

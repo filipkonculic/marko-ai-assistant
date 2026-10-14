@@ -2,7 +2,6 @@ from django.urls import path
 
 from accounts import views
 
-
 app_name = "accounts"
 urlpatterns = [
     path("csrf/", views.csrf_token, name="csrf"),

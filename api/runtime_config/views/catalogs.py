@@ -5,12 +5,12 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 
+from runtime_config.models import EmbeddingModel, LLMEndpoint, RerankerModel
 from runtime_config.serializers import (
     EmbeddingModelSerializer,
     LLMEndpointSerializer,
     RerankerModelSerializer,
 )
-from runtime_config.models import EmbeddingModel, LLMEndpoint, RerankerModel
 from runtime_config.services.catalogs import (
     create_llm_endpoint,
     update_llm_endpoint,
@@ -90,21 +90,19 @@ def embedding_model_list(request):
 @permission_classes([IsAdminUser])
 def embedding_model_detail(request, model_id):
     model = get_object_or_404(EmbeddingModel, pk=model_id)
-    return Response(
-        EmbeddingModelSerializer(model).data
-    )
+    return Response(EmbeddingModelSerializer(model).data)
 
 
 @api_view(["GET"])
 @permission_classes([IsAdminUser])
 def reranker_model_list(request):
-    return Response(RerankerModelSerializer(RerankerModel.objects.all(), many=True).data)
+    return Response(
+        RerankerModelSerializer(RerankerModel.objects.all(), many=True).data
+    )
 
 
 @api_view(["GET"])
 @permission_classes([IsAdminUser])
 def reranker_model_detail(request, model_id):
     model = get_object_or_404(RerankerModel, pk=model_id)
-    return Response(
-        RerankerModelSerializer(model).data
-    )
+    return Response(RerankerModelSerializer(model).data)

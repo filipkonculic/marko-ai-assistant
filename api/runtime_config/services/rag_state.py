@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from knowledge.models import KnowledgeBase, KnowledgeBaseIndex
-
+from runtime_config.models import Functionality
 
 Availability = Literal["available", "unavailable"]
 RebuildStatus = Literal["idle", "processing", "failed"]
@@ -20,7 +20,7 @@ def is_knowledge_base_available(knowledge_base: KnowledgeBase | None) -> bool:
     return knowledge_base.active_index.status == KnowledgeBaseIndex.Status.READY
 
 
-def resolve_rag_state(functionality) -> RagState:
+def resolve_rag_state(functionality: Functionality) -> RagState:
     cached = getattr(functionality, "_resolved_rag_state", None)
     if cached is not None:
         return cached
@@ -47,9 +47,11 @@ def resolve_rag_state(functionality) -> RagState:
     if hasattr(functionality, "latest_rag_index_status"):
         latest_status = functionality.latest_rag_index_status
     else:
-        latest_status = knowledge_base.indexes.order_by("-created_at", "-id").values_list(
-            "status", flat=True
-        ).first()
+        latest_status = (
+            knowledge_base.indexes.order_by("-created_at", "-id")
+            .values_list("status", flat=True)
+            .first()
+        )
     rebuild_status: RebuildStatus = (
         "failed" if latest_status == KnowledgeBaseIndex.Status.FAILED else "idle"
     )

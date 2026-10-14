@@ -15,7 +15,6 @@ from runtime_config.serializers.revisions import (
     ConfigurationRevisionWriteSerializer,
 )
 
-
 __all__ = [
     "ConfigurationProfileSerializer",
     "ConfigurationRevisionSerializer",

@@ -8,7 +8,6 @@ from knowledge.extraction.factory import (
     is_supported_document,
 )
 
-
 __all__ = [
     "DocumentExtractor",
     "DocumentSection",

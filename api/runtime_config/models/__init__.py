@@ -5,7 +5,6 @@ from runtime_config.models.functionality import Functionality
 from runtime_config.models.llm_endpoint import LLMEndpoint
 from runtime_config.models.reranker_model import RerankerModel
 
-
 __all__ = [
     "ConfigurationProfile",
     "ConfigurationRevision",
@@ -14,4 +13,3 @@ __all__ = [
     "LLMEndpoint",
     "RerankerModel",
 ]
-

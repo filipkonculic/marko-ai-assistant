@@ -17,7 +17,9 @@ class NumpyVectorStore(VectorStore):
 
     def replace(self, chunk_ids: list[UUID], embeddings: np.ndarray) -> None:
         if len(chunk_ids) != len(embeddings):
-            raise ValueError("Broj identifikatora segmenata i embeddinga se ne podudara.")
+            raise ValueError(
+                "Broj identifikatora segmenata i embeddinga se ne podudara."
+            )
 
         self.index_path.parent.mkdir(parents=True, exist_ok=True)
         temporary_path = None
@@ -69,7 +71,11 @@ class NumpyVectorStore(VectorStore):
 
         chunk_ids = [
             chunk_id
-            for chunk_id, is_allowed in zip(self._chunk_ids, allowed_mask)
+            for chunk_id, is_allowed in zip(
+                self._chunk_ids,
+                allowed_mask,
+                strict=True,
+            )
             if is_allowed
         ]
         scores = self._embeddings[allowed_mask] @ query_embedding
@@ -101,7 +107,9 @@ class NumpyVectorStore(VectorStore):
             chunk_ids = [UUID(value) for value in data["chunk_ids"].tolist()]
             embeddings = data["embeddings"]
         if len(chunk_ids) != len(embeddings):
-            raise RuntimeError("Broj identifikatora segmenata i embeddinga se ne podudara.")
+            raise RuntimeError(
+                "Broj identifikatora segmenata i embeddinga se ne podudara."
+            )
         self._chunk_ids = chunk_ids
         self._embeddings = embeddings
         self._index_modified_at = index_modified_at

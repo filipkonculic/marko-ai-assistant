@@ -4,6 +4,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
+
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
     password = serializers.CharField(write_only=True, trim_whitespace=False)
@@ -69,25 +70,6 @@ class AdminUserSerializer(serializers.ModelSerializer):
             "last_name": {"allow_blank": False},
         }
 
-    def validate(self, attrs):
-        request = self.context.get("request")
-        if request and self.instance == request.user:
-            if attrs.get("is_active") is False:
-                raise serializers.ValidationError(
-                    {"is_active": ["Ne možete deaktivirati vlastiti nalog."]}
-                )
-            if attrs.get("is_staff") is False:
-                raise serializers.ValidationError(
-                    {"is_staff": ["Ne možete ukloniti vlastita administratorska prava."]}
-                )
-        is_staff = attrs.get(
-            "is_staff",
-            self.instance.is_staff if self.instance is not None else False,
-        )
-        if is_staff:
-            attrs["groups"] = []
-        return attrs
-
 
 class AdminUserCreateSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, trim_whitespace=False)
@@ -118,8 +100,6 @@ class AdminUserCreateSerializer(serializers.ModelSerializer):
         }
 
     def validate(self, attrs):
-        if attrs.get("is_staff", False):
-            attrs["groups"] = []
         user = get_user_model()(
             username=attrs.get("username", ""),
             email=attrs.get("email", ""),
@@ -129,7 +109,9 @@ class AdminUserCreateSerializer(serializers.ModelSerializer):
         try:
             validate_password(attrs["password"], user)
         except DjangoValidationError as error:
-            raise serializers.ValidationError({"password": list(error.messages)}) from error
+            raise serializers.ValidationError(
+                {"password": list(error.messages)}
+            ) from error
         return attrs
 
 
@@ -142,8 +124,3 @@ class AdminPasswordSerializer(serializers.Serializer):
         except DjangoValidationError as error:
             raise serializers.ValidationError(list(error.messages)) from error
         return value
-
-    def update(self, instance, validated_data):
-        instance.set_password(validated_data["password"])
-        instance.save(update_fields=["password"])
-        return instance

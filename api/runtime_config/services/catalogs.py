@@ -23,7 +23,7 @@ def _ensure_deactivation_is_safe(instance, changes: dict, revision_field: str) -
         raise ValidationError(
             {
                 "is_active": [
-            "Resurs koji koristi aktivna konfiguracija ne može biti onemogućen."
+                    "Resurs koji koristi aktivna konfiguracija ne može biti onemogućen."
                 ]
             }
         )

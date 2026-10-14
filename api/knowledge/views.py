@@ -1,4 +1,3 @@
-from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import api_view, parser_classes, permission_classes
@@ -10,8 +9,8 @@ from knowledge.exceptions import (
     DocumentHasNoActiveVersionError,
     DocumentVersionAlreadyActiveError,
     DuplicateDocumentVersionError,
-    KnowledgeBaseNotConfiguredError,
     KnowledgeBaseBusyError,
+    KnowledgeBaseNotConfiguredError,
     KnowledgeBaseRebuildError,
     UnsupportedDocumentFormatError,
 )
@@ -26,10 +25,11 @@ from knowledge.serializers import (
 from knowledge.services import (
     activate_document_version,
     add_documents_to_functionality,
+    create_document,
     create_document_version,
     remove_documents_from_functionality,
+    update_document,
 )
-from knowledge.services.memberships import ensure_document_change_allowed
 from runtime_config.exceptions import RuntimeConfigurationError
 from runtime_config.serializers import FunctionalityContextSerializer
 
@@ -124,7 +124,7 @@ def document_list(request):
 
     serializer = DocumentSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
-    document = serializer.save(created_by=request.user)
+    document = create_document(serializer.validated_data, request.user)
     return Response(
         DocumentSerializer(document).data,
         status=status.HTTP_201_CREATED,
@@ -148,12 +148,10 @@ def document_detail(request, document_id):
     )
     serializer.is_valid(raise_exception=True)
     try:
-        with transaction.atomic():
-            ensure_document_change_allowed(document)
-            serializer.save()
+        document = update_document(document, serializer.validated_data)
     except KnowledgeBaseBusyError as error:
         return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
-    return Response(serializer.data)
+    return Response(DocumentSerializer(document).data)
 
 
 @api_view(["GET", "POST"])

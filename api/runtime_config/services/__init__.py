@@ -1,18 +1,20 @@
-from runtime_config.services.profiles import create_configuration_profile
+from runtime_config.services.profiles import (
+    create_configuration_profile,
+    update_configuration_profile,
+)
 from runtime_config.services.revision_impact import calculate_revision_impact
+from runtime_config.services.revision_validation import validate_revision
+from runtime_config.services.revisions import (
+    create_draft_revision,
+    create_empty_draft_revision,
+    update_draft_revision,
+)
 from runtime_config.services.runtime import (
     FunctionalityRuntime,
     build_assistant_configuration,
     configuration_revision_cache_token,
     get_functionality_runtime,
 )
-from runtime_config.services.revisions import (
-    create_draft_revision,
-    create_empty_draft_revision,
-    update_draft_revision,
-)
-from runtime_config.services.revision_validation import validate_revision
-
 
 __all__ = [
     "FunctionalityRuntime",
@@ -24,5 +26,6 @@ __all__ = [
     "create_draft_revision",
     "create_empty_draft_revision",
     "update_draft_revision",
+    "update_configuration_profile",
     "validate_revision",
 ]

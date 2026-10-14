@@ -15,6 +15,7 @@ class ConversationParticipant(models.Model):
         on_delete=models.CASCADE,
         related_name="conversation_memberships",
     )
+
     class Meta:
         constraints = [
             models.UniqueConstraint(

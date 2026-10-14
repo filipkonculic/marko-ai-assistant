@@ -1,9 +1,11 @@
 from dataclasses import dataclass
+from datetime import datetime
+from typing import Iterable
 from uuid import uuid4
 
 from django.utils import timezone
 
-from knowledge.models import KnowledgeBase, KnowledgeBaseIndex
+from knowledge.models import DocumentVersion, KnowledgeBase, KnowledgeBaseIndex
 from knowledge.services.indexing import EmbeddingModel, create_embedding_model
 from knowledge.services.ingestion import (
     CandidateIndexBuildResult,
@@ -47,8 +49,8 @@ def reserve_candidate_index(
 
 def build_reserved_candidate(
     reservation: CandidateIndexReservation,
-    versions,
-    target_version,
+    versions: Iterable[DocumentVersion],
+    target_version: DocumentVersion | None,
     embedding_models: dict[str, EmbeddingModel] | None = None,
 ) -> CandidateIndexBuildResult:
     candidate = KnowledgeBaseIndex.objects.select_related(
@@ -101,7 +103,7 @@ def promote_candidate_index(
     reservation: CandidateIndexReservation,
     knowledge_base: KnowledgeBase,
     candidate: KnowledgeBaseIndex,
-    completed_at,
+    completed_at: datetime,
 ) -> None:
     if candidate.knowledge_base_id != knowledge_base.pk:
         raise ValueError("Kandidat indeksa ne pripada odabranoj bazi znanja.")
@@ -135,7 +137,5 @@ def _delete_candidate_storage(
             )
         ).delete()
     except Exception as cleanup_error:
-        candidate.error_message = (
-            f"{error}\nBrisanje pohrane neuspješnog indeksa nije uspjelo: {cleanup_error}"
-        )
+        candidate.error_message = f"{error}\nBrisanje pohrane neuspješnog indeksa nije uspjelo: {cleanup_error}"
         candidate.save(update_fields=["error_message"])

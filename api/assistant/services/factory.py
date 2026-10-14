@@ -31,7 +31,9 @@ def _build_assistant_service(
         knowledge_base__functionality_id=functionality_id,
     )
     if configuration_revision_cache_token(revision) != configuration_cache_token:
-        raise RuntimeError("Aktivna konfiguracija se promijenila tokom pripreme servisa.")
+        raise RuntimeError(
+            "Aktivna konfiguracija se promijenila tokom pripreme servisa."
+        )
     configuration = build_assistant_configuration(revision)
     retrieval = RetrievalService.from_configuration(
         configuration,

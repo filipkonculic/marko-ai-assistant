@@ -13,4 +13,3 @@ class ModelCatalogEntry(models.Model):
 
     def __str__(self) -> str:
         return self.display_name
-

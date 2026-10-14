@@ -8,7 +8,7 @@ from django.db.models import Q
 from knowledge.models.document import Document
 
 
-def document_version_upload_path(instance, filename: str) -> str:
+def document_version_upload_path(instance: "DocumentVersion", filename: str) -> str:
     safe_filename = Path(filename).name
     return f"documents/{uuid4().hex}_{safe_filename}"
 
@@ -50,5 +50,6 @@ class DocumentVersion(models.Model):
                 name="unique_active_version_per_document",
             ),
         ]
+
     def __str__(self) -> str:
         return f"{self.document} (v{self.version_number})"

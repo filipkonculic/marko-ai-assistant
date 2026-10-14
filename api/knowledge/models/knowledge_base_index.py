@@ -42,23 +42,18 @@ class KnowledgeBaseIndex(models.Model):
             ),
             models.CheckConstraint(
                 condition=(
-                    ~models.Q(status="processing")
-                    | models.Q(completed_at__isnull=True)
+                    ~models.Q(status="processing") | models.Q(completed_at__isnull=True)
                 ),
                 name="processing_index_not_completed",
             ),
             models.CheckConstraint(
                 condition=(
-                    models.Q(status="processing")
-                    | models.Q(completed_at__isnull=False)
+                    models.Q(status="processing") | models.Q(completed_at__isnull=False)
                 ),
                 name="finished_index_has_completion",
             ),
             models.CheckConstraint(
-                condition=(
-                    ~models.Q(status="failed")
-                    | ~models.Q(error_message="")
-                ),
+                condition=(~models.Q(status="failed") | ~models.Q(error_message="")),
                 name="failed_index_has_error",
             ),
             models.CheckConstraint(

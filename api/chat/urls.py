@@ -2,7 +2,6 @@ from django.urls import path
 
 from chat import views
 
-
 urlpatterns = [
     path("functionalities/", views.functionality_list, name="functionality-list"),
     path("conversations/", views.conversation_list, name="conversation-list"),

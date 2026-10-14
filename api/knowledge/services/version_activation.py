@@ -51,10 +51,8 @@ def _reserve_candidates(
             KnowledgeBase.objects.select_related(
                 "functionality__active_configuration__"
                 "current_revision__embedding_model",
-                "functionality__active_configuration__"
-                "current_revision__reranker_model",
-                "functionality__active_configuration__"
-                "current_revision__llm_endpoint",
+                "functionality__active_configuration__current_revision__reranker_model",
+                "functionality__active_configuration__current_revision__llm_endpoint",
             )
             .filter(pk__in=knowledge_base_ids)
             .order_by("pk")

@@ -52,7 +52,8 @@ def rebuild_vector_index(
         DocumentChunk.objects.filter(
             knowledge_base_index=knowledge_base_index,
             document_version__document__is_active=True,
-        ).filter(
+        )
+        .filter(
             Q(document_version=replacement_version)
             | Q(document_version__is_active=True)
         )

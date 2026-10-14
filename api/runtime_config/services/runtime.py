@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from config.assistant_configuration import AssistantConfiguration
+from knowledge.models import KnowledgeBase, KnowledgeBaseIndex
 from runtime_config.exceptions import (
     FunctionalityNotConfiguredError,
     FunctionalityUnavailableError,
@@ -91,9 +92,9 @@ def _index_is_compatible(
     )
 
 
-def get_functionality_runtime(code: str) -> FunctionalityRuntime:
+def _load_functionality(code: str) -> Functionality:
     try:
-        functionality = Functionality.objects.select_related(
+        return Functionality.objects.select_related(
             "active_configuration__current_revision__embedding_model",
             "active_configuration__current_revision__reranker_model",
             "active_configuration__current_revision__llm_endpoint",
@@ -106,20 +107,22 @@ def get_functionality_runtime(code: str) -> FunctionalityRuntime:
             f"Aktivna funkcionalnost {code!r} nije konfigurirana."
         ) from error
 
-    configuration = functionality.active_configuration
-    revision = configuration.current_revision if configuration else None
+
+def _get_knowledge_base(functionality: Functionality, code: str) -> KnowledgeBase:
     try:
-        knowledge_base = functionality.knowledge_base
+        return functionality.knowledge_base
     except Functionality.knowledge_base.RelatedObjectDoesNotExist as error:
         raise FunctionalityNotConfiguredError(
             f"Funkcionalnost {code!r} nema bazu znanja."
         ) from error
-    index = knowledge_base.active_index
 
-    if revision is None:
-        raise FunctionalityNotConfiguredError(
-            f"Funkcionalnost {code!r} nema aktivnu konfiguracijsku reviziju."
-        )
+
+def _validate_active_revision(
+    functionality: Functionality,
+    revision: ConfigurationRevision,
+    code: str,
+) -> None:
+    configuration = functionality.active_configuration
     if configuration.functionality_id != functionality.pk:
         raise FunctionalityNotConfiguredError(
             f"Aktivna konfiguracija funkcionalnosti {code!r} pripada drugoj funkcionalnosti."
@@ -142,6 +145,15 @@ def get_functionality_runtime(code: str) -> FunctionalityRuntime:
         raise FunctionalityUnavailableError(
             f"Model za ponovno rangiranje funkcionalnosti {code!r} nije dostupan."
         )
+
+
+def _validate_active_index(
+    functionality: Functionality,
+    knowledge_base: KnowledgeBase,
+    index: KnowledgeBaseIndex,
+    revision: ConfigurationRevision,
+    code: str,
+) -> None:
     if not is_knowledge_base_available(knowledge_base):
         raise FunctionalityUnavailableError(
             f"Baza znanja funkcionalnosti {code!r} nije spremna."
@@ -150,10 +162,7 @@ def get_functionality_runtime(code: str) -> FunctionalityRuntime:
         raise FunctionalityNotConfiguredError(
             f"Aktivni indeks funkcionalnosti {code!r} pripada drugoj bazi znanja."
         )
-    if (
-        index.configuration_revision.configuration.functionality_id
-        != functionality.pk
-    ):
+    if index.configuration_revision.configuration.functionality_id != functionality.pk:
         raise FunctionalityNotConfiguredError(
             f"Aktivni indeks funkcionalnosti {code!r} koristi reviziju druge "
             "funkcionalnosti."
@@ -163,6 +172,25 @@ def get_functionality_runtime(code: str) -> FunctionalityRuntime:
             f"Aktivni indeks funkcionalnosti {code!r} nije kompatibilan s njenom "
             "konfiguracijom."
         )
+
+
+def get_functionality_runtime(code: str) -> FunctionalityRuntime:
+    functionality = _load_functionality(code)
+    configuration = functionality.active_configuration
+    revision = configuration.current_revision if configuration else None
+    if revision is None:
+        raise FunctionalityNotConfiguredError(
+            f"Funkcionalnost {code!r} nema aktivnu konfiguracijsku reviziju."
+        )
+
+    knowledge_base = _get_knowledge_base(functionality, code)
+    index = knowledge_base.active_index
+    _validate_active_revision(functionality, revision, code)
+    if index is None:
+        raise FunctionalityUnavailableError(
+            f"Baza znanja funkcionalnosti {code!r} nije spremna."
+        )
+    _validate_active_index(functionality, knowledge_base, index, revision, code)
 
     return FunctionalityRuntime(
         functionality_id=functionality.pk,

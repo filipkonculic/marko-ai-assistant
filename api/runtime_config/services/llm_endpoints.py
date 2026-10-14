@@ -4,10 +4,9 @@ from datetime import datetime
 import requests
 from django.utils import timezone
 
-from runtime_config.models import LLMEndpoint
 from runtime_config.exceptions import APIKeyDecryptionError
+from runtime_config.models import LLMEndpoint
 from runtime_config.services.api_keys import decrypt_api_key
-
 
 ENDPOINT_CHECK_TIMEOUT_SECONDS = 5
 
@@ -23,9 +22,7 @@ class LLMEndpointCheckResult:
 def _authorization_headers(endpoint: LLMEndpoint) -> dict[str, str]:
     if not endpoint.encrypted_api_key:
         return {}
-    return {
-        "Authorization": f"Bearer {decrypt_api_key(endpoint.encrypted_api_key)}"
-    }
+    return {"Authorization": f"Bearer {decrypt_api_key(endpoint.encrypted_api_key)}"}
 
 
 def _model_ids(response) -> tuple[str, ...]:

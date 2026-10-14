@@ -2,7 +2,6 @@ from django.urls import path
 
 from runtime_config import views
 
-
 urlpatterns = [
     path("llm-endpoints/", views.llm_endpoint_list, name="llm-endpoint-list"),
     path(

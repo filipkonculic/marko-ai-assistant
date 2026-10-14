@@ -1,8 +1,10 @@
 from dataclasses import dataclass
+from typing import Iterable
 
 from django.db import transaction
 from django.utils import timezone
 
+from accounts.models import User
 from knowledge.exceptions import (
     DocumentHasNoActiveVersionError,
     KnowledgeBaseBusyError,
@@ -138,7 +140,7 @@ def _mark_rebuild_failed(reservation: MembershipRebuild, error: Exception) -> No
 
 def _promote_rebuild(
     reservation: MembershipRebuild,
-    added_by,
+    added_by: User | None,
 ) -> tuple[KnowledgeBaseDocument, ...]:
     with transaction.atomic():
         knowledge_base = (
@@ -155,8 +157,7 @@ def _promote_rebuild(
         revision = get_active_revision(knowledge_base)
         if (
             candidate.status != KnowledgeBaseIndex.Status.PROCESSING
-            or knowledge_base.active_index_id
-            != reservation.candidate.previous_index_id
+            or knowledge_base.active_index_id != reservation.candidate.previous_index_id
             or current_document_ids != reservation.previous_document_ids
             or revision.pk != reservation.candidate.revision_id
         ):
@@ -192,7 +193,7 @@ def _promote_rebuild(
 
 def _apply_membership_change(
     functionality_code: str,
-    added_by,
+    added_by: User,
     added_document_ids: set[int] | None = None,
     removed_document_ids: set[int] | None = None,
 ) -> tuple[KnowledgeBaseDocument, ...] | None:
@@ -218,9 +219,7 @@ def add_document_to_functionality(
     functionality_code: str,
     added_by,
 ) -> DocumentMembershipResult:
-    result = add_documents_to_functionality(
-        (document,), functionality_code, added_by
-    )
+    result = add_documents_to_functionality((document,), functionality_code, added_by)
     return DocumentMembershipResult(
         link=result.links[0],
         created=result.created_count == 1,
@@ -228,9 +227,9 @@ def add_document_to_functionality(
 
 
 def add_documents_to_functionality(
-    documents,
+    documents: Iterable[Document],
     functionality_code: str,
-    added_by,
+    added_by: User,
 ) -> BulkDocumentMembershipResult:
     documents = tuple(documents)
     document_ids = {document.pk for document in documents}
@@ -259,26 +258,12 @@ def add_documents_to_functionality(
     )
 
 
-def remove_documents_from_functionality(documents, functionality_code: str) -> None:
+def remove_documents_from_functionality(
+    documents: Iterable[Document],
+    functionality_code: str,
+) -> None:
     _apply_membership_change(
         functionality_code,
         None,
         removed_document_ids={document.pk for document in documents},
     )
-
-
-def ensure_document_change_allowed(document: Document) -> None:
-    knowledge_bases = list(
-        KnowledgeBase.objects.select_for_update()
-        .filter(documents=document)
-        .order_by("pk")
-    )
-    if any(
-        knowledge_base.indexes.filter(
-            status=KnowledgeBaseIndex.Status.PROCESSING
-        ).exists()
-        for knowledge_base in knowledge_bases
-    ):
-        raise KnowledgeBaseBusyError(
-            "Dokument nije moguće mijenjati dok se baza znanja ponovo izgrađuje."
-        )

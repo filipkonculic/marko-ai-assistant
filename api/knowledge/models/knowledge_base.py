@@ -19,6 +19,6 @@ class KnowledgeBase(models.Model):
         on_delete=models.PROTECT,
         related_name="active_for_knowledge_bases",
     )
+
     def __str__(self) -> str:
         return f"Baza znanja: {self.functionality}"
-

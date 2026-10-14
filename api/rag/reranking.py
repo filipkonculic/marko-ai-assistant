@@ -20,7 +20,7 @@ class CrossEncoderReranker:
             [(query, candidate["text"]) for candidate in candidates]
         )
         reranked = []
-        for candidate, score in zip(candidates, scores):
+        for candidate, score in zip(candidates, scores, strict=True):
             item = dict(candidate)
             item["rerank_score"] = float(score)
             reranked.append(item)
@@ -46,8 +46,4 @@ def select_within_score_margin(
     top_score = chunks[0]["rerank_score"]
     if margin is None:
         return [chunks[0]]
-    return [
-        chunk
-        for chunk in chunks
-        if chunk["rerank_score"] >= top_score - margin
-    ]
+    return [chunk for chunk in chunks if chunk["rerank_score"] >= top_score - margin]

@@ -129,15 +129,13 @@ class ConfigurationRevision(models.Model):
             ),
             models.CheckConstraint(
                 condition=(
-                    models.Q(rerank_top_k__isnull=True)
-                    | models.Q(rerank_top_k__gt=0)
+                    models.Q(rerank_top_k__isnull=True) | models.Q(rerank_top_k__gt=0)
                 ),
                 name="revision_rerank_top_k_positive",
             ),
             models.CheckConstraint(
                 condition=(
-                    models.Q(chunk_size__isnull=True)
-                    | models.Q(chunk_size__gt=0)
+                    models.Q(chunk_size__isnull=True) | models.Q(chunk_size__gt=0)
                 ),
                 name="revision_chunk_size_positive",
             ),

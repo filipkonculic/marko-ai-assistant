@@ -30,9 +30,7 @@ class OpenAICompatibleClient(LanguageModelClient):
             response = requests.post(
                 self.url,
                 headers=(
-                    {"Authorization": f"Bearer {self.api_key}"}
-                    if self.api_key
-                    else {}
+                    {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
                 ),
                 json={
                     "model": self.model_name,
@@ -55,4 +53,3 @@ class OpenAICompatibleClient(LanguageModelClient):
             return response.json()["choices"][0]["message"]["content"].strip()
         except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
             raise LanguageModelResponseError from exc
-

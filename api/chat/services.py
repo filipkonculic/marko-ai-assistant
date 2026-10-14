@@ -4,6 +4,7 @@ from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 
+from accounts.models import User
 from assistant.services.answering import AnswerResult, AssistantService
 from chat.exceptions import ConversationAccessError, ConversationBusyError
 from chat.models import Conversation, ConversationParticipant, Message, MessageSource
@@ -18,7 +19,7 @@ class MessageExchange:
 
 
 @transaction.atomic
-def create_conversation(user) -> Conversation:
+def create_conversation(user: User) -> Conversation:
     conversation = Conversation.objects.create(created_by=user)
     ConversationParticipant.objects.create(
         conversation=conversation,
@@ -49,7 +50,7 @@ def _messages_with_sources(*message_ids: int) -> dict[int, Message]:
 
 def _start_exchange(
     conversation: Conversation,
-    user,
+    user: User,
     content: str,
     functionality: Functionality,
 ) -> MessageExchange:
@@ -68,9 +69,12 @@ def _start_exchange(
         ).exists():
             raise ConversationBusyError("Odgovor asistenta se već priprema.")
 
-        last_sequence = locked_conversation.messages.aggregate(
-            maximum=Max("sequence_number")
-        )["maximum"] or 0
+        last_sequence = (
+            locked_conversation.messages.aggregate(maximum=Max("sequence_number"))[
+                "maximum"
+            ]
+            or 0
+        )
         now = timezone.now()
         user_message = Message.objects.create(
             conversation=locked_conversation,
@@ -156,7 +160,7 @@ def _fail_exchange(
 
 def send_message(
     conversation: Conversation,
-    user,
+    user: User,
     content: str,
     functionality: Functionality,
     assistant: AssistantService,

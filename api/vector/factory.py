@@ -22,9 +22,7 @@ def _numpy_index_path(storage_identifier: str) -> Path:
 
 def create_vector_store(configuration: VectorStoreConfiguration) -> VectorStore:
     if configuration.implementation == "numpy":
-        return NumpyVectorStore(
-            _numpy_index_path(configuration.storage_identifier)
-        )
+        return NumpyVectorStore(_numpy_index_path(configuration.storage_identifier))
     raise ImproperlyConfigured(
         f"Vektorska pohrana {configuration.implementation!r} nije implementirana."
     )

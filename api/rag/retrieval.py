@@ -27,7 +27,9 @@ class RetrievalService:
         vector_store = create_vector_store(vector_store_configuration)
         return cls(model, vector_store, knowledge_base_index_id)
 
-    def search(self, query: str, user, top_k: int, min_score: float | None) -> list[dict]:
+    def search(
+        self, query: str, user, top_k: int, min_score: float | None
+    ) -> list[dict]:
         accessible_chunks = DocumentChunk.objects.filter(
             document_version__is_active=True,
             document_version__document__is_active=True,

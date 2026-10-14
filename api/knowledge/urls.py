@@ -2,7 +2,6 @@ from django.urls import path
 
 from knowledge import views
 
-
 urlpatterns = [
     path(
         "document-memberships/",

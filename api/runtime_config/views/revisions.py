@@ -14,14 +14,14 @@ from runtime_config.serializers import (
     ConfigurationRevisionWriteSerializer,
     RevisionListQuerySerializer,
 )
-from runtime_config.services.activation import (
-    activate_revision,
-    recover_interrupted_activation,
-)
 from runtime_config.services import (
     calculate_revision_impact,
     update_draft_revision,
     validate_revision,
+)
+from runtime_config.services.activation import (
+    activate_revision,
+    recover_interrupted_activation,
 )
 from runtime_config.views.common import raise_api_validation, revisions
 
@@ -31,9 +31,7 @@ from runtime_config.views.common import raise_api_validation, revisions
 def revision_list(request):
     query = RevisionListQuerySerializer(data=request.query_params)
     query.is_valid(raise_exception=True)
-    result = revisions().filter(
-        configuration_id=query.validated_data["profile_id"]
-    )
+    result = revisions().filter(configuration_id=query.validated_data["profile_id"])
     return Response(ConfigurationRevisionSerializer(result, many=True).data)
 
 

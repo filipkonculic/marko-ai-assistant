@@ -1,23 +1,32 @@
 from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib.auth.models import Group
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 
 from accounts.serializers import (
-    AdminPasswordSerializer,
     AdminGroupSerializer,
+    AdminPasswordSerializer,
     AdminUserCreateSerializer,
     AdminUserSerializer,
     LoginSerializer,
     UserSerializer,
 )
-from accounts.services import create_user, login_user, logout_user
+from accounts.services import (
+    change_password,
+    create_group,
+    create_user,
+    login_user,
+    logout_user,
+    update_group,
+    update_user,
+)
 
 
 def _admin_users():
@@ -46,11 +55,15 @@ def login_view(request):
     serializer.is_valid(raise_exception=True)
     user = login_user(request, **serializer.validated_data)
     if user is None:
-        return Response({"detail": "Korisničko ime ili lozinka nisu ispravni."}, status=400)
-    return Response({
-        "user": UserSerializer(user).data,
-        "csrfToken": get_token(request),
-    })
+        return Response(
+            {"detail": "Korisničko ime ili lozinka nisu ispravni."}, status=400
+        )
+    return Response(
+        {
+            "user": UserSerializer(user).data,
+            "csrfToken": get_token(request),
+        }
+    )
 
 
 @never_cache
@@ -95,8 +108,11 @@ def admin_user_detail(request, user_id):
         context={"request": request},
     )
     serializer.is_valid(raise_exception=True)
-    serializer.save()
-    return Response(serializer.data)
+    try:
+        user = update_user(user, serializer.validated_data, request.user)
+    except DjangoValidationError as error:
+        raise serializers.ValidationError(error.message_dict) from error
+    return Response(AdminUserSerializer(user).data)
 
 
 @api_view(["POST"])
@@ -105,7 +121,7 @@ def admin_user_password(request, user_id):
     user = get_object_or_404(get_user_model(), pk=user_id)
     serializer = AdminPasswordSerializer(user, data=request.data)
     serializer.is_valid(raise_exception=True)
-    serializer.save()
+    change_password(user, serializer.validated_data["password"])
     if user == request.user:
         update_session_auth_hash(request, user)
     return Response(status=status.HTTP_204_NO_CONTENT)
@@ -119,7 +135,7 @@ def admin_group_list(request):
 
     serializer = AdminGroupSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
-    group = serializer.save()
+    group = create_group(serializer.validated_data)
     return Response(
         AdminGroupSerializer(group).data,
         status=status.HTTP_201_CREATED,
@@ -135,5 +151,5 @@ def admin_group_detail(request, group_id):
 
     serializer = AdminGroupSerializer(group, data=request.data, partial=True)
     serializer.is_valid(raise_exception=True)
-    serializer.save()
-    return Response(serializer.data)
+    group = update_group(group, serializer.validated_data)
+    return Response(AdminGroupSerializer(group).data)

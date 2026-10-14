@@ -24,7 +24,6 @@ from chat.services import create_conversation, send_message
 from runtime_config.exceptions import RuntimeConfigurationError
 from runtime_config.models import Functionality
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -121,13 +120,6 @@ def conversation_message_list(request, conversation_id):
             {"detail": str(error)},
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
-    except Exception:
-        logger.exception("Unexpected chat message failure")
-        return Response(
-            {"detail": "Asistent nije mogao obraditi poruku."},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
-
     return Response(
         {
             "user_message": MessageSerializer(exchange.user_message).data,

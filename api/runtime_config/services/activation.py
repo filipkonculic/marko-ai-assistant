@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from django.db import transaction
 from django.utils import timezone
 
+from accounts.models import User
 from knowledge.models import DocumentVersion, KnowledgeBase, KnowledgeBaseIndex
 from knowledge.services.index_rebuild import (
     CandidateIndexReservation,
@@ -131,8 +132,8 @@ def _activate_without_reindex(
     activated_by_id: int | None,
 ) -> RevisionActivationResult:
     with transaction.atomic():
-        revision, profile, functionality, knowledge_base = (
-            _locked_activation_context(revision_id)
+        revision, profile, functionality, knowledge_base = _locked_activation_context(
+            revision_id
         )
         _ensure_activatable(revision)
         impact = calculate_revision_impact(revision)
@@ -167,8 +168,8 @@ def _reserve_candidate(
     activated_by_id: int | None,
 ) -> ActivationReservation:
     with transaction.atomic():
-        revision, profile, functionality, knowledge_base = (
-            _locked_activation_context(revision_id)
+        revision, profile, functionality, knowledge_base = _locked_activation_context(
+            revision_id
         )
         _ensure_activatable(revision)
         impact = calculate_revision_impact(revision)
@@ -220,25 +221,21 @@ def _promote_candidate(
     reservation: ActivationReservation,
 ) -> RevisionActivationResult:
     with transaction.atomic():
-        revision, profile, functionality, knowledge_base = (
-            _locked_activation_context(reservation.revision_id)
+        revision, profile, functionality, knowledge_base = _locked_activation_context(
+            reservation.revision_id
         )
         candidate = KnowledgeBaseIndex.objects.select_for_update().get(
             pk=reservation.candidate.index_id
         )
         if revision.status != ConfigurationRevision.Status.PROCESSING:
-            raise RevisionActivationConflictError(
-                "Revizija više ne čeka aktivaciju."
-            )
+            raise RevisionActivationConflictError("Revizija više ne čeka aktivaciju.")
         if candidate.status != KnowledgeBaseIndex.Status.PROCESSING:
             raise RevisionActivationConflictError(
                 "Novi indeks više nije moguće aktivirati."
             )
         if (
-            functionality.active_configuration_id
-            != reservation.previous_profile_id
-            or knowledge_base.active_index_id
-            != reservation.candidate.previous_index_id
+            functionality.active_configuration_id != reservation.previous_profile_id
+            or knowledge_base.active_index_id != reservation.candidate.previous_index_id
         ):
             raise RevisionActivationConflictError(
                 "Aktivna konfiguracija se promijenila tokom izgradnje indeksa."
@@ -291,9 +288,7 @@ def _mark_activation_failed(
 def recover_interrupted_activation(revision_id: int) -> None:
     message = "Prekinuta aktivacija je označena kao neuspješna."
     with transaction.atomic():
-        revision = ConfigurationRevision.objects.select_for_update().get(
-            pk=revision_id
-        )
+        revision = ConfigurationRevision.objects.select_for_update().get(pk=revision_id)
         if revision.status != ConfigurationRevision.Status.PROCESSING:
             raise RevisionActivationConflictError(
                 "Oporaviti se može samo revizija čija je obrada u toku."
@@ -331,7 +326,10 @@ def recover_interrupted_activation(revision_id: int) -> None:
     )
 
 
-def activate_revision(revision_id: int, activated_by) -> RevisionActivationResult:
+def activate_revision(
+    revision_id: int,
+    activated_by: User | None,
+) -> RevisionActivationResult:
     revision = ConfigurationRevision.objects.select_related(
         "configuration__functionality__active_configuration__current_revision",
         "configuration__functionality__knowledge_base__active_index",

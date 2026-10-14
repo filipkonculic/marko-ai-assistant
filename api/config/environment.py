@@ -20,8 +20,11 @@ class Environment:
         configured = os.environ.get(name, self.file_values.get(name, default))
         return [item.strip() for item in str(configured).split(",") if item.strip()]
 
-    def boolean(self, name: str) -> bool:
-        value = self.string(name).strip().lower()
+    def boolean(self, name: str, default: str | None = None) -> bool:
+        value = os.environ.get(name, self.file_values.get(name, default))
+        if value is None:
+            raise ImproperlyConfigured(f"Missing required configuration: {name}")
+        value = str(value).strip().lower()
         if value in {"1", "true", "yes", "on"}:
             return True
         if value in {"0", "false", "no", "off"}:
@@ -30,9 +33,12 @@ class Environment:
             f"Configuration {name} must be a valid boolean, got {value!r}."
         )
 
-    def integer(self, name: str) -> int:
+    def integer(self, name: str, default: str | None = None) -> int:
         try:
-            return int(self.string(name))
+            value = os.environ.get(name, self.file_values.get(name, default))
+            if value is None:
+                raise ImproperlyConfigured(f"Missing required configuration: {name}")
+            return int(value)
         except ValueError as exc:
             raise ImproperlyConfigured(
                 f"Configuration {name} must be an integer."
@@ -71,8 +77,20 @@ def load_static_configuration(base_dir: Path) -> dict:
         "ALLOWED_HOSTS": environment.string_list(
             "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver"
         ),
-        "CSRF_TRUSTED_ORIGINS": environment.string_list(
-            "DJANGO_CSRF_TRUSTED_ORIGINS"
+        "CSRF_TRUSTED_ORIGINS": environment.string_list("DJANGO_CSRF_TRUSTED_ORIGINS"),
+        "SECURE_SSL_REDIRECT": environment.boolean(
+            "DJANGO_SECURE_SSL_REDIRECT", "false"
+        ),
+        "SESSION_COOKIE_SECURE": environment.boolean(
+            "DJANGO_SESSION_COOKIE_SECURE", "false"
+        ),
+        "CSRF_COOKIE_SECURE": environment.boolean("DJANGO_CSRF_COOKIE_SECURE", "false"),
+        "SECURE_HSTS_SECONDS": environment.integer("DJANGO_SECURE_HSTS_SECONDS", "0"),
+        "SECURE_HSTS_INCLUDE_SUBDOMAINS": environment.boolean(
+            "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", "false"
+        ),
+        "SECURE_HSTS_PRELOAD": environment.boolean(
+            "DJANGO_SECURE_HSTS_PRELOAD", "false"
         ),
         "DATABASES": {
             "default": {

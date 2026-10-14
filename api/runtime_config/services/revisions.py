@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Max
 
+from accounts.models import User
 from runtime_config.exceptions import (
     DraftRevisionAlreadyExistsError,
     DraftRevisionRequiredError,
@@ -12,7 +13,6 @@ from runtime_config.revision_fields import REVISION_EDITABLE_FIELDS
 from runtime_config.services.revision_validation import (
     validate_draft_revision,
 )
-
 
 EDITABLE_FIELDS = frozenset(REVISION_EDITABLE_FIELDS)
 
@@ -31,7 +31,7 @@ def _copyable_values(revision: ConfigurationRevision) -> dict:
 def _create_draft(
     configuration: ConfigurationProfile,
     source: ConfigurationRevision | None,
-    user,
+    user: User,
 ) -> ConfigurationRevision:
     with transaction.atomic():
         locked_configuration = ConfigurationProfile.objects.select_for_update().get(
@@ -78,14 +78,14 @@ def _create_draft(
 
 def create_draft_revision(
     configuration: ConfigurationProfile,
-    user,
+    user: User,
 ) -> ConfigurationRevision:
     return _create_draft(configuration, source=None, user=user)
 
 
 def create_empty_draft_revision(
     configuration: ConfigurationProfile,
-    user,
+    user: User,
 ) -> ConfigurationRevision:
     with transaction.atomic():
         locked_configuration = ConfigurationProfile.objects.select_for_update().get(

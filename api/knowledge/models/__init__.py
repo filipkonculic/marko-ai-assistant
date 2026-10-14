@@ -5,7 +5,6 @@ from knowledge.models.knowledge_base import KnowledgeBase
 from knowledge.models.knowledge_base_document import KnowledgeBaseDocument
 from knowledge.models.knowledge_base_index import KnowledgeBaseIndex
 
-
 __all__ = [
     "Document",
     "DocumentChunk",

@@ -18,6 +18,7 @@ from runtime_config.services import (
     create_configuration_profile,
     create_draft_revision,
     create_empty_draft_revision,
+    update_configuration_profile,
 )
 from runtime_config.views.common import profiles, raise_api_validation
 
@@ -81,12 +82,12 @@ def profile_detail(request, profile_id):
     )
     serializer.is_valid(raise_exception=True)
     try:
-        serializer.save()
+        profile = update_configuration_profile(profile, serializer.validated_data)
     except IntegrityError as error:
         raise serializers.ValidationError(
             {"name": ["Profil s ovim nazivom već postoji."]}
         ) from error
-    return Response(serializer.data)
+    return Response(ConfigurationProfileSerializer(profile).data)
 
 
 @api_view(["POST"])
@@ -96,7 +97,11 @@ def profile_draft(request, profile_id):
     try:
         if request.data:
             raise serializers.ValidationError(
-                {"detail": ["Pri kreiranju nacrta nije moguće slati konfiguracijska polja."]}
+                {
+                    "detail": [
+                        "Pri kreiranju nacrta nije moguće slati konfiguracijska polja."
+                    ]
+                }
             )
         revision = (
             create_draft_revision(profile, request.user)

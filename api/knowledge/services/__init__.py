@@ -1,4 +1,8 @@
-from knowledge.services.documents import create_document_version
+from knowledge.services.documents import (
+    create_document,
+    create_document_version,
+    update_document,
+)
 from knowledge.services.memberships import (
     add_document_to_functionality,
     add_documents_to_functionality,
@@ -6,11 +10,12 @@ from knowledge.services.memberships import (
 )
 from knowledge.services.version_activation import activate_document_version
 
-
 __all__ = [
     "add_document_to_functionality",
     "add_documents_to_functionality",
+    "create_document",
     "create_document_version",
     "activate_document_version",
     "remove_documents_from_functionality",
+    "update_document",
 ]
