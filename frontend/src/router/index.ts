@@ -21,7 +21,7 @@ export const router = createRouter({
       path: '/conversations/:conversationId',
       name: 'conversation',
       component: () => import('../features/chat/views/ChatView.vue'),
-      meta: { requiresAuth: true, application: true, title: 'Razgovor' },
+      meta: { requiresAuth: true, application: true, title: 'AI asistent' },
     },
     {
       path: '/admin',

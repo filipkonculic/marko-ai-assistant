@@ -10,7 +10,10 @@ let showTimer: number | undefined
 
 const summary = computed(() => {
   if (!props.groups.length) return props.emptyLabel
-  const names = props.groups.slice(0, 2).map((group) => group.name).join(', ')
+  const names = props.groups
+    .slice(0, 2)
+    .map((group) => group.name)
+    .join(', ')
   return props.groups.length > 2 ? `${names} +${props.groups.length - 2}` : names
 })
 
@@ -52,11 +55,7 @@ onUnmounted(() => window.clearTimeout(showTimer))
       :style="{ top: `${position.top}px`, left: `${position.left}px` }"
       class="pointer-events-none fixed z-50 min-w-44 rounded-card border border-border-subtle bg-surface p-3 text-code-sm text-secondary shadow-paper"
     >
-      <span
-        v-for="group in groups"
-        :key="group.id"
-        class="block whitespace-nowrap not-last:mb-2"
-      >
+      <span v-for="group in groups" :key="group.id" class="block whitespace-nowrap not-last:mb-2">
         {{ group.name }}
       </span>
     </div>

@@ -43,7 +43,7 @@ class RetrievalService:
             return []
 
         query_embedding = self.model.encode(
-            [f"query: {query}"],
+            [query],
             normalize_embeddings=True,
         )[0]
         results = self.vector_store.search(

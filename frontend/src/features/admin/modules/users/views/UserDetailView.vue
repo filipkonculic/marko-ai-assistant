@@ -1,125 +1,29 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
 import AppInput from '../../../../../components/ui/AppInput.vue'
-import { errorMessage } from '../../../../../services/http'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
-import { useAuthStore } from '../../../../auth/stores/auth'
-import { listGroups } from '../../groups/services/groups'
-import type { Group } from '../../groups/types'
 import UserForm from '../components/UserForm.vue'
-import { getUser, updateUser, updateUserPassword } from '../services/users'
-import type { AdminUser, UserPayload } from '../types'
+import { useUserDetail } from '../composables/useUserDetail'
 
-const auth = useAuthStore()
-const route = useRoute()
-const router = useRouter()
-const userId = computed(() => Number(route.params.userId))
-const user = ref<AdminUser | null>(null)
-const groups = ref<Group[]>([])
-const form = ref<UserPayload>(emptyForm())
-const password = ref('')
-const passwordConfirmation = ref('')
-const loading = ref(true)
-const saving = ref(false)
-const changingPassword = ref(false)
-const loadError = ref('')
-const formError = ref('')
-const formSuccess = ref('')
-const passwordError = ref('')
-const passwordSuccess = ref('')
-const isOwnAccount = computed(() => auth.user?.id === userId.value)
-
-function emptyForm(): UserPayload {
-  return {
-    username: '',
-    email: '',
-    first_name: '',
-    last_name: '',
-    is_active: true,
-    is_staff: false,
-    group_ids: [],
-  }
-}
-
-function setUserForm(value: AdminUser) {
-  form.value = {
-    username: value.username,
-    email: value.email,
-    first_name: value.first_name,
-    last_name: value.last_name,
-    is_active: value.is_active,
-    is_staff: value.is_staff,
-    group_ids: value.is_staff ? [] : value.groups.map((group) => group.id),
-  }
-}
-
-async function load() {
-  if (!Number.isInteger(userId.value) || userId.value < 1) {
-    await router.replace({ name: 'admin-users' })
-    return
-  }
-  loading.value = true
-  loadError.value = ''
-  try {
-    const [userValue, groupValues] = await Promise.all([getUser(userId.value), listGroups()])
-    user.value = userValue
-    groups.value = groupValues
-    setUserForm(userValue)
-  } catch (error) {
-    loadError.value = errorMessage(error)
-  } finally {
-    loading.value = false
-  }
-}
-
-async function save() {
-  if (
-    !form.value.username ||
-    !form.value.email ||
-    !form.value.first_name ||
-    !form.value.last_name ||
-    saving.value
-  )
-    return
-  saving.value = true
-  formError.value = ''
-  formSuccess.value = ''
-  try {
-    user.value = await updateUser(userId.value, form.value)
-    setUserForm(user.value)
-    if (isOwnAccount.value) await auth.refreshSession()
-    formSuccess.value = 'Izmjene su sačuvane.'
-  } catch (error) {
-    formError.value = errorMessage(error)
-  } finally {
-    saving.value = false
-  }
-}
-
-async function changePassword() {
-  passwordError.value = ''
-  passwordSuccess.value = ''
-  if (password.value !== passwordConfirmation.value) {
-    passwordError.value = 'Lozinke se ne podudaraju.'
-    return
-  }
-  if (!password.value || changingPassword.value) return
-  changingPassword.value = true
-  try {
-    await updateUserPassword(userId.value, password.value)
-    password.value = ''
-    passwordConfirmation.value = ''
-    passwordSuccess.value = 'Lozinka je promijenjena.'
-  } catch (error) {
-    passwordError.value = errorMessage(error)
-  } finally {
-    changingPassword.value = false
-  }
-}
-
-onMounted(load)
+const {
+  user,
+  groups,
+  form,
+  password,
+  passwordConfirmation,
+  loading,
+  saving,
+  changingPassword,
+  loadError,
+  formError,
+  formSuccess,
+  passwordError,
+  passwordSuccess,
+  isOwnAccount,
+  load,
+  save,
+  changePassword,
+} = useUserDetail()
 </script>
 
 <template>
@@ -189,11 +93,7 @@ onMounted(load)
               <button
                 type="submit"
                 :disabled="
-                  saving ||
-                  !form.username ||
-                  !form.email ||
-                  !form.first_name ||
-                  !form.last_name
+                  saving || !form.username || !form.email || !form.first_name || !form.last_name
                 "
                 class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-container px-5 text-label-md text-on-primary hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60"
               >

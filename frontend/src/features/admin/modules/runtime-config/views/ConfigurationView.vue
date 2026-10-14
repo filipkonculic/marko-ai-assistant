@@ -1,99 +1,30 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
 import AppInput from '../../../../../components/ui/AppInput.vue'
 import AppPagination from '../../../../../components/ui/AppPagination.vue'
-import { usePagination } from '../../../../../composables/usePagination'
-import { errorMessage } from '../../../../../services/http'
 import AdminEmptyState from '../../../components/AdminEmptyState.vue'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
-import { createProfile, listProfiles } from '../services/runtimeConfig'
-import type { ConfigurationProfile, Functionality } from '../types'
+import { useConfiguration } from '../composables/useConfiguration'
+import type { Functionality } from '../types'
 
 const props = defineProps<{ functionality: Functionality }>()
-const profiles = ref<ConfigurationProfile[]>([])
-const loading = ref(true)
-const loadError = ref('')
-const search = ref('')
-const createDialog = ref<HTMLDialogElement | null>(null)
-const name = ref('')
-const description = ref('')
-const saving = ref(false)
-const saveError = ref('')
-
-const orderedProfiles = computed(() =>
-  [...profiles.value].sort(
-    (first, second) =>
-      Number(second.id === props.functionality.active_profile_id) -
-      Number(first.id === props.functionality.active_profile_id),
-  ),
-)
-
-const filteredProfiles = computed(() => {
-  const query = search.value.trim().toLocaleLowerCase('bs')
-  if (!query) return orderedProfiles.value
-  return orderedProfiles.value.filter(
-    (profile) =>
-      profile.name.toLocaleLowerCase('bs').includes(query) ||
-      profile.description.toLocaleLowerCase('bs').includes(query),
-  )
-})
-const pagination = usePagination(filteredProfiles)
-watch(search, pagination.resetPage)
-const dateFormatter = new Intl.DateTimeFormat('sr-Latn-BA', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
-
-async function load() {
-  loading.value = true
-  loadError.value = ''
-  try {
-    profiles.value = await listProfiles(props.functionality.code)
-  } catch (error) {
-    loadError.value = errorMessage(error)
-  } finally {
-    loading.value = false
-  }
-}
-function openCreateDialog() {
-  name.value = ''
-  description.value = ''
-  saveError.value = ''
-  createDialog.value?.showModal()
-}
-function closeCreateDialog() {
-  if (!saving.value) createDialog.value?.close()
-}
-async function create() {
-  if (!name.value.trim() || saving.value) return
-  saving.value = true
-  saveError.value = ''
-  try {
-    const profile = await createProfile(
-      props.functionality.code,
-      name.value.trim(),
-      description.value.trim(),
-    )
-    profiles.value.push(profile)
-    createDialog.value?.close()
-  } catch (error) {
-    saveError.value = errorMessage(error)
-  } finally {
-    saving.value = false
-  }
-}
-watch(
-  () => props.functionality.code,
-  () => {
-    pagination.resetPage()
-    void load()
-  },
-)
-onMounted(load)
+const {
+  profiles,
+  loading,
+  loadError,
+  search,
+  name,
+  description,
+  saving,
+  saveError,
+  filteredProfiles,
+  pagination,
+  dateFormatter,
+  load,
+  openCreateDialog,
+  closeCreateDialog,
+  create,
+} = useConfiguration(props)
 </script>
 
 <template>

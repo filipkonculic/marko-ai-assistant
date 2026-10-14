@@ -1,56 +1,20 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import AppButton from '../../../components/ui/AppButton.vue'
 import AppIcon from '../../../components/ui/AppIcon.vue'
 import AppInput from '../../../components/ui/AppInput.vue'
-import { ApiError, errorMessage } from '../../../services/http'
-import { useAuthStore } from '../stores/auth'
+import { useLoginForm } from '../composables/useLoginForm'
 
-const auth = useAuthStore()
-const router = useRouter()
-const username = ref('')
-const password = ref('')
-const showPassword = ref(false)
-const usernameError = ref('')
-const passwordError = ref('')
-const formError = ref('')
-const usernameInput = ref<InstanceType<typeof AppInput> | null>(null)
-const passwordInput = ref<InstanceType<typeof AppInput> | null>(null)
-const errorBox = ref<HTMLDivElement | null>(null)
-
-function clearError(field: 'username' | 'password') {
-  if (field === 'username') usernameError.value = ''
-  else passwordError.value = ''
-  formError.value = ''
-}
-
-async function submit() {
-  if (auth.busy) return
-  formError.value = ''
-  usernameError.value = username.value.trim() ? '' : 'Unesite korisničko ime.'
-  passwordError.value = password.value ? '' : 'Unesite lozinku.'
-  if (usernameError.value || passwordError.value) {
-    await nextTick()
-    if (usernameError.value) usernameInput.value?.focus()
-    else passwordInput.value?.focus()
-    return
-  }
-  try {
-    await auth.login({ username: username.value.trim(), password: password.value })
-    password.value = ''
-    showPassword.value = false
-    await router.replace({ name: 'chat' })
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 400) {
-      formError.value = 'Korisničko ime ili lozinka nisu ispravni.'
-    } else {
-      formError.value = errorMessage(error)
-    }
-    await nextTick()
-    errorBox.value?.focus()
-  }
-}
+const {
+  auth,
+  username,
+  password,
+  showPassword,
+  usernameError,
+  passwordError,
+  formError,
+  clearError,
+  submit,
+} = useLoginForm()
 </script>
 
 <template>

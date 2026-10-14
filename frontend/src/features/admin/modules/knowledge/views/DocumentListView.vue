@@ -1,105 +1,32 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
 import AppPagination from '../../../../../components/ui/AppPagination.vue'
-import { usePagination } from '../../../../../composables/usePagination'
-import { errorMessage } from '../../../../../services/http'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
 import AdminGroupSummary from '../../../components/AdminGroupSummary.vue'
-import { listGroups } from '../../groups/services/groups'
-import type { Group } from '../../groups/types'
 import DocumentForm from '../components/DocumentForm.vue'
-import { createDocument, listDocuments } from '../services/knowledge'
-import type { DocumentPayload, KnowledgeDocument } from '../types'
+import {
+  documentDateFormatter as dateFormatter,
+  documentStatusOptions as statusOptions,
+  useDocumentList,
+} from '../composables/useDocumentList'
 
-const router = useRouter()
-const documents = ref<KnowledgeDocument[]>([])
-const groups = ref<Group[]>([])
-const loading = ref(true)
-const saving = ref(false)
-const loadError = ref('')
-const saveError = ref('')
-const search = ref('')
-const status = ref<'all' | 'active' | 'inactive'>('all')
-const createDialog = ref<HTMLDialogElement | null>(null)
-const form = ref<DocumentPayload>(emptyForm())
-
-const filteredDocuments = computed(() => {
-  const query = search.value.trim().toLocaleLowerCase('sr-Latn')
-  return documents.value.filter((document) => {
-    if (status.value === 'active' && !document.is_active) return false
-    if (status.value === 'inactive' && document.is_active) return false
-    if (!query) return true
-    return [
-      document.title,
-      document.description,
-      ...document.allowed_groups.map((group) => group.name),
-    ]
-      .join(' ')
-      .toLocaleLowerCase('sr-Latn')
-      .includes(query)
-  })
-})
-const pagination = usePagination(filteredDocuments)
-watch([search, status], pagination.resetPage)
-
-const statusOptions = [
-  { value: 'all', label: 'Svi' },
-  { value: 'active', label: 'Aktivni' },
-  { value: 'inactive', label: 'Neaktivni' },
-] as const
-
-const dateFormatter = new Intl.DateTimeFormat('sr-Latn-BA', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
-
-function emptyForm(): DocumentPayload {
-  return { title: '', description: '', is_active: true, allowed_group_ids: [] }
-}
-
-async function load() {
-  loading.value = true
-  loadError.value = ''
-  try {
-    ;[documents.value, groups.value] = await Promise.all([listDocuments(), listGroups()])
-  } catch (error) {
-    loadError.value = errorMessage(error)
-  } finally {
-    loading.value = false
-  }
-}
-
-function openCreateDialog() {
-  form.value = emptyForm()
-  saveError.value = ''
-  createDialog.value?.showModal()
-}
-
-function closeCreateDialog() {
-  if (!saving.value) createDialog.value?.close()
-}
-
-async function submit() {
-  if (!form.value.title || saving.value) return
-  saving.value = true
-  saveError.value = ''
-  try {
-    const document = await createDocument(form.value)
-    createDialog.value?.close()
-    await router.push({ name: 'admin-document-detail', params: { documentId: document.id } })
-  } catch (error) {
-    saveError.value = errorMessage(error)
-  } finally {
-    saving.value = false
-  }
-}
-
-onMounted(load)
+const {
+  documents,
+  groups,
+  loading,
+  saving,
+  loadError,
+  saveError,
+  search,
+  status,
+  form,
+  filteredDocuments,
+  pagination,
+  load,
+  openCreateDialog,
+  closeCreateDialog,
+  submit,
+} = useDocumentList()
 </script>
 
 <template>

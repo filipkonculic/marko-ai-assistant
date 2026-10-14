@@ -1,29 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import AppDropdown from '../../../components/ui/AppDropdown.vue'
 import AppIcon from '../../../components/ui/AppIcon.vue'
 import AppLogo from '../../../components/ui/AppLogo.vue'
-import { errorMessage } from '../../../services/http'
-import { useAuthStore } from '../../auth/stores/auth'
-import { getUserDisplayName } from '../../auth/user'
 import AdminNavigation from '../components/AdminNavigation.vue'
+import { useAdminLayout } from '../composables/useAdminLayout'
 
-const auth = useAuthStore()
-const userDisplayName = computed(() => getUserDisplayName(auth.user))
-const username = computed(() => auth.user?.username ?? '')
-const router = useRouter()
-const logoutError = ref('')
-
-async function logout() {
-  logoutError.value = ''
-  try {
-    await auth.logout()
-    await router.replace({ name: 'login' })
-  } catch (error) {
-    logoutError.value = errorMessage(error)
-  }
-}
+const { auth, userDisplayName, username, logoutError, logout } = useAdminLayout()
 </script>
 
 <template>

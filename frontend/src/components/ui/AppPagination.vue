@@ -26,9 +26,7 @@ const page = defineModel<number>('page', { required: true })
       >
         <AppIcon name="arrow-left" class="size-[18px]" />
       </button>
-      <span class="min-w-16 text-center">
-        {{ page }} od {{ pageCount }}
-      </span>
+      <span class="min-w-16 text-center"> {{ page }} od {{ pageCount }} </span>
       <button
         type="button"
         :disabled="page === pageCount"

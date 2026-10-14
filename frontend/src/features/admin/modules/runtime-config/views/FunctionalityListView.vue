@@ -1,42 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
-import { errorMessage } from '../../../../../services/http'
 import { functionalityIcon } from '../../../../chat/sources'
 import AdminEmptyState from '../../../components/AdminEmptyState.vue'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
-import { listFunctionalities } from '../services/runtimeConfig'
-import type { Functionality } from '../types'
+import { useFunctionalityList } from '../composables/useFunctionalityList'
 
-const functionalities = ref<Functionality[]>([])
-const loading = ref(true)
-const loadError = ref('')
-const search = ref('')
-const filteredFunctionalities = computed(() => {
-  const query = search.value.trim().toLocaleLowerCase('sr-Latn')
-  return query
-    ? functionalities.value.filter((item) =>
-        [item.name, item.code, item.description]
-          .join(' ')
-          .toLocaleLowerCase('sr-Latn')
-          .includes(query),
-      )
-    : functionalities.value
-})
-
-async function load() {
-  loading.value = true
-  loadError.value = ''
-  try {
-    functionalities.value = await listFunctionalities()
-  } catch (error) {
-    loadError.value = errorMessage(error)
-  } finally {
-    loading.value = false
-  }
-}
-onMounted(load)
+const { functionalities, loading, loadError, search, filteredFunctionalities, load } =
+  useFunctionalityList()
 </script>
 
 <template>
@@ -74,9 +45,9 @@ onMounted(load)
         class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
       >
         <component
+          :is="item.is_active ? RouterLink : 'div'"
           v-for="item in filteredFunctionalities"
           :key="item.code"
-          :is="item.is_active ? RouterLink : 'div'"
           :to="
             item.is_active
               ? {

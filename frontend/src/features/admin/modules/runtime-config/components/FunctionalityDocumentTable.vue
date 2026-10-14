@@ -6,6 +6,7 @@ import AdminGroupSummary from '../../../components/AdminGroupSummary.vue'
 import { usePagination } from '../../../../../composables/usePagination'
 import AdminEmptyState from '../../../components/AdminEmptyState.vue'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
+import { matchesDocumentSearch } from '../../knowledge/documentSearch'
 import type { DocumentMembership } from '../../knowledge/types'
 
 const props = defineProps<{
@@ -27,19 +28,7 @@ const search = ref('')
 const selectedDocumentIds = ref<number[]>([])
 const documents = computed(() => props.memberships.map((membership) => membership.document))
 const filteredDocuments = computed(() => {
-  const query = search.value.trim().toLocaleLowerCase('sr-Latn')
-  return query
-    ? documents.value.filter((document) =>
-        [
-          document.title,
-          document.description,
-          ...document.allowed_groups.map((group) => group.name),
-        ]
-          .join(' ')
-          .toLocaleLowerCase('sr-Latn')
-          .includes(query),
-      )
-    : documents.value
+  return documents.value.filter((document) => matchesDocumentSearch(document, search.value))
 })
 const pagination = usePagination(filteredDocuments)
 const allVisibleSelected = computed(
@@ -78,9 +67,7 @@ watch(
   () => props.memberships,
   (memberships) => {
     const memberDocumentIds = new Set(memberships.map((membership) => membership.document_id))
-    selectedDocumentIds.value = selectedDocumentIds.value.filter((id) =>
-      memberDocumentIds.has(id),
-    )
+    selectedDocumentIds.value = selectedDocumentIds.value.filter((id) => memberDocumentIds.has(id))
   },
 )
 </script>

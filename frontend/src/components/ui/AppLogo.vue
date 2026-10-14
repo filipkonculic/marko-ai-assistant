@@ -11,7 +11,6 @@ const icons = {
   regular: regularUrl,
   headset: headsetUrl,
 }
-
 </script>
 
 <template>

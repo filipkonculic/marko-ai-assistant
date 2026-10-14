@@ -3,8 +3,6 @@
 @import '@fontsource-variable/jetbrains-mono';
 @import 'tailwindcss';
 
-/* Values from Stitch login code.html and Warm Editorial Intelligence DESIGN.md.
-   For conflicting radius names, the login HTML's actual values take precedence. */
 @theme {
   --color-background: #f9f9f6;
   --color-surface: #fdfbfa;

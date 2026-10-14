@@ -1,54 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
-import { errorMessage } from '../../../../../services/http'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
-import { getFunctionality } from '../services/runtimeConfig'
-import type { Functionality } from '../types'
+import { useFunctionalityLayout } from '../composables/useFunctionalityLayout'
 
-const route = useRoute()
-const functionalityCode = computed(() => String(route.params.functionalityCode ?? ''))
-const functionality = ref<Functionality | null>(null)
-const loading = ref(true)
-const loadError = ref('')
-
-const tabs = [
-  { label: 'Konfiguracija', routeName: 'admin-functionality-configurations' },
-  { label: 'Baza znanja', routeName: 'admin-functionality-knowledge' },
-]
-
-function isActiveTab(routeName: string) {
-  return route.name === routeName
-}
-
-async function fetchFunctionality() {
-  functionality.value = await getFunctionality(functionalityCode.value)
-}
-
-async function load() {
-  loading.value = true
-  loadError.value = ''
-  try {
-    await fetchFunctionality()
-  } catch (error) {
-    loadError.value = errorMessage(error)
-  } finally {
-    loading.value = false
-  }
-}
-
-async function refresh() {
-  loadError.value = ''
-  try {
-    await fetchFunctionality()
-  } catch (error) {
-    loadError.value = errorMessage(error)
-  }
-}
-
-watch(functionalityCode, load)
-onMounted(load)
+const { functionalityCode, functionality, loading, loadError, tabs, isActiveTab, load, refresh } =
+  useFunctionalityLayout()
 </script>
 
 <template>

@@ -35,7 +35,7 @@ def build_vector_index(
         vector_store.replace([], np.empty((0, 0), dtype=np.float32))
         return
     embeddings = embedding_model.encode(
-        [f"passage: {chunk.text}" for chunk in chunks],
+        [chunk.text for chunk in chunks],
         normalize_embeddings=True,
         show_progress_bar=True,
     )

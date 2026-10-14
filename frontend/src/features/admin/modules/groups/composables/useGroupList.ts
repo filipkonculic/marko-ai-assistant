@@ -1,0 +1,76 @@
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { usePagination } from '../../../../../composables/usePagination'
+import { errorMessage } from '../../../../../services/http'
+import { createGroup, listGroups } from '../services/groups'
+import type { Group, GroupPayload } from '../types'
+
+export function useGroupList() {
+  const router = useRouter()
+  const groups = ref<Group[]>([])
+  const loading = ref(true)
+  const saving = ref(false)
+  const loadError = ref('')
+  const saveError = ref('')
+  const search = ref('')
+  const createDialog = useTemplateRef<HTMLDialogElement>('createDialog')
+  const form = ref<GroupPayload>({ name: '' })
+  const filteredGroups = computed(() => {
+    const query = search.value.trim().toLocaleLowerCase('sr-Latn')
+    return query
+      ? groups.value.filter((group) => group.name.toLocaleLowerCase('sr-Latn').includes(query))
+      : groups.value
+  })
+  const pagination = usePagination(filteredGroups)
+  watch(search, pagination.resetPage)
+
+  async function load() {
+    loading.value = true
+    loadError.value = ''
+    try {
+      groups.value = await listGroups()
+    } catch (error) {
+      loadError.value = errorMessage(error)
+    } finally {
+      loading.value = false
+    }
+  }
+  function openCreateDialog() {
+    form.value = { name: '' }
+    saveError.value = ''
+    createDialog.value?.showModal()
+  }
+  function closeCreateDialog() {
+    if (!saving.value) createDialog.value?.close()
+  }
+  async function submit() {
+    if (!form.value.name || saving.value) return
+    saving.value = true
+    saveError.value = ''
+    try {
+      const group = await createGroup(form.value)
+      createDialog.value?.close()
+      await router.push({ name: 'admin-group-detail', params: { groupId: group.id } })
+    } catch (error) {
+      saveError.value = errorMessage(error)
+    } finally {
+      saving.value = false
+    }
+  }
+  onMounted(load)
+  return {
+    groups,
+    loading,
+    saving,
+    loadError,
+    saveError,
+    search,
+    form,
+    filteredGroups,
+    pagination,
+    load,
+    openCreateDialog,
+    closeCreateDialog,
+    submit,
+  }
+}

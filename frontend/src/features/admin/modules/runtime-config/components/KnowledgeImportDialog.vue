@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
 import AdminEmptyState from '../../../components/AdminEmptyState.vue'
+import { matchesDocumentSearch } from '../../knowledge/documentSearch'
 import type { KnowledgeDocument } from '../../knowledge/types'
 
 const props = defineProps<{
@@ -14,14 +15,7 @@ const dialog = ref<HTMLDialogElement | null>(null)
 const search = ref('')
 const selectedDocumentIds = ref<number[]>([])
 const filteredDocuments = computed(() => {
-  const query = search.value.trim().toLocaleLowerCase('sr-Latn')
-  if (!query) return props.documents
-  return props.documents.filter((document) =>
-    [document.title, document.description, ...document.allowed_groups.map((group) => group.name)]
-      .join(' ')
-      .toLocaleLowerCase('sr-Latn')
-      .includes(query),
-  )
+  return props.documents.filter((document) => matchesDocumentSearch(document, search.value))
 })
 const allVisibleSelected = computed(
   () =>
