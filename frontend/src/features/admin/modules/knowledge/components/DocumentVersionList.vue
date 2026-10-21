@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
+import AppPagination from '../../../../../components/ui/AppPagination.vue'
+import { usePagination } from '../../../../../composables/usePagination'
 import type { DocumentVersion } from '../types'
 
 const props = defineProps<{ versions: DocumentVersion[]; activatingId: number | null }>()
@@ -13,6 +15,7 @@ const activationStarted = ref(false)
 const sortedVersions = computed(() =>
   [...props.versions].sort((first, second) => second.version_number - first.version_number),
 )
+const pagination = usePagination(sortedVersions)
 
 function canActivate(version: DocumentVersion) {
   return props.activatingId === null && !version.is_active
@@ -67,49 +70,61 @@ const dateFormatter = new Intl.DateTimeFormat('sr-Latn-BA', {
 </script>
 
 <template>
-  <div v-if="sortedVersions.length" class="divide-y divide-border-subtle">
-    <article
-      v-for="version in sortedVersions"
-      :key="version.id"
-      class="grid gap-4 rounded-control px-3 py-5 first:pt-3 last:pb-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
-    >
-      <div class="flex min-w-0 gap-3">
-        <span
-          class="relative flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-subtle text-secondary"
-        >
-          <AppIcon name="docx" class="size-6" />
-        </span>
-        <div class="min-w-0">
-          <h3 class="truncate text-label-md text-primary" :title="version.original_filename">
-            {{ version.original_filename }}
-          </h3>
-          <p class="mt-1 text-code-sm text-secondary">
-            Verzija {{ version.version_number }},
-            {{ dateFormatter.format(new Date(version.created_at)) }}
-          </p>
-        </div>
-      </div>
-      <div class="flex min-h-10 items-center justify-end gap-1 pr-4">
-        <button
-          v-if="canActivate(version)"
-          type="button"
-          :aria-label="`Aktiviraj verziju ${version.version_number}`"
-          title="Aktiviraj verziju"
-          class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-primary"
-          @click="openConfirmation(version)"
-        >
-          <AppIcon name="check" class="size-[18px]" />
-        </button>
-        <span class="flex min-h-10 w-3 items-center justify-center">
+  <div
+    v-if="sortedVersions.length"
+    class="overflow-hidden rounded-card border border-border-subtle"
+  >
+    <div class="divide-y divide-border-subtle">
+      <article
+        v-for="version in pagination.paginatedItems.value"
+        :key="version.id"
+        class="grid gap-4 px-5 py-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
+      >
+        <div class="flex min-w-0 gap-3">
           <span
-            :class="version.is_active ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
-            class="size-2 rounded-full"
-            :aria-label="version.is_active ? 'Aktivna verzija' : undefined"
-            :title="version.is_active ? 'Aktivna verzija' : undefined"
-          />
-        </span>
-      </div>
-    </article>
+            class="relative flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-subtle text-secondary"
+          >
+            <AppIcon name="docx" class="size-6" />
+          </span>
+          <div class="min-w-0">
+            <h3 class="truncate text-label-md text-primary" :title="version.original_filename">
+              {{ version.original_filename }}
+            </h3>
+            <p class="mt-1 text-code-sm text-secondary">
+              Verzija {{ version.version_number }},
+              {{ dateFormatter.format(new Date(version.created_at)) }}
+            </p>
+          </div>
+        </div>
+        <div class="flex min-h-10 items-center justify-end gap-1 pr-4">
+          <button
+            v-if="canActivate(version)"
+            type="button"
+            :aria-label="`Aktiviraj verziju ${version.version_number}`"
+            title="Aktiviraj verziju"
+            class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-primary"
+            @click="openConfirmation(version)"
+          >
+            <AppIcon name="check" class="size-[18px]" />
+          </button>
+          <span class="flex min-h-10 w-3 items-center justify-center">
+            <span
+              :class="version.is_active ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
+              class="size-2 rounded-full"
+              :aria-label="version.is_active ? 'Aktivna verzija' : undefined"
+              :title="version.is_active ? 'Aktivna verzija' : undefined"
+            />
+          </span>
+        </div>
+      </article>
+    </div>
+    <AppPagination
+      v-model:page="pagination.page.value"
+      :page-count="pagination.pageCount.value"
+      :range-start="pagination.rangeStart.value"
+      :range-end="pagination.rangeEnd.value"
+      :total="pagination.total.value"
+    />
   </div>
   <div v-else class="rounded-card border border-dashed border-border-prominent p-8 text-center">
     <AppIcon name="file" class="mx-auto size-7 text-secondary" />

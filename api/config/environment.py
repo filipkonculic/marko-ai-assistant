@@ -84,6 +84,10 @@ def load_static_configuration(base_dir: Path) -> dict:
         "SESSION_COOKIE_SECURE": environment.boolean(
             "DJANGO_SESSION_COOKIE_SECURE", "false"
         ),
+        "SESSION_COOKIE_AGE": environment.integer("DJANGO_SESSION_COOKIE_AGE", "28800"),
+        "SESSION_SAVE_EVERY_REQUEST": environment.boolean(
+            "DJANGO_SESSION_SAVE_EVERY_REQUEST", "true"
+        ),
         "CSRF_COOKIE_SECURE": environment.boolean("DJANGO_CSRF_COOKIE_SECURE", "false"),
         "SECURE_HSTS_SECONDS": environment.integer("DJANGO_SECURE_HSTS_SECONDS", "0"),
         "SECURE_HSTS_INCLUDE_SUBDOMAINS": environment.boolean(

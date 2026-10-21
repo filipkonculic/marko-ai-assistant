@@ -17,10 +17,11 @@ from chat.serializers import (
     ChatFunctionalitySerializer,
     ConversationDetailSerializer,
     ConversationSerializer,
+    ConversationTitleSerializer,
     MessageCreateSerializer,
     MessageSerializer,
 )
-from chat.services import create_conversation, send_message
+from chat.services import create_conversation, rename_conversation, send_message
 from runtime_config.exceptions import RuntimeConfigurationError
 from runtime_config.models import Functionality
 
@@ -62,9 +63,14 @@ def conversation_list(request):
     )
 
 
-@api_view(["GET"])
+@api_view(["GET", "PATCH"])
 def conversation_detail(request, conversation_id):
     conversation = _conversation_with_messages(request.user, conversation_id)
+    if request.method == "PATCH":
+        serializer = ConversationTitleSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        rename_conversation(conversation, serializer.validated_data["title"])
+        return Response(ConversationSerializer(conversation).data)
     return Response(ConversationDetailSerializer(conversation).data)
 
 

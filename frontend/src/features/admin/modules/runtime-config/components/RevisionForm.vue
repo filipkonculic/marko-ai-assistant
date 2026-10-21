@@ -10,6 +10,7 @@ const props = defineProps<{
   embeddingModels: ModelCatalogEntry[]
   rerankerModels: ModelCatalogEntry[]
   llmModels: string[]
+  readOnly?: boolean
   disabled?: boolean
 }>()
 const emit = defineEmits<{
@@ -36,7 +37,7 @@ function nullableNumber(value: string) {
 
 function selectEndpoint(event: Event) {
   const endpointId = nullableNumber((event.target as HTMLSelectElement).value)
-  update('llm_endpoint', endpointId)
+  form.value = { ...form.value, llm_endpoint: endpointId, llm_model_name: '' }
   if (endpointId !== null) emit('endpointChange', endpointId)
 }
 </script>
@@ -65,9 +66,16 @@ function selectEndpoint(event: Event) {
         </label>
         <label class="relative block text-label-md text-primary">
           LLM model
+          <p
+            v-if="readOnly"
+            class="mt-2 flex min-h-11 w-full items-center rounded-control border border-border-subtle bg-surface-container-lowest px-3 text-body-md text-primary opacity-60"
+          >
+            {{ form.llm_model_name }}
+          </p>
           <select
-            v-if="llmModels.length"
+            v-else
             :value="form.llm_model_name"
+            :disabled="disabled || !llmModels.length"
             required
             class="mt-2 h-11 w-full appearance-none rounded-control border border-border-subtle bg-surface-container-lowest py-2.5 pr-10 pl-4 text-body-md text-primary transition-colors duration-75 focus:border-secondary/50 focus:ring-2 focus:ring-border-subtle focus-visible:outline-none disabled:opacity-60"
             @change="update('llm_model_name', ($event.target as HTMLSelectElement).value)"
@@ -75,16 +83,9 @@ function selectEndpoint(event: Event) {
             <option v-for="model in llmModels" :key="model" :value="model">{{ model }}</option>
           </select>
           <AppIcon
-            v-if="llmModels.length"
+            v-if="!readOnly && llmModels.length"
             name="chevron-down"
             class="pointer-events-none absolute right-3 bottom-3 size-[18px] text-secondary"
-          />
-          <input
-            v-else
-            :value="form.llm_model_name"
-            required
-            class="mt-2 min-h-11 w-full rounded-control border border-border-subtle bg-surface-container-lowest px-3 text-body-md text-primary transition-colors duration-75 focus:border-secondary/50 focus:ring-2 focus:ring-border-subtle focus-visible:outline-none disabled:opacity-60"
-            @input="update('llm_model_name', ($event.target as HTMLInputElement).value)"
           />
         </label>
         <AppInput

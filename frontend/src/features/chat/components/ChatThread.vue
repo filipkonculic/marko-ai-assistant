@@ -16,6 +16,15 @@ function toggleRating(messageId: number, rating: Rating) {
   ratings.value[messageId] = ratings.value[messageId] === rating ? undefined : rating
 }
 
+function copySelectedText(event: ClipboardEvent) {
+  const selection = window.getSelection()
+  if (!selection || selection.isCollapsed || !event.clipboardData) return
+
+  const text = selection.toString().replace(/(?:[\t ]*\r?\n)+$/, '')
+  event.preventDefault()
+  event.clipboardData.setData('text/plain', text)
+}
+
 function sourceContent(source: MessageSource) {
   const lines = source.text.split(/\r?\n/)
   if (lines[0]?.startsWith('Document: ') && lines[1]?.startsWith('Section: ')) {
@@ -82,7 +91,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section class="py-8 sm:py-10">
+  <section class="py-8 sm:py-10" @copy="copySelectedText">
     <ol aria-label="Poruke u razgovoru" class="space-y-8">
       <li v-for="message in messages" :key="message.id">
         <article

@@ -98,6 +98,10 @@ class ConversationDetailSerializer(ConversationSerializer):
         fields = [*ConversationSerializer.Meta.fields, "messages"]
 
 
+class ConversationTitleSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=255, trim_whitespace=True)
+
+
 class MessageCreateSerializer(serializers.Serializer):
     content = serializers.CharField(max_length=8000, trim_whitespace=True)
     functionality_code = serializers.SlugField(max_length=100)

@@ -25,9 +25,17 @@ defineEmits<{ newChat: []; selectConversation: [conversationId: number]; logout:
 
 <template>
   <div class="flex h-full flex-col bg-surface-subtle p-4">
-    <div class="mb-8 flex min-h-11 items-center gap-3 px-2">
-      <AppLogo class="size-7 shrink-0" />
-      <span class="text-headline-sm text-primary">Marko</span>
+    <div class="mb-8 flex min-h-11 items-center gap-3">
+      <button
+        type="button"
+        :disabled="busy"
+        aria-label="Otvori novi razgovor"
+        class="flex min-h-11 min-w-0 items-center gap-3 px-2 disabled:cursor-wait disabled:opacity-60"
+        @click="$emit('newChat')"
+      >
+        <AppLogo class="size-7 shrink-0" />
+        <span class="truncate text-headline-sm text-primary">Marko</span>
+      </button>
       <button
         v-if="mobile"
         type="button"

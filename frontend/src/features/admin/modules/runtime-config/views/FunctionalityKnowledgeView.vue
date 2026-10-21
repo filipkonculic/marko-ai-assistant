@@ -2,6 +2,7 @@
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
 import FunctionalityDocumentTable from '../components/FunctionalityDocumentTable.vue'
 import KnowledgeImportDialog from '../components/KnowledgeImportDialog.vue'
+import KnowledgeRemoveDialog from '../components/KnowledgeRemoveDialog.vue'
 import { useFunctionalityKnowledge } from '../composables/useFunctionalityKnowledge'
 import type { Functionality } from '../types'
 
@@ -15,10 +16,12 @@ const {
   importError,
   removing,
   removeError,
+  documentsPendingRemoval,
   knowledgeConfigured,
   load,
   openImportDialog,
   importDocuments,
+  openRemoveDialog,
   removeDocuments,
 } = useFunctionalityKnowledge(props)
 </script>
@@ -55,9 +58,8 @@ const {
       :load-error="loadError"
       :knowledge-configured="knowledgeConfigured"
       :removing="removing"
-      :remove-error="removeError"
       @retry="load"
-      @remove="removeDocuments"
+      @remove="openRemoveDialog"
     />
     <KnowledgeImportDialog
       ref="importDialog"
@@ -65,6 +67,13 @@ const {
       :importing="importing"
       :error="importError"
       @import="importDocuments"
+    />
+    <KnowledgeRemoveDialog
+      ref="removeDialog"
+      :documents="documentsPendingRemoval"
+      :removing="removing"
+      :error="removeError"
+      @remove="removeDocuments"
     />
   </section>
 </template>

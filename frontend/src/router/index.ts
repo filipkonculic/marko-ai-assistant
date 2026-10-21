@@ -67,21 +67,21 @@ export const router = createRouter({
           meta: { title: 'Dokument' },
         },
         {
-          path: 'runtime-config/functionalities',
+          path: 'functionalities',
           name: 'admin-functionalities',
           component: () =>
             import('../features/admin/modules/runtime-config/views/FunctionalityListView.vue'),
           meta: { title: 'Funkcionalnosti' },
         },
         {
-          path: 'runtime-config/functionalities/:functionalityCode/configuration/profiles/:profileId',
+          path: 'functionalities/:functionalityCode/configuration/profiles/:profileId',
           name: 'admin-functionality-configuration-profile',
           component: () =>
             import('../features/admin/modules/runtime-config/views/ConfigurationProfileDetailView.vue'),
           meta: { title: 'Konfiguracijski profil' },
         },
         {
-          path: 'runtime-config/functionalities/:functionalityCode',
+          path: 'functionalities/:functionalityCode',
           component: () =>
             import('../features/admin/modules/runtime-config/views/FunctionalityLayout.vue'),
           children: [
@@ -106,14 +106,14 @@ export const router = createRouter({
           ],
         },
         {
-          path: 'runtime-config/llm-endpoints',
+          path: 'llm-endpoints',
           name: 'admin-llm-endpoints',
           component: () =>
             import('../features/admin/modules/runtime-config/views/LlmEndpointListView.vue'),
           meta: { title: 'LLM endpointi' },
         },
         {
-          path: 'runtime-config/llm-endpoints/:endpointId',
+          path: 'llm-endpoints/:endpointId',
           name: 'admin-llm-endpoint-detail',
           component: () =>
             import('../features/admin/modules/runtime-config/views/LlmEndpointDetailView.vue'),

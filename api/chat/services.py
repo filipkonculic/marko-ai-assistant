@@ -28,6 +28,12 @@ def create_conversation(user: User) -> Conversation:
     return conversation
 
 
+def rename_conversation(conversation: Conversation, title: str) -> Conversation:
+    conversation.title = title
+    conversation.save(update_fields=["title", "updated_at"])
+    return conversation
+
+
 def _conversation_title(question: str) -> str:
     first_line = question.splitlines()[0].strip()
     if len(first_line) <= 80:

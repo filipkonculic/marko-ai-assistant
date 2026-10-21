@@ -77,6 +77,7 @@ defineExpose({ showModal, close })
           :embedding-models="embeddingModels"
           :reranker-models="rerankerModels"
           :llm-models="llmModels"
+          :read-only="!editable"
           :disabled="!editable || saving"
           @update:model-value="emit('update:modelValue', $event)"
           @endpoint-change="emit('endpointChange', $event)"

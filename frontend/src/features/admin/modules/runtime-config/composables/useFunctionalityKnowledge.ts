@@ -8,6 +8,7 @@ import {
 } from '../../knowledge/services/knowledge'
 import type { DocumentMembership, KnowledgeDocument } from '../../knowledge/types'
 import KnowledgeImportDialog from '../components/KnowledgeImportDialog.vue'
+import KnowledgeRemoveDialog from '../components/KnowledgeRemoveDialog.vue'
 import type { Functionality } from '../types'
 
 export function useFunctionalityKnowledge(props: Readonly<{ functionality: Functionality }>) {
@@ -19,7 +20,9 @@ export function useFunctionalityKnowledge(props: Readonly<{ functionality: Funct
   const importError = ref('')
   const removing = ref(false)
   const removeError = ref('')
+  const documentsPendingRemoval = ref<KnowledgeDocument[]>([])
   const importDialog = useTemplateRef<InstanceType<typeof KnowledgeImportDialog>>('importDialog')
+  const removeDialog = useTemplateRef<InstanceType<typeof KnowledgeRemoveDialog>>('removeDialog')
   const knowledgeConfigured = computed(
     () =>
       props.functionality.active_revision_id !== null &&
@@ -71,12 +74,25 @@ export function useFunctionalityKnowledge(props: Readonly<{ functionality: Funct
     }
   }
 
-  async function removeDocuments(documentIds: number[]) {
+  function openRemoveDialog(documentIds: number[]) {
+    if (!knowledgeConfigured.value || removing.value || !documentIds.length) return
+    const selectedIds = new Set(documentIds)
+    documentsPendingRemoval.value = memberships.value
+      .map(({ document }) => document)
+      .filter(({ id }) => selectedIds.has(id))
+    removeError.value = ''
+    removeDialog.value?.showModal()
+  }
+
+  async function removeDocuments() {
+    const documentIds = documentsPendingRemoval.value.map(({ id }) => id)
     if (removing.value || !knowledgeConfigured.value || !documentIds.length) return
     removing.value = true
     removeError.value = ''
     try {
       await removeDocumentsFromFunctionality(documentIds, props.functionality.code)
+      removeDialog.value?.close()
+      documentsPendingRemoval.value = []
       await load()
     } catch (error) {
       removeError.value = errorMessage(error)
@@ -96,10 +112,12 @@ export function useFunctionalityKnowledge(props: Readonly<{ functionality: Funct
     importError,
     removing,
     removeError,
+    documentsPendingRemoval,
     knowledgeConfigured,
     load,
     openImportDialog,
     importDocuments,
+    openRemoveDialog,
     removeDocuments,
   }
 }

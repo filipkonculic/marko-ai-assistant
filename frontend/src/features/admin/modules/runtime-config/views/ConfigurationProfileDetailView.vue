@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
 import AppInput from '../../../../../components/ui/AppInput.vue'
+import AppPagination from '../../../../../components/ui/AppPagination.vue'
+import { usePagination } from '../../../../../composables/usePagination'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
 import RevisionActivationDialog from '../components/RevisionActivationDialog.vue'
 import RevisionEditorDialog from '../components/RevisionEditorDialog.vue'
@@ -44,6 +47,8 @@ const {
   activateSelectedRevision,
   loadModels,
 } = useConfigurationProfileDetail()
+const revisionItems = computed(() => revisions.value)
+const revisionPagination = usePagination(revisionItems)
 </script>
 
 <template>
@@ -173,67 +178,83 @@ const {
             Pregledajte, izmijenite ili aktivirajte reviziju.
           </p>
         </div>
-        <div v-if="revisions.length" class="divide-y divide-border-subtle">
-          <article
-            v-for="revision in revisions"
-            :key="revision.id"
-            role="button"
-            tabindex="0"
-            class="grid cursor-pointer gap-4 rounded-control px-3 py-5 hover:bg-interactive-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container first:pt-3 last:pb-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
-            @click="openRevision(revision)"
-            @keydown.enter="openRevision(revision)"
-            @keydown.space.prevent="openRevision(revision)"
-          >
-            <div class="flex min-w-0 gap-3">
-              <span
-                class="relative flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-subtle text-secondary"
-              >
-                <AppIcon name="copy" class="size-6" />
-              </span>
-              <div class="min-w-0">
-                <h4 class="truncate text-label-md text-primary">Revizija {{ revision.version }}</h4>
-                <p class="mt-1 text-code-sm text-secondary">
-                  {{ revision.created_by_username || 'Sistem' }},
-                  {{ dateFormatter.format(new Date(revision.created_at)) }}
-                </p>
-              </div>
-            </div>
-            <div class="flex min-h-10 items-center justify-end gap-1 pr-4">
-              <button
-                v-if="canActivate(revision)"
-                type="button"
-                :aria-label="`Aktiviraj reviziju ${revision.version}`"
-                title="Aktiviraj reviziju"
-                class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-white hover:text-primary focus:bg-white active:bg-white"
-                @click.stop="openActivation(revision)"
-              >
-                <AppIcon name="check" class="size-[18px]" />
-              </button>
-              <span class="flex min-h-10 w-3 items-center justify-center">
+        <div
+          v-if="revisions.length"
+          class="overflow-hidden rounded-card border border-border-subtle"
+        >
+          <div class="divide-y divide-border-subtle">
+            <article
+              v-for="revision in revisionPagination.paginatedItems.value"
+              :key="revision.id"
+              role="button"
+              tabindex="0"
+              class="grid cursor-pointer gap-4 px-5 py-5 hover:bg-interactive-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
+              @click="openRevision(revision)"
+              @keydown.enter="openRevision(revision)"
+              @keydown.space.prevent="openRevision(revision)"
+            >
+              <div class="flex min-w-0 gap-3">
                 <span
-                  :class="
-                    revision.id === activeRevisionId ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'
+                  class="relative flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-subtle text-secondary"
+                >
+                  <AppIcon name="copy" class="size-6" />
+                </span>
+                <div class="min-w-0">
+                  <h4 class="truncate text-label-md text-primary">
+                    Revizija {{ revision.version }}
+                  </h4>
+                  <p class="mt-1 text-code-sm text-secondary">
+                    {{ revision.created_by_username || 'Sistem' }},
+                    {{ dateFormatter.format(new Date(revision.created_at)) }}
+                  </p>
+                </div>
+              </div>
+              <div class="flex min-h-10 items-center justify-end gap-1 pr-4">
+                <button
+                  v-if="canActivate(revision)"
+                  type="button"
+                  :aria-label="`Aktiviraj reviziju ${revision.version}`"
+                  title="Aktiviraj reviziju"
+                  class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-white hover:text-primary focus:bg-white active:bg-white"
+                  @click.stop="openActivation(revision)"
+                >
+                  <AppIcon name="check" class="size-[18px]" />
+                </button>
+                <span class="flex min-h-10 w-3 items-center justify-center">
+                  <span
+                    :class="
+                      revision.id === activeRevisionId ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'
+                    "
+                    class="size-2 rounded-full"
+                    :aria-label="revision.id === activeRevisionId ? 'Aktivna revizija' : undefined"
+                    :title="revision.id === activeRevisionId ? 'Aktivna revizija' : undefined"
+                  />
+                </span>
+                <button
+                  type="button"
+                  :aria-label="
+                    revision.id === activeRevisionId
+                      ? `Pregledaj reviziju ${revision.version}`
+                      : `Uredi reviziju ${revision.version}`
                   "
-                  class="size-2 rounded-full"
-                  :aria-label="revision.id === activeRevisionId ? 'Aktivna revizija' : undefined"
-                  :title="revision.id === activeRevisionId ? 'Aktivna revizija' : undefined"
-                />
-              </span>
-              <button
-                type="button"
-                :aria-label="
-                  revision.id === activeRevisionId
-                    ? `Pregledaj reviziju ${revision.version}`
-                    : `Uredi reviziju ${revision.version}`
-                "
-                :title="revision.id === activeRevisionId ? 'Pregledaj reviziju' : 'Uredi reviziju'"
-                class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-primary"
-                @click.stop="openRevision(revision)"
-              >
-                <AppIcon name="arrow" class="size-[18px]" />
-              </button>
-            </div>
-          </article>
+                  :title="
+                    revision.id === activeRevisionId ? 'Pregledaj reviziju' : 'Uredi reviziju'
+                  "
+                  class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-primary"
+                  @click.stop="openRevision(revision)"
+                >
+                  <AppIcon name="arrow" class="size-[18px]" />
+                </button>
+              </div>
+            </article>
+          </div>
+          <AppPagination
+            v-model:page="revisionPagination.page.value"
+            :page-count="revisionPagination.pageCount.value"
+            :range-start="revisionPagination.rangeStart.value"
+            :range-end="revisionPagination.rangeEnd.value"
+            :total="revisionPagination.total.value"
+          />
         </div>
         <div
           v-else

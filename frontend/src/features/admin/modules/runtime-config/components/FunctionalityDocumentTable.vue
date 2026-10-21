@@ -16,7 +16,6 @@ const props = defineProps<{
   loadError: string
   knowledgeConfigured: boolean
   removing: boolean
-  removeError: string
 }>()
 
 const emit = defineEmits<{
@@ -211,13 +210,6 @@ watch(
         : 'Dodajte prvi dokument u bazu znanja funkcionalnosti.'
     "
   />
-  <p
-    v-if="removeError"
-    role="alert"
-    class="mt-5 rounded-control bg-error-container p-4 text-body-md text-on-error-container"
-  >
-    {{ removeError }}
-  </p>
   <div v-if="documents.length && !loading && !loadError" class="mt-5 flex justify-end">
     <button
       type="button"
