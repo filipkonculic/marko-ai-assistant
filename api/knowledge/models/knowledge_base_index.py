@@ -19,7 +19,6 @@ class KnowledgeBaseIndex(models.Model):
         related_name="knowledge_base_indexes",
     )
     storage_identifier = models.CharField(max_length=255, unique=True)
-    storage_metadata = models.JSONField(default=dict, blank=True)
     status = models.CharField(
         max_length=16,
         choices=Status.choices,
@@ -27,7 +26,6 @@ class KnowledgeBaseIndex(models.Model):
     )
     document_count = models.PositiveIntegerField(default=0)
     chunk_count = models.PositiveIntegerField(default=0)
-    started_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     error_message = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

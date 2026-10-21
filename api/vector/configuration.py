@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 SUPPORTED_VECTOR_STORES = frozenset({"numpy"})
 
@@ -19,4 +19,3 @@ def create_storage_identifier(implementation: str, prefix: str) -> str:
 class VectorStoreConfiguration:
     implementation: str
     storage_identifier: str
-    storage_metadata: dict = field(default_factory=dict)

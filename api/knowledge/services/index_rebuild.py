@@ -37,7 +37,6 @@ def reserve_candidate_index(
             f"kb-{knowledge_base.pk}-revision-{revision.pk}-{uuid4().hex}",
         ),
         status=KnowledgeBaseIndex.Status.PROCESSING,
-        started_at=timezone.now(),
     )
     return CandidateIndexReservation(
         knowledge_base_id=knowledge_base.pk,
@@ -73,7 +72,6 @@ def build_reserved_candidate(
             VectorStoreConfiguration(
                 implementation=revision.vector_store_implementation,
                 storage_identifier=candidate.storage_identifier,
-                storage_metadata=dict(candidate.storage_metadata),
             )
         ),
         candidate,
@@ -133,7 +131,6 @@ def _delete_candidate_storage(
                     candidate.configuration_revision.vector_store_implementation
                 ),
                 storage_identifier=candidate.storage_identifier,
-                storage_metadata=dict(candidate.storage_metadata),
             )
         ).delete()
     except Exception as cleanup_error:

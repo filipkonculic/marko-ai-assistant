@@ -202,6 +202,5 @@ def get_functionality_runtime(code: str) -> FunctionalityRuntime:
         vector_store_configuration=VectorStoreConfiguration(
             implementation=revision.vector_store_implementation,
             storage_identifier=index.storage_identifier,
-            storage_metadata=dict(index.storage_metadata),
         ),
     )

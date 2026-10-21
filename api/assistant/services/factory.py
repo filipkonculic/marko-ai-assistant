@@ -40,7 +40,6 @@ def _build_assistant_service(
         VectorStoreConfiguration(
             implementation=revision.vector_store_implementation,
             storage_identifier=index.storage_identifier,
-            storage_metadata=dict(index.storage_metadata),
         ),
         index.pk,
     )

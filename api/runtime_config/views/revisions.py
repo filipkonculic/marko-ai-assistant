@@ -136,7 +136,7 @@ def revision_activation_status(request, revision_id):
                 {
                     "id": candidate.pk,
                     "status": candidate.status,
-                    "started_at": candidate.started_at,
+                    "created_at": candidate.created_at,
                     "completed_at": candidate.completed_at,
                     "error": candidate.error_message,
                 }
