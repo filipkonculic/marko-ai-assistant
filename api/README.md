@@ -13,3 +13,5 @@ Copy-Item ..\.env.example ..\.env
 The root `.env` is shared with the Docker deployment. Direct execution uses
 `DB_HOST`; the container uses `DOCKER_DB_HOST`. The `DJANGO_SUPERUSER_*`
 variables are processed only by the Docker entrypoint.
+
+The PostgreSQL server must have pgvector installed before running migrations.

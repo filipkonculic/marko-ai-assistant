@@ -6,6 +6,7 @@ from django.core.exceptions import ImproperlyConfigured
 from vector.base import VectorStore
 from vector.configuration import VectorStoreConfiguration
 from vector.numpy import NumpyVectorStore
+from vector.pgvector import PgVectorStore
 
 
 def _numpy_index_path(storage_identifier: str) -> Path:
@@ -23,6 +24,8 @@ def _numpy_index_path(storage_identifier: str) -> Path:
 def create_vector_store(configuration: VectorStoreConfiguration) -> VectorStore:
     if configuration.implementation == "numpy":
         return NumpyVectorStore(_numpy_index_path(configuration.storage_identifier))
+    if configuration.implementation == "pgvector":
+        return PgVectorStore(configuration.storage_identifier)
     raise ImproperlyConfigured(
         f"Vektorska pohrana {configuration.implementation!r} nije implementirana."
     )

@@ -21,6 +21,9 @@ frontend URL, secrets, and initial administrator in `.env`. The API applies
 migrations and creates the administrator automatically. The account is created
 only when its username does not already exist.
 
+The external PostgreSQL server must have the pgvector server extension
+installed before the API applies migrations.
+
 Generate the required secrets with:
 
 ```powershell
@@ -49,9 +52,9 @@ documents through the application.
 
 ## Persistent data
 
-PostgreSQL stores application records. The `application-data` volume stores
-documents, vector indexes, and downloaded embedding/reranking models. Back up
-both.
+PostgreSQL stores application records and pgvector embeddings. The
+`application-data` volume stores documents, NumPy vector indexes, and downloaded
+embedding/reranking models. Back up both PostgreSQL and the application volume.
 
 Do not run `docker compose down --volumes` unless those runtime files should be
 deleted.

@@ -193,13 +193,28 @@ function selectEndpoint(event: Event) {
           step="0.01"
           @update:model-value="update('min_relevance_score', $event === '' ? null : Number($event))"
         />
-        <AppInput
-          id="vector-store"
-          :model-value="form.vector_store_implementation"
-          label="Vector store implementacija"
-          required
-          @update:model-value="update('vector_store_implementation', $event)"
-        />
+        <label class="relative block text-label-md text-primary">
+          Vector store implementacija
+          <select
+            id="vector-store"
+            :value="form.vector_store_implementation"
+            required
+            class="mt-2 h-11 w-full appearance-none rounded-control border border-border-subtle bg-surface-container-lowest py-2.5 pr-10 pl-4 text-body-md text-primary transition-colors duration-75 focus:border-secondary/50 focus:ring-2 focus:ring-border-subtle focus-visible:outline-none disabled:opacity-60"
+            @change="
+              update(
+                'vector_store_implementation',
+                ($event.target as HTMLSelectElement).value,
+              )
+            "
+          >
+            <option value="numpy">NumPy</option>
+            <option value="pgvector">PostgreSQL (pgvector)</option>
+          </select>
+          <AppIcon
+            name="chevron-down"
+            class="pointer-events-none absolute right-3 bottom-3 size-[18px] text-secondary"
+          />
+        </label>
       </div>
     </fieldset>
 
