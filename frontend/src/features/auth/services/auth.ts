@@ -39,3 +39,27 @@ export async function signOut() {
   }
   setCsrfToken(null)
 }
+
+export async function requestPasswordReset(email: string) {
+  return request<void>('/auth/password-reset/', {
+    method: 'POST',
+    body: { email },
+  })
+}
+
+export async function confirmPasswordReset(
+  uid: string,
+  token: string,
+  password: string,
+  passwordConfirmation: string,
+) {
+  return request<void>('/auth/password-reset/confirm/', {
+    method: 'POST',
+    body: {
+      uid,
+      token,
+      password,
+      password_confirmation: passwordConfirmation,
+    },
+  })
+}

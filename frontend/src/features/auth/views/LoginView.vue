@@ -33,9 +33,9 @@ import LoginForm from '../components/LoginForm.vue'
     <div class="mt-8 border-t border-border-subtle pt-4 text-center">
       <p class="flex flex-wrap items-center justify-center gap-1.5 text-body-md text-secondary">
         <AppIcon name="key" class="size-4" />
-        <a href="">
+        <RouterLink :to="{ name: 'forgot-password' }" class="hover:text-primary">
           <span>Zaboravili ste lozinku?</span>
-        </a>
+        </RouterLink>
       </p>
     </div>
   </AuthCard>

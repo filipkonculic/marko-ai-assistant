@@ -6,6 +6,7 @@ services:
     env_file: ./.env
     environment:
       DB_HOST: ${DOCKER_DB_HOST:-host.docker.internal}
+      EMAIL_HOST: ${DOCKER_EMAIL_HOST:-host.docker.internal}
       HF_HOME: /app/var/models
     volumes:
       - application-data:/app/var

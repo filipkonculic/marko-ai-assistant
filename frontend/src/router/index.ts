@@ -12,6 +12,18 @@ export const router = createRouter({
       meta: { title: 'Prijava' },
     },
     {
+      path: '/forgot-password',
+      name: 'forgot-password',
+      component: () => import('../features/auth/views/ForgotPasswordView.vue'),
+      meta: { title: 'Zaboravljena lozinka' },
+    },
+    {
+      path: '/reset-password/:uid/:token',
+      name: 'reset-password',
+      component: () => import('../features/auth/views/ResetPasswordView.vue'),
+      meta: { title: 'Nova lozinka' },
+    },
+    {
       path: '/',
       name: 'chat',
       component: () => import('../features/chat/views/ChatView.vue'),

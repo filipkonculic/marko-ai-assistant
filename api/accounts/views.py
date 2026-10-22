@@ -10,12 +10,15 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 
+from accounts.exceptions import InvalidPasswordResetTokenError
 from accounts.serializers import (
     AdminGroupSerializer,
     AdminPasswordSerializer,
     AdminUserCreateSerializer,
     AdminUserSerializer,
     LoginSerializer,
+    PasswordResetConfirmSerializer,
+    PasswordResetRequestSerializer,
     UserSerializer,
 )
 from accounts.services import (
@@ -24,6 +27,8 @@ from accounts.services import (
     create_user,
     login_user,
     logout_user,
+    request_password_reset,
+    reset_password,
     update_group,
     update_user,
 )
@@ -64,6 +69,35 @@ def login_view(request):
             "csrfToken": get_token(request),
         }
     )
+
+
+@never_cache
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def reset_request(request):
+    serializer = PasswordResetRequestSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    request_password_reset(serializer.validated_data["email"])
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@never_cache
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def reset_confirm(request):
+    serializer = PasswordResetConfirmSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    try:
+        reset_password(
+            serializer.validated_data["uid"],
+            serializer.validated_data["token"],
+            serializer.validated_data["password"],
+        )
+    except InvalidPasswordResetTokenError as error:
+        raise serializers.ValidationError({"detail": str(error)}) from error
+    except DjangoValidationError as error:
+        raise serializers.ValidationError({"password": error.messages}) from error
+    return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @never_cache

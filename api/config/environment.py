@@ -89,6 +89,11 @@ def load_static_configuration(base_dir: Path) -> dict:
             "DJANGO_SESSION_SAVE_EVERY_REQUEST", "true"
         ),
         "CSRF_COOKIE_SECURE": environment.boolean("DJANGO_CSRF_COOKIE_SECURE", "false"),
+        "EMAIL_HOST": environment.string("EMAIL_HOST"),
+        "EMAIL_PORT": environment.integer("EMAIL_PORT"),
+        "DEFAULT_FROM_EMAIL": environment.string("DEFAULT_FROM_EMAIL"),
+        "FRONTEND_BASE_URL": environment.string("FRONTEND_BASE_URL").rstrip("/"),
+        "PASSWORD_RESET_TIMEOUT": environment.integer("PASSWORD_RESET_TIMEOUT", "3600"),
         "SECURE_HSTS_SECONDS": environment.integer("DJANGO_SECURE_HSTS_SECONDS", "0"),
         "SECURE_HSTS_INCLUDE_SUBDOMAINS": environment.boolean(
             "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", "false"

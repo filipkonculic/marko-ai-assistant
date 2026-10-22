@@ -1,11 +1,18 @@
 from typing import Any
 
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.models import Group
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpRequest
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
+from accounts.emails import send_password_reset_email
+from accounts.exceptions import InvalidPasswordResetTokenError
 from accounts.models import User
 
 
@@ -18,6 +25,48 @@ def login_user(request: HttpRequest, username: str, password: str) -> User | Non
 
 def logout_user(request: HttpRequest) -> None:
     logout(request)
+
+
+def request_password_reset(email: str) -> None:
+    user = get_user_model().objects.filter(email__iexact=email, is_active=True).first()
+    if user is None or not user.has_usable_password():
+        return
+
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    reset_url = f"{settings.FRONTEND_BASE_URL}/reset-password/{uid}/{token}"
+    send_password_reset_email(user, reset_url)
+
+
+@transaction.atomic
+def reset_password(uid: str, token: str, password: str) -> None:
+    try:
+        user_id = urlsafe_base64_decode(uid).decode()
+        user = (
+            get_user_model()
+            .objects.select_for_update()
+            .get(
+                pk=user_id,
+                is_active=True,
+            )
+        )
+    except (
+        ValueError,
+        TypeError,
+        OverflowError,
+        UnicodeDecodeError,
+        User.DoesNotExist,
+    ):
+        raise InvalidPasswordResetTokenError(
+            "Link za promjenu lozinke nije ispravan ili je istekao."
+        ) from None
+
+    if not default_token_generator.check_token(user, token):
+        raise InvalidPasswordResetTokenError(
+            "Link za promjenu lozinke nije ispravan ili je istekao."
+        )
+    validate_password(password, user)
+    change_password(user, password)
 
 
 @transaction.atomic

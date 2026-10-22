@@ -5,9 +5,9 @@ The application consists of two containers:
 - `frontend`: Vue build served by Nginx, with `/api/` proxied to Django;
 - `api`: Django served by Gunicorn.
 
-PostgreSQL and the OpenAI-compatible LLM endpoint are external. A new database
-contains only the system records created by migrations; demo content is not
-installed.
+PostgreSQL, the SMTP server, and the OpenAI-compatible LLM endpoint are
+external. A new database contains only the system records created by
+migrations; demo content is not installed.
 
 ## Deployment
 
@@ -16,10 +16,10 @@ Copy-Item .env.example .env
 docker compose up -d --build
 ```
 
-Before starting, configure the database, public host/origin, secrets, and
-initial administrator in `.env`. The API applies migrations and creates the
-administrator automatically. The account is created only when its username does
-not already exist.
+Before starting, configure the database, SMTP server, public host/origin,
+frontend URL, secrets, and initial administrator in `.env`. The API applies
+migrations and creates the administrator automatically. The account is created
+only when its username does not already exist.
 
 Generate the required secrets with:
 
@@ -40,6 +40,11 @@ documents through the application.
   contains complete public origins including the scheme.
 - `CONFIG_ENCRYPTION_KEY` encrypts stored endpoint API keys and must remain
   unchanged after deployment.
+- `EMAIL_HOST` is used when Django runs directly on the host;
+  `DOCKER_EMAIL_HOST` is used inside the API container. `EMAIL_PORT` and
+  `DEFAULT_FROM_EMAIL` configure the SMTP connection and sender.
+- `FRONTEND_BASE_URL` is the public frontend URL used in password-reset links;
+  `PASSWORD_RESET_TIMEOUT` defines their lifetime in seconds.
 - The LLM does not need to be available while the application starts.
 
 ## Persistent data
