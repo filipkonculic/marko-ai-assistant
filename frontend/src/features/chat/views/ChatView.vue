@@ -15,6 +15,7 @@ const {
   sending,
   loadError,
   sendError,
+  ratingError,
   userDisplayName,
   username,
   draft,
@@ -125,6 +126,7 @@ const {
             v-else-if="currentConversation"
             :messages="currentConversation.messages"
             :participant-name="userDisplayName"
+            @rate-message="chat.toggleMessageRating"
           />
           <ChatWelcome v-else />
           <p
@@ -133,6 +135,13 @@ const {
             class="mb-3 rounded-control bg-error-container p-3 text-body-md text-on-error-container"
           >
             {{ sendError }}
+          </p>
+          <p
+            v-if="ratingError"
+            role="alert"
+            class="mb-3 rounded-control bg-error-container p-3 text-body-md text-on-error-container"
+          >
+            {{ ratingError }}
           </p>
           <p
             v-if="functionalityError"

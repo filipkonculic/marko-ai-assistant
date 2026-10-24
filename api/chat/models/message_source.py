@@ -16,6 +16,8 @@ class MessageSource(models.Model):
         related_name="message_sources",
     )
     position = models.PositiveIntegerField()
+    embedding_score = models.FloatField(null=True, blank=True)
+    rerank_score = models.FloatField(null=True, blank=True)
 
     class Meta:
         ordering = ["message_id", "position"]

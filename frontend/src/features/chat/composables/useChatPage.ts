@@ -12,8 +12,15 @@ import type { ChatFunctionality, ChatSource } from '../types'
 export function useChatPage() {
   const auth = useAuthStore()
   const chat = useChatStore()
-  const { conversations, currentConversation, loading, sending, loadError, sendError } =
-    storeToRefs(chat)
+  const {
+    conversations,
+    currentConversation,
+    loading,
+    sending,
+    loadError,
+    sendError,
+    ratingError,
+  } = storeToRefs(chat)
   const router = useRouter()
   const route = useRoute()
   const draft = ref('')
@@ -198,6 +205,7 @@ export function useChatPage() {
     sending,
     loadError,
     sendError,
+    ratingError,
     userDisplayName,
     username,
     draft,

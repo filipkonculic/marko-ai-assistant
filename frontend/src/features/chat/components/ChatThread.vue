@@ -2,19 +2,17 @@
 import { onUnmounted, ref } from 'vue'
 import AppIcon from '../../../components/ui/AppIcon.vue'
 import AppLogo from '../../../components/ui/AppLogo.vue'
-import type { Message, MessageSource } from '../types'
+import { sourceContent } from '../../../utils/sourceText'
+import type { Message, MessageRating } from '../types'
 
 defineProps<{ messages: Message[]; participantName: string }>()
+defineEmits<{
+  rateMessage: [messageId: number, rating: MessageRating]
+}>()
 
-type Rating = 'like' | 'dislike'
 type CopyAction = 'answer' | 'sources'
-const ratings = ref<Record<number, Rating | undefined>>({})
 const copiedActions = ref<Record<number, CopyAction | undefined>>({})
 const copyFeedbackTimers = new Map<number, ReturnType<typeof setTimeout>>()
-
-function toggleRating(messageId: number, rating: Rating) {
-  ratings.value[messageId] = ratings.value[messageId] === rating ? undefined : rating
-}
 
 function copySelectedText(event: ClipboardEvent) {
   const selection = window.getSelection()
@@ -23,14 +21,6 @@ function copySelectedText(event: ClipboardEvent) {
   const text = selection.toString().replace(/(?:[\t ]*\r?\n)+$/, '')
   event.preventDefault()
   event.clipboardData.setData('text/plain', text)
-}
-
-function sourceContent(source: MessageSource) {
-  const lines = source.text.split(/\r?\n/)
-  if (lines[0]?.startsWith('Document: ') && lines[1]?.startsWith('Section: ')) {
-    return lines.slice(2).join('\n').trimStart()
-  }
-  return source.text
 }
 
 async function writeToClipboard(text: string) {
@@ -57,7 +47,7 @@ function messageWithSources(message: Message) {
     .map((source) => {
       const heading = `${source.position + 1}. ${source.document_title}`
       const section = source.section_title || source.original_filename
-      return `${heading}\n${section}\n${sourceContent(source)}`
+      return `${heading}\n${section}\n${sourceContent(source.text)}`
     })
     .join('\n\n')
 
@@ -135,7 +125,7 @@ onUnmounted(() => {
                     {{ source.section_title || source.original_filename }}
                   </p>
                   <p class="mt-2 whitespace-pre-line text-body-md text-secondary">
-                    {{ sourceContent(source) }}
+                    {{ sourceContent(source.text) }}
                   </p>
                 </li>
               </ol>
@@ -194,14 +184,14 @@ onUnmounted(() => {
                 type="button"
                 aria-label="Sviđa mi se odgovor"
                 title="Sviđa mi se odgovor"
-                :aria-pressed="ratings[message.id] === 'like'"
+                :aria-pressed="message.rating === 'like'"
                 :class="
-                  ratings[message.id] === 'like'
+                  message.rating === 'like'
                     ? 'bg-emerald-50 text-emerald-700'
                     : 'hover:bg-interactive-hover hover:text-primary'
                 "
                 class="inline-flex size-9 items-center justify-center rounded-control"
-                @click="toggleRating(message.id, 'like')"
+                @click="$emit('rateMessage', message.id, 'like')"
               >
                 <AppIcon name="thumb-up" class="size-[18px]" />
               </button>
@@ -209,14 +199,14 @@ onUnmounted(() => {
                 type="button"
                 aria-label="Ne sviđa mi se odgovor"
                 title="Ne sviđa mi se odgovor"
-                :aria-pressed="ratings[message.id] === 'dislike'"
+                :aria-pressed="message.rating === 'dislike'"
                 :class="
-                  ratings[message.id] === 'dislike'
+                  message.rating === 'dislike'
                     ? 'bg-error-container text-error'
                     : 'hover:bg-interactive-hover hover:text-primary'
                 "
                 class="inline-flex size-9 items-center justify-center rounded-control"
-                @click="toggleRating(message.id, 'dislike')"
+                @click="$emit('rateMessage', message.id, 'dislike')"
               >
                 <AppIcon name="thumb-down" class="size-[18px]" />
               </button>

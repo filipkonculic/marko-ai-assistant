@@ -1,5 +1,11 @@
 import { refreshCsrfToken, request } from '../../../services/http'
-import type { ChatFunctionality, Conversation, ConversationDetail, MessageExchange } from '../types'
+import type {
+  ChatFunctionality,
+  Conversation,
+  ConversationDetail,
+  MessageExchange,
+  MessageRating,
+} from '../types'
 
 export const listFunctionalities = () => request<ChatFunctionality[]>('/chat/functionalities/')
 
@@ -24,4 +30,17 @@ export async function sendMessage(
     body: { content, functionality_code: functionalityCode },
     timeoutMs: 180000,
   })
+}
+
+export async function setMessageRating(messageId: number, rating: MessageRating) {
+  await refreshCsrfToken()
+  return request<{ rating: MessageRating; created_at: string; updated_at: string }>(
+    `/chat/messages/${messageId}/feedback/`,
+    { method: 'PUT', body: { rating } },
+  )
+}
+
+export async function removeMessageRating(messageId: number) {
+  await refreshCsrfToken()
+  return request<void>(`/chat/messages/${messageId}/feedback/`, { method: 'DELETE' })
 }

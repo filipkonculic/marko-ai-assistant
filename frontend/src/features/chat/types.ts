@@ -7,6 +7,7 @@ export interface ChatFunctionality {
 
 type MessageRole = 'user' | 'assistant' | 'system'
 type MessageStatus = 'pending' | 'completed' | 'failed'
+export type MessageRating = 'like' | 'dislike'
 
 export interface MessageSource {
   position: number
@@ -27,6 +28,7 @@ export interface Message {
   sequence_number: number
   status: MessageStatus
   error_code: string
+  rating: MessageRating | null
   sources: MessageSource[]
   created_at: string
   completed_at: string | null

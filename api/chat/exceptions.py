@@ -4,3 +4,7 @@ class ConversationAccessError(Exception):
 
 class ConversationBusyError(Exception):
     pass
+
+
+class MessageFeedbackError(Exception):
+    pass

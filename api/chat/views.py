@@ -1,8 +1,10 @@
 import logging
 
+from django.db.models import OuterRef, Prefetch, Subquery, Value
 from django.shortcuts import get_object_or_404
 from rest_framework import status
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 
 from assistant.exceptions import (
@@ -11,27 +13,70 @@ from assistant.exceptions import (
     LanguageModelUnavailableError,
 )
 from assistant.services import get_assistant_service
-from chat.exceptions import ConversationAccessError, ConversationBusyError
-from chat.models import Conversation
+from chat.exceptions import (
+    ConversationAccessError,
+    ConversationBusyError,
+    MessageFeedbackError,
+)
+from chat.models import Conversation, Message, MessageFeedback, MessageSource
 from chat.serializers import (
     ChatFunctionalitySerializer,
     ConversationDetailSerializer,
     ConversationSerializer,
     ConversationTitleSerializer,
+    FeedbackDetailSerializer,
+    FeedbackListSerializer,
     MessageCreateSerializer,
+    MessageFeedbackSerializer,
     MessageSerializer,
 )
-from chat.services import create_conversation, rename_conversation, send_message
+from chat.services import (
+    create_conversation,
+    remove_message_feedback,
+    rename_conversation,
+    send_message,
+    set_message_feedback,
+)
 from runtime_config.exceptions import RuntimeConfigurationError
 from runtime_config.models import Functionality
+from runtime_config.services import get_functionality_runtime
 
 logger = logging.getLogger(__name__)
 
 
-@api_view(["GET"])
-def functionality_list(request):
-    functionalities = Functionality.objects.filter(is_active=True)
-    return Response(ChatFunctionalitySerializer(functionalities, many=True).data)
+def _feedback_queryset():
+    question = Message.objects.filter(
+        conversation_id=OuterRef("message__conversation_id"),
+        sequence_number=OuterRef("message__sequence_number") - Value(1),
+        role=Message.Role.USER,
+    )
+    return (
+        MessageFeedback.objects.select_related(
+            "user",
+            "message__functionality",
+        )
+        .annotate(
+            question_content=Subquery(question.values("content")[:1]),
+        )
+        .order_by("-updated_at", "-id")
+    )
+
+
+def _feedback_detail_queryset():
+    sources = MessageSource.objects.select_related(
+        "document_chunk__document_version__document",
+    )
+    return (
+        _feedback_queryset()
+        .select_related(
+            "message__conversation",
+            "message__configuration_revision__configuration__functionality",
+            "message__knowledge_base_index",
+        )
+        .prefetch_related(
+            Prefetch("message__sources", queryset=sources),
+        )
+    )
 
 
 def _accessible_conversations(user):
@@ -41,13 +86,35 @@ def _accessible_conversations(user):
     ).distinct()
 
 
-def _conversation_with_messages(user, conversation_id):
-    return get_object_or_404(
-        _accessible_conversations(user).prefetch_related(
-            "messages__sources__document_chunk__document_version__document"
+def _conversations_with_messages(user):
+    return _accessible_conversations(user).prefetch_related(
+        "messages__sources__document_chunk__document_version__document",
+        Prefetch(
+            "messages__feedback_entries",
+            queryset=MessageFeedback.objects.filter(user=user),
+            to_attr="current_user_feedback",
         ),
-        pk=conversation_id,
     )
+
+
+@api_view(["GET"])
+def functionality_list(request):
+    functionalities = Functionality.objects.filter(is_active=True)
+    return Response(ChatFunctionalitySerializer(functionalities, many=True).data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def feedback_list(request):
+    feedback = _feedback_queryset()
+    return Response(FeedbackListSerializer(feedback, many=True).data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def feedback_detail(request, feedback_id):
+    feedback = get_object_or_404(_feedback_detail_queryset(), pk=feedback_id)
+    return Response(FeedbackDetailSerializer(feedback).data)
 
 
 @api_view(["GET", "POST"])
@@ -63,9 +130,40 @@ def conversation_list(request):
     )
 
 
+@api_view(["PUT", "DELETE"])
+def message_feedback_detail(request, message_id):
+    message = get_object_or_404(
+        Message.objects.filter(
+            pk=message_id,
+            conversation__participants__user=request.user,
+        ).distinct(),
+    )
+    try:
+        if request.method == "DELETE":
+            remove_message_feedback(message, request.user)
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
+        serializer = MessageFeedbackSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        feedback = set_message_feedback(
+            message,
+            request.user,
+            serializer.validated_data["rating"],
+        )
+    except MessageFeedbackError as error:
+        return Response(
+            {"detail": str(error)},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    return Response(MessageFeedbackSerializer(feedback).data)
+
+
 @api_view(["GET", "PATCH"])
 def conversation_detail(request, conversation_id):
-    conversation = _conversation_with_messages(request.user, conversation_id)
+    conversation = get_object_or_404(
+        _conversations_with_messages(request.user),
+        pk=conversation_id,
+    )
     if request.method == "PATCH":
         serializer = ConversationTitleSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -89,12 +187,14 @@ def conversation_message_list(request, conversation_id):
             code=functionality_code,
             is_active=True,
         )
+        runtime = get_functionality_runtime(functionality_code)
         exchange = send_message(
             conversation,
             request.user,
             serializer.validated_data["content"],
             functionality,
-            get_assistant_service(functionality_code),
+            runtime,
+            get_assistant_service(runtime),
         )
     except Functionality.DoesNotExist:
         return Response(

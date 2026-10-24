@@ -6,16 +6,67 @@ from django.utils import timezone
 
 from accounts.models import User
 from assistant.services.answering import AnswerResult, AssistantService
-from chat.exceptions import ConversationAccessError, ConversationBusyError
-from chat.models import Conversation, ConversationParticipant, Message, MessageSource
+from chat.exceptions import (
+    ConversationAccessError,
+    ConversationBusyError,
+    MessageFeedbackError,
+)
+from chat.models import (
+    Conversation,
+    ConversationParticipant,
+    Message,
+    MessageFeedback,
+    MessageSource,
+)
 from knowledge.models import DocumentChunk
 from runtime_config.models import Functionality
+from runtime_config.services import FunctionalityRuntime
 
 
 @dataclass(frozen=True)
 class MessageExchange:
     user_message: Message
     assistant_message: Message
+
+
+def _validate_message_feedback_target(message: Message, user: User) -> None:
+    if (
+        message.role != Message.Role.ASSISTANT
+        or message.status != Message.Status.COMPLETED
+    ):
+        raise MessageFeedbackError(
+            "Moguće je ocijeniti samo završen odgovor asistenta."
+        )
+
+    question_belongs_to_user = Message.objects.filter(
+        conversation_id=message.conversation_id,
+        sequence_number=message.sequence_number - 1,
+        role=Message.Role.USER,
+        author=user,
+    ).exists()
+    if not question_belongs_to_user:
+        raise MessageFeedbackError("Možete ocijeniti samo odgovor na vlastito pitanje.")
+
+
+@transaction.atomic
+def set_message_feedback(
+    message: Message,
+    user: User,
+    rating: str,
+) -> MessageFeedback:
+    _validate_message_feedback_target(message, user)
+    feedback, _ = MessageFeedback.objects.update_or_create(
+        message=message,
+        user=user,
+        defaults={"rating": rating},
+    )
+    return feedback
+
+
+@transaction.atomic
+def remove_message_feedback(message: Message, user: User) -> None:
+    _validate_message_feedback_target(message, user)
+    MessageFeedback.objects.filter(message=message, user=user).delete()
 
 
 @transaction.atomic
@@ -59,6 +110,7 @@ def _start_exchange(
     user: User,
     content: str,
     functionality: Functionality,
+    runtime: FunctionalityRuntime,
 ) -> MessageExchange:
     with transaction.atomic():
         locked_conversation = Conversation.objects.select_for_update().get(
@@ -95,6 +147,8 @@ def _start_exchange(
         assistant_message = Message.objects.create(
             conversation=locked_conversation,
             functionality=functionality,
+            configuration_revision_id=runtime.configuration_revision_id,
+            knowledge_base_index_id=runtime.knowledge_base_index_id,
             role=Message.Role.ASSISTANT,
             content="",
             sequence_number=last_sequence + 2,
@@ -120,7 +174,15 @@ def _complete_exchange(
         assistant_message.content = result.answer
         assistant_message.status = Message.Status.COMPLETED
         assistant_message.completed_at = timezone.now()
-        assistant_message.save(update_fields=["content", "status", "completed_at"])
+        assistant_message.fallback_reason = result.fallback_reason
+        assistant_message.save(
+            update_fields=[
+                "content",
+                "status",
+                "completed_at",
+                "fallback_reason",
+            ]
+        )
 
         chunks = DocumentChunk.objects.in_bulk(
             source.chunk_id for source in result.sources
@@ -133,6 +195,8 @@ def _complete_exchange(
                     message=assistant_message,
                     document_chunk=chunks[source.chunk_id],
                     position=position,
+                    embedding_score=source.embedding_score,
+                    rerank_score=source.rerank_score,
                 )
                 for position, source in enumerate(result.sources)
             ]
@@ -169,9 +233,10 @@ def send_message(
     user: User,
     content: str,
     functionality: Functionality,
+    runtime: FunctionalityRuntime,
     assistant: AssistantService,
 ) -> MessageExchange:
-    exchange = _start_exchange(conversation, user, content, functionality)
+    exchange = _start_exchange(conversation, user, content, functionality, runtime)
 
     try:
         result = assistant.answer(content, user)

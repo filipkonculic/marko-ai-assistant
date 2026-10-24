@@ -1,7 +1,7 @@
 interface AdminNavigationItem {
   label: string
   routeName: string
-  icon: 'open-book' | 'user' | 'users' | 'settings' | 'functionality' | 'database'
+  icon: 'open-book' | 'user' | 'users' | 'settings' | 'functionality' | 'database' | 'thumb-up'
 }
 
 export interface AdminNavigationGroup {
@@ -27,6 +27,10 @@ export const adminNavigation: AdminNavigationGroup[] = [
       { label: 'Funkcionalnosti', routeName: 'admin-functionalities', icon: 'functionality' },
       { label: 'LLM endpointi', routeName: 'admin-llm-endpoints', icon: 'database' },
     ],
+  },
+  {
+    label: 'Povratne informacije',
+    items: [{ label: 'Ocjene odgovora', routeName: 'admin-feedback', icon: 'thumb-up' }],
   },
 ]
 

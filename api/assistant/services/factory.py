@@ -7,9 +7,9 @@ from rag.reranking import CrossEncoderReranker
 from rag.retrieval import RetrievalService
 from runtime_config.models import ConfigurationRevision
 from runtime_config.services import (
+    FunctionalityRuntime,
     build_assistant_configuration,
     configuration_revision_cache_token,
-    get_functionality_runtime,
 )
 from vector.configuration import VectorStoreConfiguration
 
@@ -59,8 +59,7 @@ def _build_assistant_service(
     return AssistantService(configuration, retrieval, language_model, reranker)
 
 
-def get_assistant_service(functionality_code: str) -> AssistantService:
-    runtime = get_functionality_runtime(functionality_code)
+def get_assistant_service(runtime: FunctionalityRuntime) -> AssistantService:
     return _build_assistant_service(
         runtime.functionality_id,
         runtime.configuration_revision_id,

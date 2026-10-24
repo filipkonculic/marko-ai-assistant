@@ -1,4 +1,4 @@
-import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { errorMessage } from '../../../../../services/http'
 import RevisionActivationDialog from '../components/RevisionActivationDialog.vue'
@@ -76,6 +76,7 @@ export function useConfigurationProfileDetail() {
   async function load() {
     loading.value = true
     loadError.value = ''
+    let linkedRevision: ConfigurationRevision | undefined
     try {
       const [
         functionalityValue,
@@ -102,6 +103,8 @@ export function useConfigurationProfileDetail() {
         description: profile.value.description,
       }
       revisions.value = revisionValues
+      const linkedRevisionId = Number(route.query.revision)
+      linkedRevision = revisions.value.find((revision) => revision.id === linkedRevisionId)
       endpoints.value = endpointValues.filter((item) => item.is_active)
       embeddingModels.value = embeddingValues.filter((item) => item.is_active)
       rerankerModels.value = rerankerValues.filter((item) => item.is_active)
@@ -109,6 +112,10 @@ export function useConfigurationProfileDetail() {
       loadError.value = error instanceof Error ? error.message : errorMessage(error)
     } finally {
       loading.value = false
+    }
+    if (linkedRevision) {
+      await nextTick()
+      openRevision(linkedRevision)
     }
   }
 

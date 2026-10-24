@@ -16,6 +16,11 @@ class Message(models.Model):
         COMPLETED = "completed", "Completed"
         FAILED = "failed", "Failed"
 
+    class FallbackReason(models.TextChoices):
+        NO_RETRIEVAL_RESULTS = "no_retrieval_results", "No retrieval results"
+        NO_RERANK_RESULTS = "no_rerank_results", "No rerank results"
+        MODEL_FALLBACK = "model_fallback", "Model fallback"
+
     conversation = models.ForeignKey(
         Conversation,
         on_delete=models.CASCADE,
@@ -23,6 +28,20 @@ class Message(models.Model):
     )
     functionality = models.ForeignKey(
         "runtime_config.Functionality",
+        on_delete=models.PROTECT,
+        related_name="messages",
+    )
+    configuration_revision = models.ForeignKey(
+        "runtime_config.ConfigurationRevision",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="messages",
+    )
+    knowledge_base_index = models.ForeignKey(
+        "knowledge.KnowledgeBaseIndex",
+        null=True,
+        blank=True,
         on_delete=models.PROTECT,
         related_name="messages",
     )
@@ -42,6 +61,11 @@ class Message(models.Model):
         default=Status.COMPLETED,
     )
     error_code = models.CharField(max_length=100, blank=True)
+    fallback_reason = models.CharField(
+        max_length=32,
+        choices=FallbackReason.choices,
+        blank=True,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     completed_at = models.DateTimeField(null=True, blank=True)
 

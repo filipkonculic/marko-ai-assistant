@@ -2,7 +2,7 @@
 import AppIcon from '../../../components/ui/AppIcon.vue'
 
 defineProps<{
-  icon: 'search' | 'settings' | 'database' | 'open-book'
+  icon: 'search' | 'settings' | 'database' | 'open-book' | 'thumb-up'
   title: string
   description: string
 }>()

@@ -2,7 +2,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import * as chat from '../services/chat'
 import { errorMessage } from '../../../services/http'
-import type { Conversation, ConversationDetail } from '../types'
+import type { Conversation, ConversationDetail, MessageRating } from '../types'
 
 export const useChatStore = defineStore('chat', () => {
   const conversations = ref<Conversation[]>([])
@@ -10,12 +10,14 @@ export const useChatStore = defineStore('chat', () => {
   const loading = ref(false)
   const creatingConversation = ref(false)
   const sendingConversationIds = ref<number[]>([])
+  const ratingMessageIds = ref<number[]>([])
   const sending = computed(() => {
     if (!currentConversation.value) return creatingConversation.value
     return sendingConversationIds.value.includes(currentConversation.value.id)
   })
   const loadError = ref('')
   const sendError = ref('')
+  const ratingError = ref('')
   let selectionRevision = 0
 
   function upsertConversation(conversation: Conversation) {
@@ -96,6 +98,7 @@ export const useChatStore = defineStore('chat', () => {
           sequence_number: conversation.messages.length + 1,
           status: 'completed',
           error_code: '',
+          rating: null,
           sources: [],
           created_at: createdAt,
           completed_at: createdAt,
@@ -107,6 +110,7 @@ export const useChatStore = defineStore('chat', () => {
           sequence_number: conversation.messages.length + 2,
           status: 'pending',
           error_code: '',
+          rating: null,
           sources: [],
           created_at: createdAt,
           completed_at: null,
@@ -153,6 +157,26 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
+  async function toggleMessageRating(messageId: number, rating: MessageRating) {
+    const message = currentConversation.value?.messages.find((item) => item.id === messageId)
+    if (!message || ratingMessageIds.value.includes(messageId)) return
+
+    const previousRating = message.rating
+    const nextRating = message.rating === rating ? null : rating
+    ratingMessageIds.value.push(messageId)
+    ratingError.value = ''
+    message.rating = nextRating
+    try {
+      if (nextRating === null) await chat.removeMessageRating(messageId)
+      else await chat.setMessageRating(messageId, nextRating)
+    } catch (error) {
+      message.rating = previousRating
+      ratingError.value = errorMessage(error)
+    } finally {
+      ratingMessageIds.value = ratingMessageIds.value.filter((id) => id !== messageId)
+    }
+  }
+
   return {
     conversations,
     currentConversation,
@@ -160,9 +184,11 @@ export const useChatStore = defineStore('chat', () => {
     sending,
     loadError,
     sendError,
+    ratingError,
     loadConversations,
     loadConversation,
     startNewConversation,
     submitMessage,
+    toggleMessageRating,
   }
 })

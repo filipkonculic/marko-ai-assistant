@@ -118,6 +118,19 @@ export const router = createRouter({
           ],
         },
         {
+          path: 'feedback',
+          name: 'admin-feedback',
+          component: () => import('../features/admin/modules/feedback/views/FeedbackListView.vue'),
+          meta: { title: 'Ocjene odgovora' },
+        },
+        {
+          path: 'feedback/:feedbackId',
+          name: 'admin-feedback-detail',
+          component: () =>
+            import('../features/admin/modules/feedback/views/FeedbackDetailView.vue'),
+          meta: { title: 'Ocjena odgovora' },
+        },
+        {
           path: 'llm-endpoints',
           name: 'admin-llm-endpoints',
           component: () =>

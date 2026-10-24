@@ -1,0 +1,60 @@
+export type FeedbackRating = 'like' | 'dislike'
+
+export interface FeedbackUser {
+  id: number
+  username: string
+}
+
+export interface FeedbackFunctionality {
+  name: string
+}
+
+export interface FeedbackConfigurationSummary {
+  id: number
+  version: number
+  profile_id: number
+  profile_name: string
+  functionality_code: string
+}
+
+export interface FeedbackIndex {
+  id: number
+}
+
+export interface FeedbackSource {
+  chunk_id: string
+  chunk_position: number
+  section_title: string
+  text: string
+  embedding_score: number | null
+  rerank_score: number | null
+  document_id: number
+  document_title: string
+  version_number: number
+}
+
+export interface FeedbackListItem {
+  id: number
+  rating: FeedbackRating
+  username: string
+  question: string
+  functionality_name: string
+  created_at: string
+}
+
+export interface FeedbackDetail {
+  id: number
+  rating: FeedbackRating
+  user: FeedbackUser
+  conversation_id: number
+  conversation_title: string
+  question: string
+  answer: string
+  duration_ms: number | null
+  functionality: FeedbackFunctionality
+  configuration: FeedbackConfigurationSummary | null
+  fallback_reason: string
+  updated_at: string
+  index: FeedbackIndex | null
+  sources: FeedbackSource[]
+}

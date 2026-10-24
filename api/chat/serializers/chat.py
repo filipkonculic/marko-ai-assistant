@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from chat.models import Conversation, Message, MessageSource
+from chat.models import Conversation, Message, MessageFeedback, MessageSource
 from runtime_config.models import Functionality
 
 
@@ -57,10 +57,15 @@ class MessageSourceSerializer(serializers.ModelSerializer):
 
 class MessageSerializer(serializers.ModelSerializer):
     sources = MessageSourceSerializer(many=True, read_only=True)
+    rating = serializers.SerializerMethodField()
     functionality_code = serializers.CharField(
         source="functionality.code",
         read_only=True,
     )
+
+    def get_rating(self, message):
+        feedback_entries = getattr(message, "current_user_feedback", [])
+        return feedback_entries[0].rating if feedback_entries else None
 
     class Meta:
         model = Message
@@ -72,6 +77,7 @@ class MessageSerializer(serializers.ModelSerializer):
             "sequence_number",
             "status",
             "error_code",
+            "rating",
             "sources",
             "created_at",
             "completed_at",
@@ -105,3 +111,10 @@ class ConversationTitleSerializer(serializers.Serializer):
 class MessageCreateSerializer(serializers.Serializer):
     content = serializers.CharField(max_length=8000, trim_whitespace=True)
     functionality_code = serializers.SlugField(max_length=100)
+
+
+class MessageFeedbackSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MessageFeedback
+        fields = ["rating", "created_at", "updated_at"]
+        read_only_fields = ["created_at", "updated_at"]

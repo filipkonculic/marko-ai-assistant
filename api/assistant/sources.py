@@ -8,6 +8,8 @@ class AnswerSource:
     document_title: str
     original_filename: str
     section_title: str
+    embedding_score: float
+    rerank_score: float | None
 
     @property
     def label(self) -> str:
@@ -30,6 +32,8 @@ def get_chunk_sources(chunks: list[dict]) -> list[AnswerSource]:
                 document_title=chunk["document_title"],
                 original_filename=chunk["source_document"],
                 section_title=chunk["section_title"],
+                embedding_score=chunk["embedding_score"],
+                rerank_score=chunk.get("rerank_score"),
             )
         )
     return sources
