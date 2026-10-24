@@ -56,7 +56,7 @@ class MessageSourceSerializer(serializers.ModelSerializer):
 
 
 class MessageSerializer(serializers.ModelSerializer):
-    sources = MessageSourceSerializer(many=True, read_only=True)
+    sources = serializers.SerializerMethodField()
     rating = serializers.SerializerMethodField()
     functionality_code = serializers.CharField(
         source="functionality.code",
@@ -66,6 +66,16 @@ class MessageSerializer(serializers.ModelSerializer):
     def get_rating(self, message):
         feedback_entries = getattr(message, "current_user_feedback", [])
         return feedback_entries[0].rating if feedback_entries else None
+
+    def get_sources(self, message):
+        if message.fallback_reason:
+            return []
+        sources = [
+            source
+            for source in message.sources.all()
+            if source.selection_status == MessageSource.SelectionStatus.USED
+        ]
+        return MessageSourceSerializer(sources, many=True).data
 
     class Meta:
         model = Message

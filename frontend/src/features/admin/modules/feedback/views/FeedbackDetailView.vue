@@ -2,10 +2,23 @@
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
 import { sourceContent } from '../../../../../utils/sourceText'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
-import { fallbackLabel, feedbackDateFormatter, formatDuration, formatScore } from '../formatters'
+import {
+  fallbackLabel,
+  feedbackDateFormatter,
+  formatDuration,
+  formatScore,
+  sourceSelectionLabel,
+} from '../formatters'
 import { useFeedbackDetail } from '../composables/useFeedbackDetail'
+import type { FeedbackSourceSelectionStatus } from '../types'
 
-const { feedback, loading, loadError, load } = useFeedbackDetail()
+const { feedback, loading, loadError, sourceSummary, load } = useFeedbackDetail()
+
+function sourceStatusClass(status: FeedbackSourceSelectionStatus) {
+  return status === 'used'
+    ? 'bg-emerald-50 text-emerald-700'
+    : 'bg-surface-subtle text-secondary'
+}
 </script>
 
 <template>
@@ -88,50 +101,88 @@ const { feedback, loading, loadError, load } = useFeedbackDetail()
           </section>
 
           <section aria-labelledby="sources-title">
-            <h2 id="sources-title" class="text-headline-sm text-primary">Korišteni izvori</h2>
+            <h2 id="sources-title" class="text-headline-sm text-primary">Odabir izvora</h2>
             <p class="mt-1 text-body-md text-secondary">
-              Segmenti koji su ušli u kontekst odgovora.
+              Retrieval rezultati i njihov prolazak do LLM konteksta.
             </p>
-            <div v-if="feedback.sources.length" class="mt-4 space-y-4">
-              <article
-                v-for="source in feedback.sources"
-                :key="source.chunk_id"
-                class="rounded-card border border-border-subtle bg-surface p-6 shadow-paper"
+            <template v-if="feedback.sources.length">
+              <div
+                :class="
+                  sourceSummary.reranked === null
+                    ? 'sm:grid-cols-[1fr_auto_1fr]'
+                    : 'sm:grid-cols-[1fr_auto_1fr_auto_1fr]'
+                "
+                class="mt-4 grid items-center gap-2 rounded-card border border-border-subtle bg-surface p-6 text-center shadow-paper sm:p-7"
               >
-                <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div class="min-w-0">
-                    <RouterLink
-                      :to="{
-                        name: 'admin-document-detail',
-                        params: { documentId: source.document_id },
-                      }"
-                      class="mt-1 inline-flex items-center gap-2 text-label-md text-primary hover:underline"
-                    >
-                      {{ source.document_title }} (verzija {{ source.version_number }})
-                      <AppIcon name="arrow" class="size-4" />
-                    </RouterLink>
-                    <p class="mt-1 text-code-sm text-secondary">
-                      {{ source.section_title || 'Chunk ' + (source.chunk_position + 1) }}
+                <div>
+                  <p class="text-headline-sm text-primary">{{ sourceSummary.retrieved }}</p>
+                  <p class="mt-1 text-code-sm text-secondary">Retrieval rezultati</p>
+                </div>
+                <span class="hidden text-secondary sm:block">→</span>
+                <div v-if="sourceSummary.reranked !== null">
+                  <p class="text-headline-sm text-primary">{{ sourceSummary.reranked }}</p>
+                  <p class="mt-1 text-code-sm text-secondary">Odabrani rerankingom</p>
+                </div>
+                <span
+                  v-if="sourceSummary.reranked !== null"
+                  class="hidden text-secondary sm:block"
+                  >→</span
+                >
+                <div>
+                  <p class="text-headline-sm text-primary">{{ sourceSummary.used }}</p>
+                  <p class="mt-1 text-code-sm text-secondary">LLM kontekst</p>
+                </div>
+              </div>
+
+              <div class="mt-6 space-y-4">
+                <article
+                  v-for="source in feedback.sources"
+                  :key="source.chunk_id"
+                  class="rounded-card border border-border-subtle bg-surface p-6 shadow-paper"
+                >
+                  <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div class="min-w-0">
+                      <RouterLink
+                        :to="{
+                          name: 'admin-document-detail',
+                          params: { documentId: source.document_id },
+                        }"
+                        class="mt-1 inline-flex items-center gap-2 text-label-md text-primary hover:underline"
+                      >
+                        {{ source.document_title }} (verzija {{ source.version_number }})
+                        <AppIcon name="arrow" class="size-4" />
+                      </RouterLink>
+                      <p class="mt-1 text-code-sm text-secondary">
+                        {{ source.section_title || 'Segment ' + (source.chunk_position + 1) }}
+                      </p>
+                    </div>
+                    <dl class="grid shrink-0 grid-cols-2 gap-x-5 gap-y-1 text-code-sm">
+                      <dt class="text-secondary">Embedding</dt>
+                      <dd class="text-right text-primary">
+                        {{ formatScore(source.embedding_score) }}
+                      </dd>
+                      <dt class="text-secondary">Rerank</dt>
+                      <dd class="text-right text-primary">
+                        {{ formatScore(source.rerank_score) }}
+                      </dd>
+                    </dl>
+                  </div>
+                  <div class="mt-5 border-t border-border-subtle pt-5">
+                    <p class="whitespace-pre-wrap text-body-md text-primary">
+                      {{ sourceContent(source.text) }}
                     </p>
                   </div>
-                  <dl class="grid shrink-0 grid-cols-2 gap-x-5 gap-y-1 text-code-sm">
-                    <dt class="text-secondary">Embedding</dt>
-                    <dd class="text-right text-primary">
-                      {{ formatScore(source.embedding_score) }}
-                    </dd>
-                    <dt class="text-secondary">Rerank</dt>
-                    <dd class="text-right text-primary">
-                      {{ formatScore(source.rerank_score) }}
-                    </dd>
-                  </dl>
-                </div>
-                <div class="mt-5 border-t border-border-subtle pt-5">
-                  <p class="whitespace-pre-wrap text-body-md text-primary">
-                    {{ sourceContent(source.text) }}
-                  </p>
-                </div>
-              </article>
-            </div>
+                  <div class="mt-4 flex justify-end">
+                    <span
+                      :class="sourceStatusClass(source.selection_status)"
+                      class="inline-flex min-h-7 items-center rounded-full px-3 text-code-sm"
+                    >
+                      {{ sourceSelectionLabel(source.selection_status) }}
+                    </span>
+                  </div>
+                </article>
+              </div>
+            </template>
             <div
               v-else
               class="mt-4 rounded-card border border-dashed border-border-prominent p-8 text-center"

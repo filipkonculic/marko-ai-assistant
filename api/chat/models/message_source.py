@@ -5,6 +5,15 @@ from knowledge.models import DocumentChunk
 
 
 class MessageSource(models.Model):
+    class SelectionStatus(models.TextChoices):
+        USED = "used", "Used in context"
+        BELOW_RERANK_THRESHOLD = (
+            "below_rerank_threshold",
+            "Below rerank threshold",
+        )
+        OUTSIDE_RERANK_LIMIT = "outside_rerank_limit", "Outside rerank limit"
+        OUTSIDE_SCORE_MARGIN = "outside_score_margin", "Outside score margin"
+
     message = models.ForeignKey(
         Message,
         on_delete=models.CASCADE,
@@ -16,8 +25,13 @@ class MessageSource(models.Model):
         related_name="message_sources",
     )
     position = models.PositiveIntegerField()
-    embedding_score = models.FloatField(null=True, blank=True)
+    embedding_score = models.FloatField()
     rerank_score = models.FloatField(null=True, blank=True)
+    selection_status = models.CharField(
+        max_length=32,
+        choices=SelectionStatus.choices,
+        default=SelectionStatus.USED,
+    )
 
     class Meta:
         ordering = ["message_id", "position"]

@@ -197,6 +197,7 @@ def _complete_exchange(
                     position=position,
                     embedding_score=source.embedding_score,
                     rerank_score=source.rerank_score,
+                    selection_status=source.selection_status,
                 )
                 for position, source in enumerate(result.sources)
             ]

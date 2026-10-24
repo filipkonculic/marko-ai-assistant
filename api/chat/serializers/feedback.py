@@ -80,6 +80,7 @@ class FeedbackSourceSerializer(serializers.ModelSerializer):
             "text",
             "embedding_score",
             "rerank_score",
+            "selection_status",
             "document_id",
             "document_title",
             "version_number",

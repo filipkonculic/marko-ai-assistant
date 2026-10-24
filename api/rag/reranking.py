@@ -13,8 +13,6 @@ class CrossEncoderReranker:
         self,
         query: str,
         candidates: list[dict],
-        top_k: int,
-        min_score: float | None,
     ) -> list[dict]:
         scores = self.model.predict(
             [(query, candidate["text"]) for candidate in candidates]
@@ -25,15 +23,7 @@ class CrossEncoderReranker:
             item["rerank_score"] = float(score)
             reranked.append(item)
         reranked.sort(key=lambda item: item["rerank_score"], reverse=True)
-
-        results = []
-        for item in reranked:
-            if min_score is not None and item["rerank_score"] < min_score:
-                continue
-            results.append(item)
-            if len(results) >= top_k:
-                break
-        return results
+        return reranked
 
 
 def select_within_score_margin(

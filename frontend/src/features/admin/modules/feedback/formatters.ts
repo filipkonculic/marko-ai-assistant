@@ -24,3 +24,12 @@ export function formatScore(score: number | null): string {
     ? 'Nije zabilježen'
     : score.toLocaleString('sr-Latn-BA', { maximumFractionDigits: 4 })
 }
+
+export function sourceSelectionLabel(status: FeedbackSourceSelectionStatus): string {
+  if (status === 'used') return 'Korišten u kontekstu'
+  if (status === 'below_rerank_threshold') return 'Ispod minimalnog rerank rezultata'
+  if (status === 'outside_rerank_limit') return 'Izvan broja rerankiranih rezultata'
+  return 'Izvan margine rerank rezultata'
+}
+import type { FeedbackSourceSelectionStatus } from './types'
+

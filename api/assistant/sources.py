@@ -1,5 +1,13 @@
 from dataclasses import dataclass
+from enum import StrEnum
 from uuid import UUID
+
+
+class SourceSelectionStatus(StrEnum):
+    USED = "used"
+    BELOW_RERANK_THRESHOLD = "below_rerank_threshold"
+    OUTSIDE_RERANK_LIMIT = "outside_rerank_limit"
+    OUTSIDE_SCORE_MARGIN = "outside_score_margin"
 
 
 @dataclass(frozen=True)
@@ -10,6 +18,7 @@ class AnswerSource:
     section_title: str
     embedding_score: float
     rerank_score: float | None
+    selection_status: SourceSelectionStatus
 
     @property
     def label(self) -> str:
@@ -34,6 +43,7 @@ def get_chunk_sources(chunks: list[dict]) -> list[AnswerSource]:
                 section_title=chunk["section_title"],
                 embedding_score=chunk["embedding_score"],
                 rerank_score=chunk.get("rerank_score"),
+                selection_status=chunk["selection_status"],
             )
         )
     return sources

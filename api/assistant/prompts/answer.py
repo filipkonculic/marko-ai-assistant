@@ -2,6 +2,7 @@ def build_prompt(
     question: str,
     retrieved_chunks: list[dict],
     system_rules: str,
+    fallback_answer: str,
 ) -> str:
     context_parts = []
     for chunk in retrieved_chunks:
@@ -15,6 +16,8 @@ def build_prompt(
     context = "\n".join(context_parts)
     prompt = f"""
 {system_rules}
+- If no approved context is relevant, reply exactly:
+{fallback_answer}
 
 [APPROVED CONTEXT]
 {context}

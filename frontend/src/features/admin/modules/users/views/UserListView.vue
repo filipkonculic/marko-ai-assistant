@@ -160,7 +160,10 @@ const {
                   {{ user.email || 'Email nije unesen' }}
                 </td>
                 <td class="px-5 py-4 text-code-sm text-secondary">
-                  <AdminGroupSummary :groups="user.groups" empty-label="Administration" />
+                  <AdminGroupSummary
+                    :groups="user.groups"
+                    :empty-label="user.is_staff ? 'Administration' : 'Nema dodijeljenih grupa'"
+                  />
                 </td>
                 <td class="px-5 py-4 text-center align-middle">
                   <span
