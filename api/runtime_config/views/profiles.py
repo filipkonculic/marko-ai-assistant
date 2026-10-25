@@ -7,7 +7,7 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 
 from runtime_config.exceptions import ConfigurationRevisionError
-from runtime_config.models import Functionality
+from runtime_config.models import ConfigurationProfile, Functionality
 from runtime_config.serializers import (
     ConfigurationProfileSerializer,
     ConfigurationRevisionSerializer,
@@ -20,7 +20,14 @@ from runtime_config.services import (
     create_empty_draft_revision,
     update_configuration_profile,
 )
-from runtime_config.views.common import profiles, raise_api_validation
+from runtime_config.views.errors import raise_api_validation
+
+
+def _profile_queryset():
+    return ConfigurationProfile.objects.select_related(
+        "functionality",
+        "current_revision",
+    )
 
 
 @api_view(["GET", "POST"])
@@ -29,7 +36,7 @@ def profile_list(request):
     if request.method == "GET":
         query = ProfileListQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
-        result = profiles().filter(
+        result = _profile_queryset().filter(
             functionality__code=query.validated_data["functionality_code"]
         )
         return Response(ConfigurationProfileSerializer(result, many=True).data)
@@ -71,7 +78,7 @@ def profile_list(request):
 @api_view(["GET", "PATCH"])
 @permission_classes([IsAdminUser])
 def profile_detail(request, profile_id):
-    profile = get_object_or_404(profiles(), pk=profile_id)
+    profile = get_object_or_404(_profile_queryset(), pk=profile_id)
     if request.method == "GET":
         return Response(ConfigurationProfileSerializer(profile).data)
 
@@ -93,7 +100,7 @@ def profile_detail(request, profile_id):
 @api_view(["POST"])
 @permission_classes([IsAdminUser])
 def profile_draft(request, profile_id):
-    profile = get_object_or_404(profiles(), pk=profile_id)
+    profile = get_object_or_404(_profile_queryset(), pk=profile_id)
     try:
         if request.data:
             raise serializers.ValidationError(

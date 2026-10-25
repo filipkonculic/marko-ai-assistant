@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
-from knowledge.models import KnowledgeBaseIndex
 from runtime_config.models import Functionality
+from runtime_config.services.rag_state import resolve_rag_state
 
 
 class FunctionalitySerializer(serializers.ModelSerializer):
@@ -47,20 +47,7 @@ class FunctionalitySerializer(serializers.ModelSerializer):
         return knowledge_base.active_index_id if knowledge_base else None
 
     def get_availability(self, functionality):
-        knowledge_base = getattr(functionality, "knowledge_base", None)
-        active_index = knowledge_base.active_index if knowledge_base else None
-        return (
-            "available"
-            if active_index and active_index.status == KnowledgeBaseIndex.Status.READY
-            else "unavailable"
-        )
+        return resolve_rag_state(functionality).availability
 
     def get_rebuild_status(self, functionality):
-        if getattr(functionality, "rag_rebuild_processing", False):
-            return "processing"
-        if (
-            getattr(functionality, "latest_rag_index_status", None)
-            == KnowledgeBaseIndex.Status.FAILED
-        ):
-            return "failed"
-        return "idle"
+        return resolve_rag_state(functionality).rebuild_status

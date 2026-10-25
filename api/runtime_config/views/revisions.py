@@ -9,6 +9,7 @@ from runtime_config.exceptions import (
     ConfigurationRevisionError,
     RevisionActivationFailedError,
 )
+from runtime_config.models import ConfigurationRevision
 from runtime_config.serializers import (
     ConfigurationRevisionSerializer,
     ConfigurationRevisionWriteSerializer,
@@ -23,7 +24,19 @@ from runtime_config.services.activation import (
     activate_revision,
     recover_interrupted_activation,
 )
-from runtime_config.views.common import raise_api_validation, revisions
+from runtime_config.views.errors import raise_api_validation
+
+
+def _revision_queryset():
+    return ConfigurationRevision.objects.select_related(
+        "configuration__functionality__active_configuration__current_revision",
+        "configuration__functionality__knowledge_base__active_index",
+        "created_by",
+        "activated_by",
+        "llm_endpoint",
+        "embedding_model",
+        "reranker_model",
+    )
 
 
 @api_view(["GET"])
@@ -31,14 +44,16 @@ from runtime_config.views.common import raise_api_validation, revisions
 def revision_list(request):
     query = RevisionListQuerySerializer(data=request.query_params)
     query.is_valid(raise_exception=True)
-    result = revisions().filter(configuration_id=query.validated_data["profile_id"])
+    result = _revision_queryset().filter(
+        configuration_id=query.validated_data["profile_id"]
+    )
     return Response(ConfigurationRevisionSerializer(result, many=True).data)
 
 
 @api_view(["GET", "PATCH"])
 @permission_classes([IsAdminUser])
 def revision_detail(request, revision_id):
-    revision = get_object_or_404(revisions(), pk=revision_id)
+    revision = get_object_or_404(_revision_queryset(), pk=revision_id)
     if request.method == "GET":
         return Response(ConfigurationRevisionSerializer(revision).data)
 
@@ -60,7 +75,7 @@ def revision_detail(request, revision_id):
 @api_view(["POST"])
 @permission_classes([IsAdminUser])
 def revision_validate(request, revision_id):
-    revision = get_object_or_404(revisions(), pk=revision_id)
+    revision = get_object_or_404(_revision_queryset(), pk=revision_id)
     try:
         validate_revision(revision)
     except DjangoValidationError as error:
@@ -71,14 +86,14 @@ def revision_validate(request, revision_id):
 @api_view(["GET"])
 @permission_classes([IsAdminUser])
 def revision_impact(request, revision_id):
-    revision = get_object_or_404(revisions(), pk=revision_id)
+    revision = get_object_or_404(_revision_queryset(), pk=revision_id)
     return Response(calculate_revision_impact(revision).as_dict())
 
 
 @api_view(["POST"])
 @permission_classes([IsAdminUser])
 def revision_activate(request, revision_id):
-    get_object_or_404(revisions(), pk=revision_id)
+    get_object_or_404(_revision_queryset(), pk=revision_id)
     try:
         result = activate_revision(revision_id, request.user)
     except DjangoValidationError as error:
@@ -103,7 +118,7 @@ def revision_activate(request, revision_id):
 @api_view(["GET"])
 @permission_classes([IsAdminUser])
 def revision_activation_status(request, revision_id):
-    revision = get_object_or_404(revisions(), pk=revision_id)
+    revision = get_object_or_404(_revision_queryset(), pk=revision_id)
     functionality = revision.configuration.functionality
     knowledge_base = getattr(functionality, "knowledge_base", None)
     candidate = revision.knowledge_base_indexes.order_by("-created_at").first()
@@ -150,7 +165,7 @@ def revision_activation_status(request, revision_id):
 @api_view(["POST"])
 @permission_classes([IsAdminUser])
 def revision_activation_recover(request, revision_id):
-    get_object_or_404(revisions(), pk=revision_id)
+    get_object_or_404(_revision_queryset(), pk=revision_id)
     try:
         recover_interrupted_activation(revision_id)
     except ConfigurationRevisionError as error:

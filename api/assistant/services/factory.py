@@ -3,6 +3,7 @@ from functools import lru_cache
 from assistant.llm import OpenAICompatibleClient
 from assistant.services.answering import AssistantService
 from knowledge.models import KnowledgeBaseIndex
+from knowledge.services.indexing import create_embedding_model
 from rag.reranking import CrossEncoderReranker
 from rag.retrieval import RetrievalService
 from runtime_config.models import ConfigurationRevision
@@ -12,6 +13,7 @@ from runtime_config.services import (
     configuration_revision_cache_token,
 )
 from vector.configuration import VectorStoreConfiguration
+from vector.factory import create_vector_store
 
 
 @lru_cache(maxsize=8)
@@ -20,6 +22,7 @@ def _build_assistant_service(
     configuration_revision_id: int,
     knowledge_base_index_id: int,
     configuration_cache_token: str,
+    vector_store_configuration: VectorStoreConfiguration,
 ) -> AssistantService:
     revision = ConfigurationRevision.objects.select_related(
         "embedding_model",
@@ -35,12 +38,9 @@ def _build_assistant_service(
             "Aktivna konfiguracija se promijenila tokom pripreme servisa."
         )
     configuration = build_assistant_configuration(revision)
-    retrieval = RetrievalService.from_configuration(
-        configuration,
-        VectorStoreConfiguration(
-            implementation=revision.vector_store_implementation,
-            storage_identifier=index.storage_identifier,
-        ),
+    retrieval = RetrievalService(
+        create_embedding_model(configuration.embedding_model_name),
+        create_vector_store(vector_store_configuration),
         index.pk,
     )
     reranker = (
@@ -65,4 +65,5 @@ def get_assistant_service(runtime: FunctionalityRuntime) -> AssistantService:
         runtime.configuration_revision_id,
         runtime.knowledge_base_index_id,
         runtime.configuration_cache_token,
+        runtime.vector_store_configuration,
     )

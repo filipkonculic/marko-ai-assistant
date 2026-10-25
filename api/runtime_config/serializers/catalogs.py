@@ -39,9 +39,6 @@ class LLMEndpointSerializer(serializers.ModelSerializer):
 
     def validate_base_url(self, value):
         normalized = value.rstrip("/")
-        for suffix in ("/chat/completions", "/models"):
-            if normalized.endswith(suffix):
-                normalized = normalized[: -len(suffix)]
         return normalized
 
     def get_has_api_key(self, endpoint):

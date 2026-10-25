@@ -24,7 +24,7 @@ def replace_chunks(
     return DocumentChunk.objects.bulk_create(stored_chunks)
 
 
-def activate(version: DocumentVersion) -> None:
+def set_active_version(version: DocumentVersion) -> None:
     DocumentVersion.objects.select_for_update().filter(
         document_id=version.document_id,
         is_active=True,

@@ -16,10 +16,7 @@ class NumpyVectorStore(VectorStore):
         self._index_modified_at: int | None = None
 
     def replace(self, chunk_ids: list[UUID], embeddings: np.ndarray) -> None:
-        if len(chunk_ids) != len(embeddings):
-            raise ValueError(
-                "Broj identifikatora segmenata i embeddinga se ne podudara."
-            )
+        self._validate_replacement(chunk_ids, embeddings)
 
         self.index_path.parent.mkdir(parents=True, exist_ok=True)
         temporary_path = None
@@ -57,6 +54,7 @@ class NumpyVectorStore(VectorStore):
         min_score: float | None,
         allowed_chunk_ids: set[UUID],
     ) -> list[VectorSearchResult]:
+        self._validate_search(query_embedding, top_k)
         self._load_if_needed()
         if not allowed_chunk_ids:
             return []
@@ -79,7 +77,10 @@ class NumpyVectorStore(VectorStore):
             if is_allowed
         ]
         scores = self._embeddings[allowed_mask] @ query_embedding
-        top_indices = np.argsort(scores)[::-1][:top_k]
+        top_indices = sorted(
+            range(len(scores)),
+            key=lambda index: (-float(scores[index]), str(chunk_ids[index])),
+        )[:top_k]
         return [
             VectorSearchResult(
                 chunk_id=chunk_ids[index],

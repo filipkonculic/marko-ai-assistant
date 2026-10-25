@@ -1,10 +1,4 @@
-from django.conf import settings
-from sentence_transformers import SentenceTransformer
-
-from config.assistant_configuration import AssistantConfiguration
 from knowledge.models import DocumentChunk
-from vector.configuration import VectorStoreConfiguration
-from vector.factory import create_vector_store
 
 
 class RetrievalService:
@@ -12,20 +6,6 @@ class RetrievalService:
         self.model = model
         self.vector_store = vector_store
         self.knowledge_base_index_id = knowledge_base_index_id
-
-    @classmethod
-    def from_configuration(
-        cls,
-        configuration: AssistantConfiguration,
-        vector_store_configuration: VectorStoreConfiguration,
-        knowledge_base_index_id: int,
-    ):
-        model = SentenceTransformer(
-            configuration.embedding_model_name,
-            cache_folder=str(settings.MODEL_CACHE_ROOT),
-        )
-        vector_store = create_vector_store(vector_store_configuration)
-        return cls(model, vector_store, knowledge_base_index_id)
 
     def search(
         self, query: str, user, top_k: int, min_score: float | None

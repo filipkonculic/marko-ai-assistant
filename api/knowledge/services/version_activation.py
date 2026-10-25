@@ -18,7 +18,7 @@ from knowledge.services.index_rebuild import (
     reserve_candidate_index,
 )
 from knowledge.services.knowledge_bases import get_active_revision
-from knowledge.services.versioning import activate
+from knowledge.services.versioning import set_active_version
 from runtime_config.exceptions import FunctionalityNotConfiguredError
 
 
@@ -58,7 +58,7 @@ def _reserve_candidates(
             .order_by("pk")
         )
         if not knowledge_bases:
-            activate(locked_version)
+            set_active_version(locked_version)
             return []
         busy_codes = [
             knowledge_base.functionality.code
@@ -135,7 +135,7 @@ def _promote_candidates(
                     "Aktivna konfiguracija se promijenila tokom izgradnje indeksa."
                 )
 
-        activate(locked_version)
+        set_active_version(locked_version)
         completed_at = timezone.now()
         for candidate in candidates:
             promote_candidate_index(

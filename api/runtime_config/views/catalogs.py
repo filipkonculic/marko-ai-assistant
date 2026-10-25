@@ -11,26 +11,12 @@ from runtime_config.serializers import (
     LLMEndpointSerializer,
     RerankerModelSerializer,
 )
-from runtime_config.services.catalogs import (
+from runtime_config.services.llm_endpoints import (
+    check_llm_endpoint,
     create_llm_endpoint,
     update_llm_endpoint,
 )
-from runtime_config.services.llm_endpoints import check_llm_endpoint
-from runtime_config.views.common import raise_api_validation
-
-
-def _retrieve_or_update(request, queryset, serializer_class, update_service, object_id):
-    instance = get_object_or_404(queryset, pk=object_id)
-    if request.method == "GET":
-        return Response(serializer_class(instance).data)
-
-    serializer = serializer_class(instance, data=request.data, partial=True)
-    serializer.is_valid(raise_exception=True)
-    try:
-        instance = update_service(instance, serializer.validated_data)
-    except DjangoValidationError as error:
-        raise_api_validation(error)
-    return Response(serializer_class(instance).data)
+from runtime_config.views.errors import raise_api_validation
 
 
 @api_view(["GET", "POST"])
@@ -53,13 +39,17 @@ def llm_endpoint_list(request):
 @api_view(["GET", "PATCH"])
 @permission_classes([IsAdminUser])
 def llm_endpoint_detail(request, endpoint_id):
-    return _retrieve_or_update(
-        request,
-        LLMEndpoint.objects.all(),
-        LLMEndpointSerializer,
-        update_llm_endpoint,
-        endpoint_id,
-    )
+    endpoint = get_object_or_404(LLMEndpoint, pk=endpoint_id)
+    if request.method == "GET":
+        return Response(LLMEndpointSerializer(endpoint).data)
+
+    serializer = LLMEndpointSerializer(endpoint, data=request.data, partial=True)
+    serializer.is_valid(raise_exception=True)
+    try:
+        endpoint = update_llm_endpoint(endpoint, serializer.validated_data)
+    except DjangoValidationError as error:
+        raise_api_validation(error)
+    return Response(LLMEndpointSerializer(endpoint).data)
 
 
 @api_view(["POST"])
