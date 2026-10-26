@@ -77,7 +77,7 @@ const {
               :value="option.value"
               class="sr-only"
             />
-              {{ option.label }}
+            {{ option.label }}
           </label>
         </fieldset>
       </div>
@@ -141,7 +141,9 @@ const {
                   </RouterLink>
                 </td>
                 <td class="px-5 py-4">
-                  <span class="text-code-sm whitespace-nowrap text-secondary">{{ item.functionality_name }}</span>
+                  <span class="text-code-sm whitespace-nowrap text-secondary">{{
+                    item.functionality_name
+                  }}</span>
                 </td>
                 <td class="px-5 py-4 text-code-sm whitespace-nowrap text-secondary">
                   {{ feedbackDateFormatter.format(new Date(item.created_at)) }}

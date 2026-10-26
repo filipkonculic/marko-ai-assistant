@@ -55,6 +55,21 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
+  async function renameConversation(conversationId: number, title: string) {
+    const updated = await chat.renameConversation(conversationId, title)
+    if (currentConversation.value?.id === conversationId) {
+      currentConversation.value.title = updated.title
+      currentConversation.value.updated_at = updated.updated_at
+    }
+    upsertConversation(updated)
+  }
+
+  async function deleteConversation(conversationId: number) {
+    await chat.deleteConversation(conversationId)
+    conversations.value = conversations.value.filter((item) => item.id !== conversationId)
+    if (currentConversation.value?.id === conversationId) startNewConversation()
+  }
+
   function startNewConversation() {
     selectionRevision += 1
     currentConversation.value = null
@@ -187,6 +202,8 @@ export const useChatStore = defineStore('chat', () => {
     ratingError,
     loadConversations,
     loadConversation,
+    renameConversation,
+    deleteConversation,
     startNewConversation,
     submitMessage,
     toggleMessageRating,

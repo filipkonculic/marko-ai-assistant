@@ -6,7 +6,6 @@ export interface AdminUser {
   email: string
   first_name: string
   last_name: string
-  is_active: boolean
   is_staff: boolean
   groups: Group[]
   last_login: string | null
@@ -18,7 +17,6 @@ export interface UserPayload {
   email: string
   first_name: string
   last_name: string
-  is_active: boolean
   is_staff: boolean
   group_ids: number[]
 }

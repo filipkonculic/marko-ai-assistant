@@ -25,3 +25,8 @@ export async function updateUserPassword(userId: number, password: string) {
     body: { password },
   })
 }
+
+export async function deleteUser(userId: number) {
+  await refreshCsrfToken()
+  return request<void>(`/auth/admin/users/${userId}/`, { method: 'DELETE' })
+}

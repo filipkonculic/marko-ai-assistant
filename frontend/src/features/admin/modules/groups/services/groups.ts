@@ -17,3 +17,8 @@ export async function updateGroup(groupId: number, payload: GroupPayload) {
     body: payload,
   })
 }
+
+export async function deleteGroup(groupId: number) {
+  await refreshCsrfToken()
+  return request<void>(`/auth/admin/groups/${groupId}/`, { method: 'DELETE' })
+}

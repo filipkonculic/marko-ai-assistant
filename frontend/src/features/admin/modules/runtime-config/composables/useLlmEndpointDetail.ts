@@ -5,7 +5,7 @@ import { checkLlmEndpoint, getLlmEndpoint, updateLlmEndpoint } from '../services
 import type { LlmEndpoint, LlmEndpointPayload } from '../types'
 
 function emptyForm(): LlmEndpointPayload & { api_key: string } {
-  return { name: '', base_url: '', api_key: '', is_active: true }
+  return { name: '', base_url: '', api_key: '' }
 }
 
 export function useLlmEndpointDetail() {
@@ -32,7 +32,6 @@ export function useLlmEndpointDetail() {
       name: value.name,
       base_url: value.base_url,
       api_key: '',
-      is_active: value.is_active,
     }
   }
 
@@ -62,7 +61,6 @@ export function useLlmEndpointDetail() {
       const payload: LlmEndpointPayload = {
         name: form.value.name,
         base_url: form.value.base_url,
-        is_active: form.value.is_active,
         ...(form.value.api_key ? { api_key: form.value.api_key } : {}),
       }
       endpoint.value = await updateLlmEndpoint(endpointId.value, payload)

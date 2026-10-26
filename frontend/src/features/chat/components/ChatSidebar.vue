@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import AppButton from '../../../components/ui/AppButton.vue'
 import AppDropdown from '../../../components/ui/AppDropdown.vue'
 import AppIcon from '../../../components/ui/AppIcon.vue'
@@ -10,7 +11,7 @@ import {
 import { adminHomeRouteName } from '../../admin/navigation'
 import type { Conversation } from '../types'
 
-defineProps<{
+const props = defineProps<{
   displayName: string
   username: string
   isStaff: boolean
@@ -20,7 +21,78 @@ defineProps<{
   conversations: Conversation[]
   selectedConversationId: number | null
 }>()
-defineEmits<{ newChat: []; selectConversation: [conversationId: number]; logout: []; close: [] }>()
+const emit = defineEmits<{
+  newChat: []
+  selectConversation: [conversationId: number]
+  renameConversation: [conversation: Conversation]
+  deleteConversation: [conversation: Conversation]
+  logout: []
+  close: []
+}>()
+
+const activeActionsId = ref<number | null>(null)
+const actionsPosition = ref({ top: 0, left: 0 })
+const actionsMenu = useTemplateRef<HTMLDivElement>('actionsMenu')
+let actionsTrigger: HTMLButtonElement | null = null
+
+function closeActions() {
+  activeActionsId.value = null
+  actionsTrigger = null
+}
+
+async function openActions(conversationId: number, event: MouseEvent) {
+  actionsTrigger = event.currentTarget as HTMLButtonElement
+  activeActionsId.value = conversationId
+  await nextTick()
+
+  const menuRect = actionsMenu.value?.getBoundingClientRect()
+  const menuWidth = menuRect?.width ?? 176
+  const menuHeight = menuRect?.height ?? 96
+  const viewportPadding = 8
+
+  actionsPosition.value = {
+    top: Math.min(window.innerHeight - menuHeight - viewportPadding, event.clientY),
+    left: Math.min(window.innerWidth - menuWidth - viewportPadding, event.clientX),
+  }
+}
+
+function handlePointerDown(event: PointerEvent) {
+  if (
+    activeActionsId.value !== null &&
+    event.target instanceof Node &&
+    !actionsMenu.value?.contains(event.target) &&
+    !actionsTrigger?.contains(event.target)
+  ) {
+    closeActions()
+  }
+}
+
+function handleKeyDown(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || activeActionsId.value === null) return
+  const trigger = actionsTrigger
+  closeActions()
+  trigger?.focus()
+}
+
+function selectAction(action: 'rename' | 'delete') {
+  const conversation = props.conversations.find((item) => item.id === activeActionsId.value)
+  closeActions()
+  if (!conversation) return
+  if (action === 'rename') emit('renameConversation', conversation)
+  else emit('deleteConversation', conversation)
+}
+
+onMounted(() => {
+  document.addEventListener('pointerdown', handlePointerDown)
+  document.addEventListener('keydown', handleKeyDown)
+  window.addEventListener('resize', closeActions)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('pointerdown', handlePointerDown)
+  document.removeEventListener('keydown', handleKeyDown)
+  window.removeEventListener('resize', closeActions)
+})
 </script>
 
 <template>
@@ -55,7 +127,7 @@ defineEmits<{ newChat: []; selectConversation: [conversationId: number]; logout:
 
     <section aria-label="Istorija razgovora" class="mt-8 flex min-h-0 flex-1 flex-col">
       <h2 class="mb-3 px-3 text-label-md text-secondary">Vaši razgovori</h2>
-      <div class="min-h-0 overflow-y-auto">
+      <div class="min-h-0 overflow-y-auto" @scroll="closeActions">
         <button
           v-for="conversation in conversations"
           :key="conversation.id"
@@ -68,12 +140,43 @@ defineEmits<{ newChat: []; selectConversation: [conversationId: number]; logout:
           ]"
           class="disabled:cursor-wait disabled:opacity-60"
           @click="$emit('selectConversation', conversation.id)"
+          @contextmenu.prevent="openActions(conversation.id, $event)"
         >
           <AppIcon name="chat" class="size-[18px] shrink-0" />
           <span class="truncate">{{ conversation.title || 'Novi razgovor' }}</span>
         </button>
       </div>
     </section>
+
+    <Teleport to="body">
+      <div
+        v-if="activeActionsId !== null"
+        ref="actionsMenu"
+        role="menu"
+        aria-label="Akcije razgovora"
+        :style="{ top: `${actionsPosition.top}px`, left: `${actionsPosition.left}px` }"
+        class="fixed z-50 w-44 rounded-card border border-border-subtle bg-surface p-1.5 shadow-paper"
+      >
+        <button
+          type="button"
+          role="menuitem"
+          class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-left text-body-md text-secondary hover:bg-interactive-hover hover:text-primary"
+          @click="selectAction('rename')"
+        >
+          <AppIcon name="edit" class="size-[18px]" />
+          Preimenuj
+        </button>
+        <button
+          type="button"
+          role="menuitem"
+          class="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-left text-body-md text-error hover:bg-interactive-hover"
+          @click="selectAction('delete')"
+        >
+          <AppIcon name="trash" class="size-[18px]" />
+          Obriši
+        </button>
+      </div>
+    </Teleport>
 
     <div class="mt-8 border-t border-border-subtle pt-4">
       <AppDropdown>

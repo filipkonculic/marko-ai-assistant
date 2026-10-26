@@ -13,7 +13,6 @@ function emptyUserForm(): UserPayload {
     email: '',
     first_name: '',
     last_name: '',
-    is_active: true,
     is_staff: false,
     group_ids: [],
   }
@@ -25,7 +24,6 @@ function userForm(user: AdminUser): UserPayload {
     email: user.email,
     first_name: user.first_name,
     last_name: user.last_name,
-    is_active: user.is_active,
     is_staff: user.is_staff,
     group_ids: user.is_staff ? [] : user.groups.map((group) => group.id),
   }

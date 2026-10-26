@@ -25,6 +25,8 @@ from accounts.services import (
     change_password,
     create_group,
     create_user,
+    deactivate_user,
+    delete_group,
     login_user,
     logout_user,
     request_password_reset,
@@ -35,7 +37,12 @@ from accounts.services import (
 
 
 def _admin_users():
-    return get_user_model().objects.prefetch_related("groups").order_by("username")
+    return (
+        get_user_model()
+        .objects.filter(is_active=True)
+        .prefetch_related("groups")
+        .order_by("username")
+    )
 
 
 def _admin_groups():
@@ -128,12 +135,18 @@ def admin_user_list(request):
     )
 
 
-@api_view(["GET", "PATCH"])
+@api_view(["GET", "PATCH", "DELETE"])
 @permission_classes([IsAdminUser])
 def admin_user_detail(request, user_id):
     user = get_object_or_404(_admin_users(), pk=user_id)
     if request.method == "GET":
         return Response(AdminUserSerializer(user).data)
+    if request.method == "DELETE":
+        try:
+            deactivate_user(user, request.user)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(error.message_dict) from error
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     serializer = AdminUserSerializer(
         user,
@@ -176,12 +189,15 @@ def admin_group_list(request):
     )
 
 
-@api_view(["GET", "PATCH"])
+@api_view(["GET", "PATCH", "DELETE"])
 @permission_classes([IsAdminUser])
 def admin_group_detail(request, group_id):
     group = get_object_or_404(_admin_groups(), pk=group_id)
     if request.method == "GET":
         return Response(AdminGroupSerializer(group).data)
+    if request.method == "DELETE":
+        delete_group(group)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     serializer = AdminGroupSerializer(group, data=request.data, partial=True)
     serializer.is_valid(raise_exception=True)

@@ -4,6 +4,7 @@ from datetime import datetime
 import requests
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from runtime_config.exceptions import APIKeyDecryptionError
@@ -22,10 +23,16 @@ class LLMEndpointCheckResult:
 
 
 def _used_by_active_revision(endpoint_id: int) -> bool:
-    return ConfigurationRevision.objects.filter(
-        llm_endpoint_id=endpoint_id,
-        current_for_configurations__active_for_functionalities__isnull=False,
-    ).exists()
+    return (
+        ConfigurationRevision.objects.filter(
+            llm_endpoint_id=endpoint_id,
+        )
+        .filter(
+            Q(current_for_configurations__active_for_functionalities__isnull=False)
+            | Q(status=ConfigurationRevision.Status.PROCESSING)
+        )
+        .exists()
+    )
 
 
 def _ensure_deactivation_is_safe(endpoint: LLMEndpoint, changes: dict) -> None:
@@ -37,7 +44,7 @@ def _ensure_deactivation_is_safe(endpoint: LLMEndpoint, changes: dict) -> None:
         raise ValidationError(
             {
                 "is_active": [
-                    "Resurs koji koristi aktivna konfiguracija ne moÅ¾e biti onemoguÄ‡en."
+                    "Resurs koji koristi aktivna konfiguracija ne može biti onemogućen."
                 ]
             }
         )
@@ -78,6 +85,14 @@ def update_llm_endpoint(endpoint: LLMEndpoint, changes: dict) -> LLMEndpoint:
             "last_check_error": "",
         }
     return _apply_changes(locked, changes)
+
+
+@transaction.atomic
+def deactivate_llm_endpoint(endpoint: LLMEndpoint) -> None:
+    locked = LLMEndpoint.objects.select_for_update().get(pk=endpoint.pk)
+    _ensure_deactivation_is_safe(locked, {"is_active": False})
+    locked.is_active = False
+    locked.save(update_fields=["is_active", "updated_at"])
 
 
 def _authorization_headers(endpoint: LLMEndpoint) -> dict[str, str]:

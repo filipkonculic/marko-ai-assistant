@@ -39,6 +39,10 @@ export const createProfile = (code: string, name: string, description: string) =
   })
 export const updateProfile = (profileId: number, name: string, description: string) =>
   mutate<ConfigurationProfile>(`/profiles/${profileId}/`, 'PATCH', { name, description })
+export async function deleteProfile(profileId: number) {
+  await refreshCsrfToken()
+  return request<void>(`${basePath}/profiles/${profileId}/`, { method: 'DELETE' })
+}
 export const listRevisions = (profileId: number) =>
   request<ConfigurationRevision[]>(`${basePath}/revisions/?profile_id=${profileId}`)
 export const createDraft = (profileId: number) =>
@@ -62,6 +66,10 @@ export const createLlmEndpoint = (payload: LlmEndpointPayload) =>
   mutate<LlmEndpoint>('/llm-endpoints/', 'POST', payload)
 export const updateLlmEndpoint = (id: number, payload: Partial<LlmEndpointPayload>) =>
   mutate<LlmEndpoint>(`/llm-endpoints/${id}/`, 'PATCH', payload)
+export async function deleteLlmEndpoint(id: number) {
+  await refreshCsrfToken()
+  return request<void>(`${basePath}/llm-endpoints/${id}/`, { method: 'DELETE' })
+}
 export const checkLlmEndpoint = (id: number) =>
   mutate<{
     endpoint_id: number

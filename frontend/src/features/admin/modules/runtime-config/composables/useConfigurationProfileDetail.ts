@@ -105,9 +105,9 @@ export function useConfigurationProfileDetail() {
       revisions.value = revisionValues
       const linkedRevisionId = Number(route.query.revision)
       linkedRevision = revisions.value.find((revision) => revision.id === linkedRevisionId)
-      endpoints.value = endpointValues.filter((item) => item.is_active)
-      embeddingModels.value = embeddingValues.filter((item) => item.is_active)
-      rerankerModels.value = rerankerValues.filter((item) => item.is_active)
+      endpoints.value = endpointValues
+      embeddingModels.value = embeddingValues
+      rerankerModels.value = rerankerValues
     } catch (error) {
       loadError.value = error instanceof Error ? error.message : errorMessage(error)
     } finally {

@@ -12,7 +12,7 @@ class GroupSerializer(serializers.ModelSerializer):
 
 
 class DocumentSerializer(serializers.ModelSerializer):
-    active_version_id = serializers.SerializerMethodField()
+    current_version_id = serializers.SerializerMethodField()
     allowed_groups = GroupSerializer(many=True, read_only=True)
     allowed_group_ids = serializers.PrimaryKeyRelatedField(
         source="allowed_groups",
@@ -29,20 +29,20 @@ class DocumentSerializer(serializers.ModelSerializer):
             "title",
             "description",
             "is_active",
-            "active_version_id",
+            "current_version_id",
             "allowed_groups",
             "allowed_group_ids",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        read_only_fields = ["id", "is_active", "created_at", "updated_at"]
 
-    def get_active_version_id(self, document):
-        active_version = next(
-            (version for version in document.versions.all() if version.is_active),
+    def get_current_version_id(self, document):
+        current_version = next(
+            (version for version in document.versions.all() if version.is_current),
             None,
         )
-        return active_version.pk if active_version else None
+        return current_version.pk if current_version else None
 
 
 class DocumentVersionSerializer(serializers.ModelSerializer):
@@ -53,7 +53,7 @@ class DocumentVersionSerializer(serializers.ModelSerializer):
             "document_id",
             "version_number",
             "original_filename",
-            "is_active",
+            "is_current",
             "created_at",
         ]
         read_only_fields = fields
@@ -66,7 +66,7 @@ class DocumentVersionUploadSerializer(serializers.Serializer):
 class DocumentMembershipBulkSerializer(serializers.Serializer):
     document_ids = serializers.PrimaryKeyRelatedField(
         source="documents",
-        queryset=Document.objects.all(),
+        queryset=Document.objects.filter(is_active=True),
         many=True,
         allow_empty=False,
         error_messages={

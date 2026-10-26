@@ -8,6 +8,7 @@ from django.db.models import Max
 
 from accounts.models import User
 from knowledge.exceptions import (
+    DocumentInUseError,
     DuplicateDocumentVersionError,
     KnowledgeBaseBusyError,
     UnsupportedDocumentFormatError,
@@ -58,6 +59,24 @@ def update_document(document: Document, changes: dict) -> Document:
     return locked_document
 
 
+@transaction.atomic
+def archive_document(document: Document) -> None:
+    locked_document = Document.objects.select_for_update().get(pk=document.pk)
+    functionality_codes = list(
+        locked_document.knowledge_base_links.order_by(
+            "knowledge_base__functionality__code"
+        ).values_list("knowledge_base__functionality__code", flat=True)
+    )
+    if functionality_codes:
+        raise DocumentInUseError(
+            "Dokument je prvo potrebno ukloniti iz funkcionalnosti: "
+            + ", ".join(functionality_codes)
+            + "."
+        )
+    locked_document.is_active = False
+    locked_document.save(update_fields=["is_active", "updated_at"])
+
+
 def _calculate_checksum(uploaded_file) -> str:
     digest = sha256()
     for chunk in uploaded_file.chunks():
@@ -95,7 +114,7 @@ def create_document_version(
         file=uploaded_file,
         original_filename=original_filename,
         checksum=checksum,
-        is_active=latest_version is None,
+        is_current=latest_version is None,
         created_by=created_by,
     )
     try:

@@ -10,11 +10,15 @@ class UnsupportedDocumentFormatError(KnowledgeError):
     pass
 
 
-class DocumentVersionAlreadyActiveError(KnowledgeError):
+class DocumentVersionAlreadyCurrentError(KnowledgeError):
     pass
 
 
 class DocumentHasNoActiveVersionError(KnowledgeError):
+    pass
+
+
+class DocumentInUseError(KnowledgeError):
     pass
 
 

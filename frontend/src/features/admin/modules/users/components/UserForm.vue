@@ -95,26 +95,6 @@ watch(
     <div class="space-y-5">
       <div class="flex items-center justify-between gap-5">
         <span>
-          <span class="block text-label-md text-primary">Aktivan nalog</span>
-          <span class="mt-1 block text-body-md text-secondary">
-            Neaktivan korisnik se ne može prijaviti.
-          </span>
-        </span>
-        <label class="relative inline-flex shrink-0 items-center">
-          <span class="sr-only">Aktivan nalog</span>
-          <input
-            v-model="model.is_active"
-            type="checkbox"
-            :disabled="disabled || lockAccessOptions"
-            class="peer sr-only"
-          />
-          <span
-            class="h-6 w-11 rounded-full border border-border-prominent bg-surface-subtle transition-colors peer-checked:border-primary-container peer-checked:bg-primary-container peer-disabled:opacity-60 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-primary-container after:absolute after:top-1 after:left-1 after:size-4 after:rounded-full after:bg-secondary after:transition-transform peer-checked:after:translate-x-5 peer-checked:after:bg-on-primary"
-          />
-        </label>
-      </div>
-      <div class="flex items-center justify-between gap-5">
-        <span>
           <span class="block text-label-md text-primary">Administrator</span>
           <span class="mt-1 block text-body-md text-secondary">
             Administrator može pristupiti svim administracionim modulima.

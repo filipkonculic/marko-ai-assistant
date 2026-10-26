@@ -1,22 +1,30 @@
 <script setup lang="ts">
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
+import AppDeleteDialog from '../../../../../components/ui/AppDeleteDialog.vue'
 import AppPagination from '../../../../../components/ui/AppPagination.vue'
 import AdminEmptyState from '../../../components/AdminEmptyState.vue'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
 import LlmEndpointForm from '../components/LlmEndpointForm.vue'
-import { endpointStatus, useLlmEndpointList } from '../composables/useLlmEndpointList'
+import { useLlmEndpointList } from '../composables/useLlmEndpointList'
+import { endpointStatus } from '../llmEndpointStatus'
 
 const {
   endpoints,
   loading,
   busyId,
   error,
+  selectedEndpoint,
+  deleting,
+  deleteError,
   form,
   search,
   filteredEndpoints,
   pagination,
   openCreate,
   closeDialog,
+  openDeleteDialog,
+  closeDeleteDialog,
+  remove,
   save,
   check,
 } = useLlmEndpointList()
@@ -47,12 +55,6 @@ const {
           <p class="text-label-md text-secondary">Ukupno endpointa</p>
           <p class="mt-2 font-editorial text-headline-lg text-primary">{{ endpoints.length }}</p>
           <p class="mt-1 text-code-sm text-secondary">‎</p>
-        </div>
-        <div class="rounded-card border border-border-subtle bg-surface p-5 shadow-paper">
-          <p class="text-label-md text-secondary">Aktivni endpointi</p>
-          <p class="mt-2 font-editorial text-headline-lg text-primary">
-            {{ endpoints.filter((item) => item.is_active).length }}
-          </p>
         </div>
       </div>
 
@@ -144,7 +146,7 @@ const {
                   <div class="inline-flex items-center gap-1">
                     <button
                       type="button"
-                      :disabled="busyId !== null"
+                      :disabled="busyId !== null || deleting"
                       aria-label="Provjeri dostupnost endpointa"
                       title="Provjeri dostupnost endpointa"
                       class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-primary disabled:opacity-60"
@@ -155,6 +157,16 @@ const {
                         class="size-[18px]"
                         :class="{ 'animate-spin': busyId === endpoint.id }"
                       />
+                    </button>
+                    <button
+                      type="button"
+                      :disabled="busyId !== null || deleting"
+                      :aria-label="`Obriši endpoint ${endpoint.name}`"
+                      title="Obriši endpoint"
+                      class="inline-flex size-9 items-center justify-center rounded-control text-error hover:bg-surface-subtle disabled:opacity-60"
+                      @click="openDeleteDialog(endpoint)"
+                    >
+                      <AppIcon name="trash" class="size-[18px]" />
                     </button>
                     <RouterLink
                       :to="{
@@ -234,5 +246,17 @@ const {
         </div>
       </form>
     </dialog>
+
+    <AppDeleteDialog
+      id="delete-llm-endpoint"
+      ref="deleteDialog"
+      title="Obriši LLM endpoint?"
+      description="LLM endpoint će biti obrisan. Endpoint se ne može obrisati dok ga koristi aktivna konfiguracija."
+      :subject="selectedEndpoint?.name || ''"
+      :busy="deleting"
+      :error="deleteError"
+      @close="closeDeleteDialog"
+      @confirm="remove"
+    />
   </div>
 </template>

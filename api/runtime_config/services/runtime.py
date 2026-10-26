@@ -135,13 +135,11 @@ def _validate_active_revision(
         raise FunctionalityUnavailableError(
             f"Konfiguracija funkcionalnosti {code!r} nije spremna."
         )
-    if not revision.llm_endpoint.is_active or not revision.embedding_model.is_active:
+    if not revision.llm_endpoint.is_active:
         raise FunctionalityUnavailableError(
             f"Funkcionalnost {code!r} koristi neaktivnu zavisnost modela."
         )
-    if revision.use_reranking and (
-        revision.reranker_model is None or not revision.reranker_model.is_active
-    ):
+    if revision.use_reranking and revision.reranker_model is None:
         raise FunctionalityUnavailableError(
             f"Model za ponovno rangiranje funkcionalnosti {code!r} nije dostupan."
         )

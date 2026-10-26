@@ -1,5 +1,7 @@
+from runtime_config.services.functionalities import deactivate_functionality
 from runtime_config.services.profiles import (
     create_configuration_profile,
+    deactivate_configuration_profile,
     update_configuration_profile,
 )
 from runtime_config.services.revision_impact import calculate_revision_impact
@@ -21,6 +23,8 @@ __all__ = [
     "build_assistant_configuration",
     "calculate_revision_impact",
     "create_configuration_profile",
+    "deactivate_configuration_profile",
+    "deactivate_functionality",
     "configuration_revision_cache_token",
     "get_functionality_runtime",
     "create_draft_revision",

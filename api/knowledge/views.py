@@ -7,7 +7,8 @@ from rest_framework.response import Response
 
 from knowledge.exceptions import (
     DocumentHasNoActiveVersionError,
-    DocumentVersionAlreadyActiveError,
+    DocumentInUseError,
+    DocumentVersionAlreadyCurrentError,
     DuplicateDocumentVersionError,
     KnowledgeBaseBusyError,
     KnowledgeBaseNotConfiguredError,
@@ -25,6 +26,7 @@ from knowledge.serializers import (
 from knowledge.services import (
     activate_document_version,
     add_documents_to_functionality,
+    archive_document,
     create_document,
     create_document_version,
     remove_documents_from_functionality,
@@ -35,7 +37,7 @@ from runtime_config.serializers import FunctionalityContextSerializer
 
 
 def _document_versions():
-    return DocumentVersion.objects.all()
+    return DocumentVersion.objects.filter(document__is_active=True)
 
 
 def _document_memberships():
@@ -66,6 +68,7 @@ def document_membership_list(request):
         context = FunctionalityContextSerializer(data=request.query_params)
         context.is_valid(raise_exception=True)
         memberships = _document_memberships().filter(
+            knowledge_base__functionality__is_active=True,
             knowledge_base__functionality__code=(
                 context.validated_data["functionality_code"]
             ),
@@ -119,7 +122,9 @@ def document_membership_list(request):
 @permission_classes([IsAdminUser])
 def document_list(request):
     if request.method == "GET":
-        documents = Document.objects.prefetch_related("allowed_groups", "versions")
+        documents = Document.objects.filter(is_active=True).prefetch_related(
+            "allowed_groups", "versions"
+        )
         return Response(DocumentSerializer(documents, many=True).data)
 
     serializer = DocumentSerializer(data=request.data)
@@ -131,15 +136,23 @@ def document_list(request):
     )
 
 
-@api_view(["GET", "PUT", "PATCH"])
+@api_view(["GET", "PUT", "PATCH", "DELETE"])
 @permission_classes([IsAdminUser])
 def document_detail(request, document_id):
     document = get_object_or_404(
-        Document.objects.prefetch_related("allowed_groups", "versions"),
+        Document.objects.filter(is_active=True).prefetch_related(
+            "allowed_groups", "versions"
+        ),
         pk=document_id,
     )
     if request.method == "GET":
         return Response(DocumentSerializer(document).data)
+    if request.method == "DELETE":
+        try:
+            archive_document(document)
+        except DocumentInUseError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     serializer = DocumentSerializer(
         document,
@@ -158,7 +171,7 @@ def document_detail(request, document_id):
 @permission_classes([IsAdminUser])
 @parser_classes([MultiPartParser, FormParser])
 def document_version_list(request, document_id):
-    document = get_object_or_404(Document, pk=document_id)
+    document = get_object_or_404(Document, pk=document_id, is_active=True)
     if request.method == "GET":
         versions = _document_versions().filter(document=document)
         return Response(DocumentVersionSerializer(versions, many=True).data)
@@ -189,10 +202,10 @@ def activate_document_version_view(
     request,
     version_id,
 ):
-    version = get_object_or_404(DocumentVersion, pk=version_id)
+    version = get_object_or_404(_document_versions(), pk=version_id)
     try:
         result = activate_document_version(version)
-    except DocumentVersionAlreadyActiveError as error:
+    except DocumentVersionAlreadyCurrentError as error:
         return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
     except KnowledgeBaseBusyError as error:
         return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)

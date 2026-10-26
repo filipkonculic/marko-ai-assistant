@@ -37,6 +37,10 @@ def _create_draft(
         locked_configuration = ConfigurationProfile.objects.select_for_update().get(
             pk=configuration.pk
         )
+        if not locked_configuration.is_active:
+            raise DraftRevisionRequiredError(
+                "Nacrt nije moguće kreirati za neaktivan konfiguracijski profil."
+            )
         if locked_configuration.revisions.filter(
             status=ConfigurationRevision.Status.DRAFT
         ).exists():
@@ -91,6 +95,10 @@ def create_empty_draft_revision(
         locked_configuration = ConfigurationProfile.objects.select_for_update().get(
             pk=configuration.pk
         )
+        if not locked_configuration.is_active:
+            raise DraftRevisionRequiredError(
+                "Nacrt nije moguće kreirati za neaktivan konfiguracijski profil."
+            )
         if locked_configuration.revisions.exists():
             raise RevisionBaseRequiredError(
                 "Početni nacrt može se kreirati samo za profil bez revizija."
@@ -115,6 +123,10 @@ def update_draft_revision(
 
     with transaction.atomic():
         draft = ConfigurationRevision.objects.select_for_update().get(pk=revision.pk)
+        if not draft.configuration.is_active:
+            raise DraftRevisionRequiredError(
+                "Nacrt neaktivnog konfiguracijskog profila nije moguće mijenjati."
+            )
         if draft.status != ConfigurationRevision.Status.DRAFT:
             raise DraftRevisionRequiredError("Mijenjati se može samo nacrt revizije.")
 

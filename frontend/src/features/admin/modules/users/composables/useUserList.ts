@@ -1,19 +1,13 @@
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import AppDeleteDialog from '../../../../../components/ui/AppDeleteDialog.vue'
 import { usePagination } from '../../../../../composables/usePagination'
 import { errorMessage } from '../../../../../services/http'
+import { useAuthStore } from '../../../../auth/stores/auth'
 import { listGroups } from '../../groups/services/groups'
 import type { Group } from '../../groups/types'
-import { createUser, listUsers } from '../services/users'
+import { createUser, deleteUser, listUsers } from '../services/users'
 import type { AdminUser, UserCreatePayload } from '../types'
-
-type ActivityFilter = 'all' | 'active' | 'inactive'
-
-export const userStatusOptions = [
-  { value: 'all', label: 'Svi' },
-  { value: 'active', label: 'Aktivni' },
-  { value: 'inactive', label: 'Neaktivni' },
-] as const
 
 function emptyUserForm(): UserCreatePayload {
   return {
@@ -21,7 +15,6 @@ function emptyUserForm(): UserCreatePayload {
     email: '',
     first_name: '',
     last_name: '',
-    is_active: true,
     is_staff: false,
     group_ids: [],
     password: '',
@@ -44,6 +37,7 @@ function matchesUserSearch(user: AdminUser, search: string): boolean {
 }
 
 export function useUserList() {
+  const auth = useAuthStore()
   const router = useRouter()
   const users = ref<AdminUser[]>([])
   const groups = ref<Group[]>([])
@@ -52,19 +46,18 @@ export function useUserList() {
   const loadError = ref('')
   const saveError = ref('')
   const search = ref('')
-  const status = ref<ActivityFilter>('all')
   const createDialog = useTemplateRef<HTMLDialogElement>('createDialog')
+  const deleteDialog = useTemplateRef<InstanceType<typeof AppDeleteDialog>>('deleteDialog')
+  const selectedUser = ref<AdminUser | null>(null)
+  const deleting = ref(false)
+  const deleteError = ref('')
   const form = ref<UserCreatePayload>(emptyUserForm())
 
   const filteredUsers = computed(() =>
-    users.value.filter((user) => {
-      if (status.value === 'active' && !user.is_active) return false
-      if (status.value === 'inactive' && user.is_active) return false
-      return matchesUserSearch(user, search.value)
-    }),
+    users.value.filter((user) => matchesUserSearch(user, search.value)),
   )
   const pagination = usePagination(filteredUsers)
-  watch([search, status], pagination.resetPage)
+  watch(search, pagination.resetPage)
 
   async function load() {
     loading.value = true
@@ -86,6 +79,37 @@ export function useUserList() {
 
   function closeCreateDialog() {
     if (!saving.value) createDialog.value?.close()
+  }
+
+  function openDeleteDialog(user: AdminUser) {
+    if (user.id === auth.user?.id) return
+    selectedUser.value = user
+    deleteError.value = ''
+    deleteDialog.value?.showModal()
+  }
+
+  function closeDeleteDialog() {
+    if (deleting.value) return
+    deleteDialog.value?.close()
+    selectedUser.value = null
+    deleteError.value = ''
+  }
+
+  async function remove() {
+    if (!selectedUser.value || deleting.value) return
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      const userId = selectedUser.value.id
+      await deleteUser(userId)
+      users.value = users.value.filter((user) => user.id !== userId)
+      deleteDialog.value?.close()
+      selectedUser.value = null
+    } catch (error) {
+      deleteError.value = errorMessage(error)
+    } finally {
+      deleting.value = false
+    }
   }
 
   async function submit() {
@@ -120,15 +144,20 @@ export function useUserList() {
     saving,
     loadError,
     saveError,
+    selectedUser,
+    deleting,
+    deleteError,
+    currentUserId: computed(() => auth.user?.id ?? null),
     search,
-    status,
-    statusOptions: userStatusOptions,
     form,
     filteredUsers,
     pagination,
     load,
     openCreateDialog,
     closeCreateDialog,
+    openDeleteDialog,
+    closeDeleteDialog,
+    remove,
     submit,
   }
 }

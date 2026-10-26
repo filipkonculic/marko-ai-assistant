@@ -1,9 +1,6 @@
 export type FeedbackRating = 'like' | 'dislike'
 export type FeedbackSourceSelectionStatus =
-  | 'used'
-  | 'below_rerank_threshold'
-  | 'outside_rerank_limit'
-  | 'outside_score_margin'
+  'used' | 'below_rerank_threshold' | 'outside_rerank_limit' | 'outside_score_margin'
 
 export interface FeedbackUser {
   id: number

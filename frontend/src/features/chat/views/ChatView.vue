@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import AppIcon from '../../../components/ui/AppIcon.vue'
+import AppInput from '../../../components/ui/AppInput.vue'
+import AppDeleteDialog from '../../../components/ui/AppDeleteDialog.vue'
 import ChatComposer from '../components/ChatComposer.vue'
 import ChatSidebar from '../components/ChatSidebar.vue'
 import ChatThread from '../components/ChatThread.vue'
@@ -24,11 +26,22 @@ const {
   functionalityError,
   logoutError,
   menuOpen,
+  actionConversation,
+  renameTitle,
+  conversationActionBusy,
+  conversationActionError,
   showScrollToBottom,
   selectedConversationId,
   hasConversation,
   openMenu,
   closeMenu,
+  openRenameDialog,
+  openDeleteDialog,
+  closeRenameDialog,
+  closeDeleteDialog,
+  handleConversationDialogCancel,
+  renameConversation,
+  deleteConversation,
   newChat,
   selectConversation,
   submitMessage,
@@ -58,6 +71,8 @@ const {
         :conversations="conversations"
         :selected-conversation-id="selectedConversationId"
         @select-conversation="selectConversation"
+        @rename-conversation="openRenameDialog"
+        @delete-conversation="openDeleteDialog"
         @new-chat="newChat"
         @logout="logout"
       />
@@ -81,6 +96,8 @@ const {
         :conversations="conversations"
         :selected-conversation-id="selectedConversationId"
         @select-conversation="selectConversation"
+        @rename-conversation="openRenameDialog"
+        @delete-conversation="openDeleteDialog"
         @new-chat="newChat"
         @logout="logout"
         @close="closeMenu"
@@ -177,5 +194,76 @@ const {
         </div>
       </main>
     </div>
+
+    <dialog
+      ref="renameDialog"
+      aria-labelledby="rename-conversation-title"
+      class="m-auto w-[calc(100%-2rem)] max-w-md rounded-card border border-border-prominent bg-surface p-0 text-on-surface shadow-paper backdrop:bg-primary/35"
+      @click.self="closeRenameDialog"
+      @cancel="handleConversationDialogCancel"
+    >
+      <form class="p-6 sm:p-7" @submit.prevent="renameConversation">
+        <div class="flex items-start justify-between gap-4">
+          <h2 id="rename-conversation-title" class="mt-2 text-headline-sm text-primary">
+            Preimenuj razgovor
+          </h2>
+          <button
+            type="button"
+            aria-label="Zatvori"
+            :disabled="conversationActionBusy"
+            class="flex size-10 shrink-0 items-center justify-center rounded-control text-secondary hover:bg-interactive-hover disabled:cursor-wait disabled:opacity-50"
+            @click="closeRenameDialog"
+          >
+            <AppIcon name="close" class="size-5" />
+          </button>
+        </div>
+        <div class="mt-3">
+          <AppInput
+            id="conversation-title"
+            v-model="renameTitle"
+            label="Naziv razgovora"
+            maxlength="255"
+            required
+            :disabled="conversationActionBusy"
+          />
+        </div>
+        <p v-if="conversationActionError" role="alert" class="mt-4 text-body-md text-error">
+          {{ conversationActionError }}
+        </p>
+        <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            :disabled="conversationActionBusy"
+            class="min-h-11 rounded-full border border-border-prominent px-5 text-label-md text-primary hover:bg-interactive-hover disabled:cursor-wait disabled:opacity-50"
+            @click="closeRenameDialog"
+          >
+            Otkaži
+          </button>
+          <button
+            type="submit"
+            :disabled="conversationActionBusy || !renameTitle.trim()"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-container px-5 text-label-md text-on-primary hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60"
+          >
+            <span
+              v-if="conversationActionBusy"
+              class="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+            />
+            {{ conversationActionBusy ? 'Čuvanje…' : 'Sačuvaj' }}
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <AppDeleteDialog
+      id="delete-conversation"
+      ref="deleteDialog"
+      title="Obriši razgovor?"
+      description="Razgovor će biti obrisan."
+      :subject="actionConversation?.title || 'Novi razgovor'"
+      :busy="conversationActionBusy"
+      :error="conversationActionError"
+      @close="closeDeleteDialog"
+      @confirm="deleteConversation"
+    />
   </div>
 </template>

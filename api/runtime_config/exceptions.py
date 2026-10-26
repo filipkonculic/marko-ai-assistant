@@ -10,8 +10,16 @@ class FunctionalityUnavailableError(RuntimeConfigurationError):
     pass
 
 
+class FunctionalityBusyError(RuntimeConfigurationError):
+    pass
+
+
 class ConfigurationRevisionError(Exception):
     """Base exception for invalid configuration revision operations."""
+
+
+class ConfigurationProfileDeactivationError(ConfigurationRevisionError):
+    pass
 
 
 class DraftRevisionAlreadyExistsError(ConfigurationRevisionError):

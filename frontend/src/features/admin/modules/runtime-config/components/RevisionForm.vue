@@ -201,10 +201,7 @@ function selectEndpoint(event: Event) {
             required
             class="mt-2 h-11 w-full appearance-none rounded-control border border-border-subtle bg-surface-container-lowest py-2.5 pr-10 pl-4 text-body-md text-primary transition-colors duration-75 focus:border-secondary/50 focus:ring-2 focus:ring-border-subtle focus-visible:outline-none disabled:opacity-60"
             @change="
-              update(
-                'vector_store_implementation',
-                ($event.target as HTMLSelectElement).value,
-              )
+              update('vector_store_implementation', ($event.target as HTMLSelectElement).value)
             "
           >
             <option value="numpy">NumPy</option>

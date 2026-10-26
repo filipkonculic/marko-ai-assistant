@@ -14,6 +14,7 @@ from runtime_config.serializers import (
 from runtime_config.services.llm_endpoints import (
     check_llm_endpoint,
     create_llm_endpoint,
+    deactivate_llm_endpoint,
     update_llm_endpoint,
 )
 from runtime_config.views.errors import raise_api_validation
@@ -24,7 +25,9 @@ from runtime_config.views.errors import raise_api_validation
 def llm_endpoint_list(request):
     if request.method == "GET":
         return Response(
-            LLMEndpointSerializer(LLMEndpoint.objects.all(), many=True).data
+            LLMEndpointSerializer(
+                LLMEndpoint.objects.filter(is_active=True), many=True
+            ).data
         )
 
     serializer = LLMEndpointSerializer(data=request.data)
@@ -36,12 +39,18 @@ def llm_endpoint_list(request):
     )
 
 
-@api_view(["GET", "PATCH"])
+@api_view(["GET", "PATCH", "DELETE"])
 @permission_classes([IsAdminUser])
 def llm_endpoint_detail(request, endpoint_id):
-    endpoint = get_object_or_404(LLMEndpoint, pk=endpoint_id)
+    endpoint = get_object_or_404(LLMEndpoint, pk=endpoint_id, is_active=True)
     if request.method == "GET":
         return Response(LLMEndpointSerializer(endpoint).data)
+    if request.method == "DELETE":
+        try:
+            deactivate_llm_endpoint(endpoint)
+        except DjangoValidationError as error:
+            raise_api_validation(error)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     serializer = LLMEndpointSerializer(endpoint, data=request.data, partial=True)
     serializer.is_valid(raise_exception=True)
@@ -55,7 +64,7 @@ def llm_endpoint_detail(request, endpoint_id):
 @api_view(["POST"])
 @permission_classes([IsAdminUser])
 def llm_endpoint_check(request, endpoint_id):
-    endpoint = get_object_or_404(LLMEndpoint, pk=endpoint_id)
+    endpoint = get_object_or_404(LLMEndpoint, pk=endpoint_id, is_active=True)
     result = check_llm_endpoint(endpoint)
     return Response(
         {

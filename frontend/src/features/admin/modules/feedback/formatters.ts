@@ -32,4 +32,3 @@ export function sourceSelectionLabel(status: FeedbackSourceSelectionStatus): str
   return 'Izvan margine rerank rezultata'
 }
 import type { FeedbackSourceSelectionStatus } from './types'
-

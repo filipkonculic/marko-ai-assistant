@@ -5,7 +5,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from knowledge.exceptions import (
-    DocumentVersionAlreadyActiveError,
+    DocumentVersionAlreadyCurrentError,
     KnowledgeBaseBusyError,
     KnowledgeBaseRebuildError,
 )
@@ -18,7 +18,7 @@ from knowledge.services.index_rebuild import (
     reserve_candidate_index,
 )
 from knowledge.services.knowledge_bases import get_active_revision
-from knowledge.services.versioning import set_active_version
+from knowledge.services.versioning import set_current_version
 from runtime_config.exceptions import FunctionalityNotConfiguredError
 
 
@@ -34,9 +34,9 @@ def _reserve_candidates(
 ) -> list[CandidateIndexReservation]:
     with transaction.atomic():
         locked_version = DocumentVersion.objects.select_for_update().get(pk=version.pk)
-        if locked_version.is_active:
-            raise DocumentVersionAlreadyActiveError(
-                "Odabrana verzija dokumenta je već aktivna."
+        if locked_version.is_current:
+            raise DocumentVersionAlreadyCurrentError(
+                "Odabrana verzija dokumenta je već trenutna."
             )
         knowledge_base_ids = list(
             KnowledgeBase.objects.select_for_update()
@@ -58,7 +58,7 @@ def _reserve_candidates(
             .order_by("pk")
         )
         if not knowledge_bases:
-            set_active_version(locked_version)
+            set_current_version(locked_version)
             return []
         busy_codes = [
             knowledge_base.functionality.code
@@ -91,7 +91,7 @@ def _versions_for_candidate(
             document__knowledge_bases=candidate.knowledge_base_id,
             document__is_active=True,
         )
-        .filter(Q(pk=target_version.pk) | Q(is_active=True))
+        .filter(Q(pk=target_version.pk) | Q(is_current=True))
         .exclude(
             ~Q(pk=target_version.pk),
             document_id=target_version.document_id,
@@ -135,7 +135,7 @@ def _promote_candidates(
                     "Aktivna konfiguracija se promijenila tokom izgradnje indeksa."
                 )
 
-        set_active_version(locked_version)
+        set_current_version(locked_version)
         completed_at = timezone.now()
         for candidate in candidates:
             promote_candidate_index(
@@ -173,7 +173,8 @@ def activate_document_version(
     except Exception as error:
         mark_candidates_failed(candidates, error)
         raise KnowledgeBaseRebuildError(
-            "Verziju dokumenta nije moguće aktivirati. Prethodna verzija i indeksi ostaju aktivni."
+            "Verziju dokumenta nije moguće aktivirati. "
+            "Prethodna verzija i indeksi ostaju u upotrebi."
         ) from error
 
     return DocumentVersionActivationResult(

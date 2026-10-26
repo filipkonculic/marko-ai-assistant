@@ -18,7 +18,7 @@ const sortedVersions = computed(() =>
 const pagination = usePagination(sortedVersions)
 
 function canActivate(version: DocumentVersion) {
-  return props.activatingId === null && !version.is_active
+  return props.activatingId === null && !version.is_current
 }
 
 function openConfirmation(version: DocumentVersion) {
@@ -109,10 +109,10 @@ const dateFormatter = new Intl.DateTimeFormat('sr-Latn-BA', {
           </button>
           <span class="flex min-h-10 w-3 items-center justify-center">
             <span
-              :class="version.is_active ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
+              :class="version.is_current ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
               class="size-2 rounded-full"
-              :aria-label="version.is_active ? 'Aktivna verzija' : undefined"
-              :title="version.is_active ? 'Aktivna verzija' : undefined"
+              :aria-label="version.is_current ? 'Trenutna verzija' : undefined"
+              :title="version.is_current ? 'Trenutna verzija' : undefined"
             />
           </span>
         </div>

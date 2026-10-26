@@ -97,11 +97,17 @@ def _reserve_rebuild(
         if target_document_ids == previous_document_ids:
             return None
 
+        list(
+            Document.objects.select_for_update()
+            .filter(pk__in=target_document_ids)
+            .order_by("pk")
+            .values_list("pk", flat=True)
+        )
         eligible_document_ids = set(
             Document.objects.filter(
                 pk__in=target_document_ids,
                 is_active=True,
-                versions__is_active=True,
+                versions__is_current=True,
             ).values_list("pk", flat=True)
         )
         if eligible_document_ids != set(target_document_ids):
@@ -122,7 +128,7 @@ def _build_rebuild(reservation: MembershipRebuild) -> None:
         DocumentVersion.objects.filter(
             document_id__in=reservation.target_document_ids,
             document__is_active=True,
-            is_active=True,
+            is_current=True,
         )
         .select_related("document")
         .order_by("document_id", "version_number")

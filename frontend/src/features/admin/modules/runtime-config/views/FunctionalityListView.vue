@@ -64,16 +64,12 @@ const { functionalities, loading, loadError, search, filteredFunctionalities, lo
           "
           class="rounded-card border border-border-subtle bg-surface p-6 shadow-paper"
         >
-          <div class="flex items-start justify-between gap-4">
+          <div class="flex items-start">
             <span
               class="flex size-11 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-surface-subtle text-secondary"
-              ><AppIcon :name="functionalityIcon(item.code)" class="size-6" /></span
-            ><span
-              :class="item.is_active ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
-              class="mt-2 size-2 rounded-full"
-              :aria-label="item.is_active ? 'Aktivna funkcionalnost' : 'Neaktivna funkcionalnost'"
-              :title="item.is_active ? 'Aktivna funkcionalnost' : 'Neaktivna funkcionalnost'"
-            />
+            >
+              <AppIcon :name="functionalityIcon(item.code)" class="size-6" />
+            </span>
           </div>
           <h2 class="mt-5 text-headline-sm text-primary">{{ item.name }}</h2>
           <p class="mt-2 line-clamp-3 min-h-18 text-body-md text-secondary">

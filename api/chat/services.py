@@ -31,7 +31,8 @@ class MessageExchange:
 
 def _validate_message_feedback_target(message: Message, user: User) -> None:
     if (
-        message.role != Message.Role.ASSISTANT
+        not message.conversation.is_active
+        or message.role != Message.Role.ASSISTANT
         or message.status != Message.Status.COMPLETED
     ):
         raise MessageFeedbackError(
@@ -85,6 +86,27 @@ def rename_conversation(conversation: Conversation, title: str) -> Conversation:
     return conversation
 
 
+@transaction.atomic
+def archive_conversation(conversation: Conversation, user: User) -> None:
+    locked_conversation = Conversation.objects.select_for_update().get(
+        pk=conversation.pk
+    )
+    if (
+        not locked_conversation.is_active
+        or not locked_conversation.participants.filter(user=user).exists()
+    ):
+        raise ConversationAccessError("Razgovor nije dostupan.")
+    if locked_conversation.messages.filter(
+        role=Message.Role.ASSISTANT,
+        status=Message.Status.PENDING,
+    ).exists():
+        raise ConversationBusyError(
+            "Razgovor nije moguće arhivirati dok se odgovor priprema."
+        )
+    locked_conversation.is_active = False
+    locked_conversation.save(update_fields=["is_active", "updated_at"])
+
+
 def _conversation_title(question: str) -> str:
     first_line = question.splitlines()[0].strip()
     if len(first_line) <= 80:
@@ -119,7 +141,7 @@ def _start_exchange(
         is_participant = locked_conversation.participants.filter(
             user=user,
         ).exists()
-        if not is_participant:
+        if not locked_conversation.is_active or not is_participant:
             raise ConversationAccessError("Potrebno je aktivno članstvo u razgovoru.")
         if locked_conversation.messages.filter(
             role=Message.Role.ASSISTANT,

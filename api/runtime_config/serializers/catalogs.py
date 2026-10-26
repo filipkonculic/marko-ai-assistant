@@ -30,6 +30,7 @@ class LLMEndpointSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             "id",
+            "is_active",
             "last_check_status",
             "last_checked_at",
             "last_check_error",
@@ -52,7 +53,6 @@ class ModelCatalogSerializer(serializers.ModelSerializer):
             "model_id",
             "display_name",
             "description",
-            "is_active",
         ]
         read_only_fields = fields
 

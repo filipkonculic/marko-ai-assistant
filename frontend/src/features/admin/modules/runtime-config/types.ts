@@ -86,7 +86,6 @@ export interface LlmEndpoint {
   name: string
   base_url: string
   has_api_key: boolean
-  is_active: boolean
   last_check_status: 'unknown' | 'available' | 'unavailable'
   last_checked_at: string | null
   last_check_error: string
@@ -98,7 +97,6 @@ export interface LlmEndpointPayload {
   name: string
   base_url: string
   api_key?: string
-  is_active: boolean
 }
 
 export interface ModelCatalogEntry {
@@ -106,7 +104,6 @@ export interface ModelCatalogEntry {
   model_id: string
   display_name: string
   description: string
-  is_active: boolean
 }
 
 export interface RevisionImpact {

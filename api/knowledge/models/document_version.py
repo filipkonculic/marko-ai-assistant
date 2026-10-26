@@ -23,7 +23,7 @@ class DocumentVersion(models.Model):
     file = models.FileField(upload_to=document_version_upload_path)
     original_filename = models.CharField(max_length=255)
     checksum = models.CharField(max_length=64)
-    is_active = models.BooleanField(default=False)
+    is_current = models.BooleanField(default=False)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -46,8 +46,8 @@ class DocumentVersion(models.Model):
             ),
             models.UniqueConstraint(
                 fields=["document"],
-                condition=Q(is_active=True),
-                name="unique_active_version_per_document",
+                condition=Q(is_current=True),
+                name="unique_current_version_per_document",
             ),
         ]
 

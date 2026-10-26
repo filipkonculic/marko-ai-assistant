@@ -60,6 +60,11 @@ export async function updateDocument(documentId: number, payload: DocumentPayloa
   })
 }
 
+export async function deleteDocument(documentId: number) {
+  await refreshCsrfToken()
+  return request<void>(`/knowledge/documents/${documentId}/`, { method: 'DELETE' })
+}
+
 export const listDocumentVersions = (documentId: number) =>
   request<DocumentVersion[]>(`/knowledge/documents/${documentId}/versions/`)
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
+import AppDeleteDialog from '../../../../../components/ui/AppDeleteDialog.vue'
 import AppInput from '../../../../../components/ui/AppInput.vue'
 import AppPagination from '../../../../../components/ui/AppPagination.vue'
 import AdminEmptyState from '../../../components/AdminEmptyState.vue'
@@ -17,12 +18,18 @@ const {
   description,
   saving,
   saveError,
+  selectedProfile,
+  deleting,
+  deleteError,
   filteredProfiles,
   pagination,
   dateFormatter,
   load,
   openCreateDialog,
   closeCreateDialog,
+  openDeleteDialog,
+  closeDeleteDialog,
+  remove,
   create,
 } = useConfiguration(props)
 </script>
@@ -137,17 +144,30 @@ const {
                   "
                 />
               </td>
-              <td class="px-5 py-4 text-right">
-                <RouterLink
-                  :to="{
-                    name: 'admin-functionality-configuration-profile',
-                    params: { functionalityCode: functionality.code, profileId: profile.id },
-                  }"
-                  :aria-label="`Otvori profil ${profile.name}`"
-                  class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-primary"
-                >
-                  <AppIcon name="arrow" class="size-[18px] group-hover:translate-x-0.5" />
-                </RouterLink>
+              <td class="px-5 py-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button
+                    v-if="profile.id !== functionality.active_profile_id"
+                    type="button"
+                    :disabled="deleting"
+                    :aria-label="`Obriši profil ${profile.name}`"
+                    title="Obriši profil"
+                    class="inline-flex size-9 items-center justify-center rounded-control text-error hover:bg-surface-subtle disabled:opacity-60"
+                    @click="openDeleteDialog(profile)"
+                  >
+                    <AppIcon name="trash" class="size-[18px]" />
+                  </button>
+                  <RouterLink
+                    :to="{
+                      name: 'admin-functionality-configuration-profile',
+                      params: { functionalityCode: functionality.code, profileId: profile.id },
+                    }"
+                    :aria-label="`Otvori profil ${profile.name}`"
+                    class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-primary"
+                  >
+                    <AppIcon name="arrow" class="size-[18px] group-hover:translate-x-0.5" />
+                  </RouterLink>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -237,5 +257,17 @@ const {
         </div>
       </form>
     </dialog>
+
+    <AppDeleteDialog
+      id="delete-configuration-profile"
+      ref="deleteDialog"
+      title="Obriši konfiguracijski profil?"
+      description="Konfiguracijski profil će biti obrisan. Aktivni profil i profil čija je revizija u obradi ne mogu biti obrisani."
+      :subject="selectedProfile?.name || ''"
+      :busy="deleting"
+      :error="deleteError"
+      @close="closeDeleteDialog"
+      @confirm="remove"
+    />
   </div>
 </template>

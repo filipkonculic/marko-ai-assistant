@@ -2,12 +2,13 @@ import { storeToRefs } from 'pinia'
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { errorMessage } from '../../../services/http'
+import AppDeleteDialog from '../../../components/ui/AppDeleteDialog.vue'
 import { useAuthStore } from '../../auth/stores/auth'
 import { getUserDisplayName } from '../../auth/user'
 import ChatComposer from '../components/ChatComposer.vue'
 import { listFunctionalities } from '../services/chat'
 import { useChatStore } from '../stores/chat'
-import type { ChatFunctionality, ChatSource } from '../types'
+import type { ChatFunctionality, ChatSource, Conversation } from '../types'
 
 export function useChatPage() {
   const auth = useAuthStore()
@@ -31,7 +32,13 @@ export function useChatPage() {
   const composer = useTemplateRef<InstanceType<typeof ChatComposer>>('composer')
   const chatEnd = useTemplateRef<HTMLDivElement>('chatEnd')
   const mobileMenu = useTemplateRef<HTMLDialogElement>('mobileMenu')
+  const renameDialog = useTemplateRef<HTMLDialogElement>('renameDialog')
+  const deleteDialog = useTemplateRef<InstanceType<typeof AppDeleteDialog>>('deleteDialog')
   const menuOpen = ref(false)
+  const actionConversation = ref<Conversation | null>(null)
+  const renameTitle = ref('')
+  const conversationActionBusy = ref(false)
+  const conversationActionError = ref('')
   const showScrollToBottom = ref(false)
   let desktop: MediaQueryList | undefined
   let navigationVersion = 0
@@ -66,6 +73,79 @@ export function useChatPage() {
 
   function closeOnDesktop() {
     if (desktop?.matches) closeMenu()
+  }
+
+  function openRenameDialog(conversation: Conversation) {
+    actionConversation.value = conversation
+    renameTitle.value = conversation.title || 'Novi razgovor'
+    conversationActionError.value = ''
+    closeMenu()
+    renameDialog.value?.showModal()
+  }
+
+  function openDeleteDialog(conversation: Conversation) {
+    actionConversation.value = conversation
+    conversationActionError.value = ''
+    closeMenu()
+    deleteDialog.value?.showModal()
+  }
+
+  function resetConversationAction() {
+    if (conversationActionBusy.value) return
+    actionConversation.value = null
+    conversationActionError.value = ''
+  }
+
+  function closeRenameDialog() {
+    if (conversationActionBusy.value) return
+    renameDialog.value?.close()
+    resetConversationAction()
+  }
+
+  function closeDeleteDialog() {
+    if (conversationActionBusy.value) return
+    deleteDialog.value?.close()
+    resetConversationAction()
+  }
+
+  function handleConversationDialogCancel(event: Event) {
+    if (conversationActionBusy.value) event.preventDefault()
+  }
+
+  async function renameConversation() {
+    const conversation = actionConversation.value
+    const title = renameTitle.value.trim()
+    if (!conversation || !title || conversationActionBusy.value) return
+    conversationActionBusy.value = true
+    conversationActionError.value = ''
+    try {
+      await chat.renameConversation(conversation.id, title)
+      renameDialog.value?.close()
+      actionConversation.value = null
+    } catch (error) {
+      conversationActionError.value = errorMessage(error)
+    } finally {
+      conversationActionBusy.value = false
+    }
+  }
+
+  async function deleteConversation() {
+    const conversation = actionConversation.value
+    if (!conversation || conversationActionBusy.value) return
+    conversationActionBusy.value = true
+    conversationActionError.value = ''
+    try {
+      await chat.deleteConversation(conversation.id)
+      deleteDialog.value?.close()
+      resetConversationAction()
+      if (selectedConversationId.value === conversation.id) {
+        await router.replace({ name: 'chat' })
+      }
+    } catch (error) {
+      conversationActionError.value = errorMessage(error)
+    } finally {
+      conversationActionBusy.value = false
+    }
   }
 
   function updateScrollToBottom() {
@@ -194,6 +274,8 @@ export function useChatPage() {
     window.removeEventListener('scroll', updateScrollToBottom)
     window.removeEventListener('resize', updateScrollToBottom)
     mobileMenu.value?.close()
+    renameDialog.value?.close()
+    deleteDialog.value?.close()
   })
 
   return {
@@ -214,11 +296,22 @@ export function useChatPage() {
     functionalityError,
     logoutError,
     menuOpen,
+    actionConversation,
+    renameTitle,
+    conversationActionBusy,
+    conversationActionError,
     showScrollToBottom,
     selectedConversationId,
     hasConversation,
     openMenu,
     closeMenu,
+    openRenameDialog,
+    openDeleteDialog,
+    closeRenameDialog,
+    closeDeleteDialog,
+    handleConversationDialogCancel,
+    renameConversation,
+    deleteConversation,
     newChat,
     selectConversation,
     submitMessage,

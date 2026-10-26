@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
+import AppDeleteDialog from '../../../../../components/ui/AppDeleteDialog.vue'
 import AppPagination from '../../../../../components/ui/AppPagination.vue'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
 import AdminGroupSummary from '../../../components/AdminGroupSummary.vue'
 import DocumentForm from '../components/DocumentForm.vue'
-import {
-  documentDateFormatter as dateFormatter,
-  documentStatusOptions as statusOptions,
-  useDocumentList,
-} from '../composables/useDocumentList'
+import { documentDateFormatter as dateFormatter, useDocumentList } from '../composables/useDocumentList'
 
 const {
   documents,
@@ -17,14 +14,19 @@ const {
   saving,
   loadError,
   saveError,
+  selectedDocument,
+  deleting,
+  deleteError,
   search,
-  status,
   form,
   filteredDocuments,
   pagination,
   load,
   openCreateDialog,
   closeCreateDialog,
+  openDeleteDialog,
+  closeDeleteDialog,
+  remove,
   submit,
 } = useDocumentList()
 </script>
@@ -65,8 +67,8 @@ const {
         </div>
       </div>
 
-      <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-        <label v-if="documents.length" class="relative flex-1">
+      <div class="mt-6">
+        <label v-if="documents.length" class="relative block">
           <span class="sr-only">Pretraži dokumente</span>
           <AppIcon
             name="search"
@@ -79,25 +81,6 @@ const {
             class="min-h-11 w-full rounded-control border border-border-subtle bg-surface pl-10 pr-4 text-body-md text-primary focus:border-secondary/50 focus:ring-2 focus:ring-border-subtle focus-visible:outline-none"
           />
         </label>
-        <fieldset
-          class="flex min-h-11 shrink-0 items-center rounded-full bg-surface-subtle p-1 text-code-sm"
-        >
-          <legend class="sr-only">Filtriraj prema aktivnosti</legend>
-          <label
-            v-for="option in statusOptions"
-            :key="option.value"
-            class="relative cursor-pointer rounded-full px-3 py-2 text-secondary hover:text-primary has-[:checked]:bg-surface has-[:checked]:text-primary has-[:checked]:shadow-sm has-[:focus-visible]:outline-2"
-          >
-            <input
-              v-model="status"
-              type="radio"
-              name="document-status"
-              :value="option.value"
-              class="sr-only"
-            />
-            {{ option.label }}
-          </label>
-        </fieldset>
       </div>
 
       <AdminLoadingState v-if="loading" label="Učitavanje dokumenata…" />
@@ -168,14 +151,26 @@ const {
                 <td class="px-5 py-4 text-code-sm whitespace-nowrap text-secondary">
                   {{ dateFormatter.format(new Date(document.updated_at)) }}
                 </td>
-                <td class="px-5 py-4 text-right">
-                  <RouterLink
-                    :to="{ name: 'admin-document-detail', params: { documentId: document.id } }"
-                    :aria-label="`Otvori dokument ${document.title}`"
-                    class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-primary"
-                  >
-                    <AppIcon name="arrow" class="size-[18px] group-hover:translate-x-0.5" />
-                  </RouterLink>
+                <td class="px-5 py-4 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      :disabled="deleting"
+                      :aria-label="`Obriši dokument ${document.title}`"
+                      title="Obriši dokument"
+                      class="inline-flex size-9 items-center justify-center rounded-control text-error hover:bg-surface-subtle disabled:opacity-60"
+                      @click="openDeleteDialog(document)"
+                    >
+                      <AppIcon name="trash" class="size-[18px]" />
+                    </button>
+                    <RouterLink
+                      :to="{ name: 'admin-document-detail', params: { documentId: document.id } }"
+                      :aria-label="`Otvori dokument ${document.title}`"
+                      class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-primary"
+                    >
+                      <AppIcon name="arrow" class="size-[18px] group-hover:translate-x-0.5" />
+                    </RouterLink>
+                  </div>
                 </td>
               </tr>
             </tbody>
@@ -201,7 +196,7 @@ const {
           {{ documents.length ? 'Nema rezultata' : 'Nema dokumenata' }}
         </h2>
         <p class="mt-2 text-body-md text-secondary">
-          {{ documents.length ? 'Promijenite pretragu ili filter.' : 'Kreirajte prvi dokument.' }}
+          {{ documents.length ? 'Promijenite pretragu.' : 'Kreirajte prvi dokument.' }}
         </p>
       </div>
     </section>
@@ -256,5 +251,17 @@ const {
         </div>
       </form>
     </dialog>
+
+    <AppDeleteDialog
+      id="delete-document"
+      ref="deleteDialog"
+      title="Obriši dokument?"
+      description="Dokument će biti obrisan. Prvo ga uklonite iz baza znanja svih funkcionalnosti koje ga koriste."
+      :subject="selectedDocument?.title || ''"
+      :busy="deleting"
+      :error="deleteError"
+      @close="closeDeleteDialog"
+      @confirm="remove"
+    />
   </div>
 </template>

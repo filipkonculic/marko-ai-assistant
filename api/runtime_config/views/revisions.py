@@ -28,7 +28,10 @@ from runtime_config.views.errors import raise_api_validation
 
 
 def _revision_queryset():
-    return ConfigurationRevision.objects.select_related(
+    return ConfigurationRevision.objects.filter(
+        configuration__functionality__is_active=True,
+        configuration__is_active=True,
+    ).select_related(
         "configuration__functionality__active_configuration__current_revision",
         "configuration__functionality__knowledge_base__active_index",
         "created_by",

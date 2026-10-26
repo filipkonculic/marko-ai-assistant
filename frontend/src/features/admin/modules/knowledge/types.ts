@@ -4,8 +4,7 @@ export interface KnowledgeDocument {
   id: number
   title: string
   description: string
-  is_active: boolean
-  active_version_id: number | null
+  current_version_id: number | null
   allowed_groups: Group[]
   created_at: string
   updated_at: string
@@ -16,14 +15,13 @@ export interface DocumentVersion {
   document_id: number
   version_number: number
   original_filename: string
-  is_active: boolean
+  is_current: boolean
   created_at: string
 }
 
 export interface DocumentPayload {
   title: string
   description: string
-  is_active: boolean
   allowed_group_ids: number[]
 }
 

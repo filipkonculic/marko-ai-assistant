@@ -1,7 +1,8 @@
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
+import AppDeleteDialog from '../../../../../components/ui/AppDeleteDialog.vue'
 import { usePagination } from '../../../../../composables/usePagination'
 import { errorMessage } from '../../../../../services/http'
-import { createProfile, listProfiles } from '../services/runtimeConfig'
+import { createProfile, deleteProfile, listProfiles } from '../services/runtimeConfig'
 import type { ConfigurationProfile, Functionality } from '../types'
 
 export function useConfiguration(props: Readonly<{ functionality: Functionality }>) {
@@ -10,6 +11,10 @@ export function useConfiguration(props: Readonly<{ functionality: Functionality 
   const loadError = ref('')
   const search = ref('')
   const createDialog = useTemplateRef<HTMLDialogElement>('createDialog')
+  const deleteDialog = useTemplateRef<InstanceType<typeof AppDeleteDialog>>('deleteDialog')
+  const selectedProfile = ref<ConfigurationProfile | null>(null)
+  const deleting = ref(false)
+  const deleteError = ref('')
   const name = ref('')
   const description = ref('')
   const saving = ref(false)
@@ -63,6 +68,37 @@ export function useConfiguration(props: Readonly<{ functionality: Functionality 
     if (!saving.value) createDialog.value?.close()
   }
 
+  function openDeleteDialog(profile: ConfigurationProfile) {
+    if (profile.id === props.functionality.active_profile_id) return
+    selectedProfile.value = profile
+    deleteError.value = ''
+    deleteDialog.value?.showModal()
+  }
+
+  function closeDeleteDialog() {
+    if (deleting.value) return
+    deleteDialog.value?.close()
+    selectedProfile.value = null
+    deleteError.value = ''
+  }
+
+  async function remove() {
+    if (!selectedProfile.value || deleting.value) return
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      const profileId = selectedProfile.value.id
+      await deleteProfile(profileId)
+      profiles.value = profiles.value.filter((profile) => profile.id !== profileId)
+      deleteDialog.value?.close()
+      selectedProfile.value = null
+    } catch (error) {
+      deleteError.value = errorMessage(error)
+    } finally {
+      deleting.value = false
+    }
+  }
+
   async function create() {
     if (!name.value.trim() || saving.value) return
     saving.value = true
@@ -101,12 +137,18 @@ export function useConfiguration(props: Readonly<{ functionality: Functionality 
     description,
     saving,
     saveError,
+    selectedProfile,
+    deleting,
+    deleteError,
     filteredProfiles,
     pagination,
     dateFormatter,
     load,
     openCreateDialog,
     closeCreateDialog,
+    openDeleteDialog,
+    closeDeleteDialog,
+    remove,
     create,
   }
 }

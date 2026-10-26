@@ -13,14 +13,13 @@ import {
 import type { DocumentPayload, DocumentVersion, KnowledgeDocument } from '../types'
 
 function emptyDocumentForm(): DocumentPayload {
-  return { title: '', description: '', is_active: true, allowed_group_ids: [] }
+  return { title: '', description: '', allowed_group_ids: [] }
 }
 
 function documentForm(document: KnowledgeDocument): DocumentPayload {
   return {
     title: document.title,
     description: document.description,
-    is_active: document.is_active,
     allowed_group_ids: document.allowed_groups.map((group) => group.id),
   }
 }

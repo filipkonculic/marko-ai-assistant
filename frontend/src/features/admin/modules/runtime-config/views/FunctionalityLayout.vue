@@ -29,19 +29,9 @@ const { functionalityCode, functionality, loading, loadError, tabs, isActiveTab,
     </div>
     <template v-else-if="functionality">
       <header class="mt-4 border-b border-border-subtle pb-5">
-        <div class="flex flex-wrap items-center gap-3">
-          <p class="text-code-sm tracking-wide text-secondary uppercase">
-            Funkcionalnost #{{ functionality.id }}
-          </p>
-          <span
-            :class="functionality.is_active ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
-            class="size-2 rounded-full"
-            :aria-label="
-              functionality.is_active ? 'Aktivna funkcionalnost' : 'Neaktivna funkcionalnost'
-            "
-            :title="functionality.is_active ? 'Aktivna funkcionalnost' : 'Neaktivna funkcionalnost'"
-          />
-        </div>
+        <p class="text-code-sm tracking-wide text-secondary uppercase">
+          Funkcionalnost #{{ functionality.id }}
+        </p>
         <h1 class="mt-2 font-editorial text-headline-lg text-primary">{{ functionality.name }}</h1>
         <p class="mt-2 max-w-reading text-body-md text-secondary">
           {{ functionality.description }}

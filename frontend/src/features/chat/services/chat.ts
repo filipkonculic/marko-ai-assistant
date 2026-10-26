@@ -19,6 +19,19 @@ export async function createConversation() {
   return request<ConversationDetail>('/chat/conversations/', { method: 'POST' })
 }
 
+export async function renameConversation(conversationId: number, title: string) {
+  await refreshCsrfToken()
+  return request<Conversation>(`/chat/conversations/${conversationId}/`, {
+    method: 'PATCH',
+    body: { title },
+  })
+}
+
+export async function deleteConversation(conversationId: number) {
+  await refreshCsrfToken()
+  return request<void>(`/chat/conversations/${conversationId}/`, { method: 'DELETE' })
+}
+
 export async function sendMessage(
   conversationId: number,
   content: string,

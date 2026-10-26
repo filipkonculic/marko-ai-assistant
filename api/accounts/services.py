@@ -106,6 +106,15 @@ def update_user(user: User, changes: dict[str, Any], acting_user: User) -> User:
     return user
 
 
+@transaction.atomic
+def deactivate_user(user: User, acting_user: User) -> None:
+    locked_user = get_user_model().objects.select_for_update().get(pk=user.pk)
+    if locked_user == acting_user:
+        raise ValidationError({"detail": ["Ne možete deaktivirati vlastiti nalog."]})
+    locked_user.is_active = False
+    locked_user.save(update_fields=["is_active"])
+
+
 def change_password(user: User, password: str) -> User:
     user.set_password(password)
     user.save(update_fields=["password"])
@@ -122,3 +131,9 @@ def update_group(group: Group, changes: dict[str, Any]) -> Group:
     if changes:
         group.save(update_fields=sorted(changes))
     return group
+
+
+@transaction.atomic
+def delete_group(group: Group) -> None:
+    locked_group = Group.objects.select_for_update().get(pk=group.pk)
+    locked_group.delete()

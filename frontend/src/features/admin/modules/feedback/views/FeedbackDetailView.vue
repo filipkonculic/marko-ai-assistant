@@ -15,9 +15,7 @@ import type { FeedbackSourceSelectionStatus } from '../types'
 const { feedback, loading, loadError, sourceSummary, load } = useFeedbackDetail()
 
 function sourceStatusClass(status: FeedbackSourceSelectionStatus) {
-  return status === 'used'
-    ? 'bg-emerald-50 text-emerald-700'
-    : 'bg-surface-subtle text-secondary'
+  return status === 'used' ? 'bg-emerald-50 text-emerald-700' : 'bg-surface-subtle text-secondary'
 }
 </script>
 
@@ -47,9 +45,7 @@ function sourceStatusClass(status: FeedbackSourceSelectionStatus) {
       <header class="mt-4 border-b border-border-subtle pb-7">
         <div class="flex flex-wrap items-center gap-3">
           <p class="text-code-sm tracking-wide text-secondary uppercase">
-           Ocjena #{{
-              feedback.id
-            }}
+            Ocjena #{{ feedback.id }}
           </p>
           <span
             :class="feedback.rating === 'like' ? 'text-emerald-700' : 'text-error'"
@@ -123,9 +119,7 @@ function sourceStatusClass(status: FeedbackSourceSelectionStatus) {
                   <p class="text-headline-sm text-primary">{{ sourceSummary.reranked }}</p>
                   <p class="mt-1 text-code-sm text-secondary">Odabrani rerankingom</p>
                 </div>
-                <span
-                  v-if="sourceSummary.reranked !== null"
-                  class="hidden text-secondary sm:block"
+                <span v-if="sourceSummary.reranked !== null" class="hidden text-secondary sm:block"
                   >→</span
                 >
                 <div>
@@ -259,7 +253,7 @@ function sourceStatusClass(status: FeedbackSourceSelectionStatus) {
                 </dd>
               </div>
               <div>
-                <dt class="text-code-sm text-secondary">ID indeksa</dt>
+                <dt class="text-code-sm text-secondary">ID indeksa baze znanja</dt>
                 <dd class="mt-1 text-label-md text-primary">
                   {{ feedback.index ? feedback.index.id : 'Nije zabilježen' }}
                 </dd>
@@ -272,7 +266,6 @@ function sourceStatusClass(status: FeedbackSourceSelectionStatus) {
               </div>
             </dl>
           </section>
-
         </aside>
       </div>
     </template>

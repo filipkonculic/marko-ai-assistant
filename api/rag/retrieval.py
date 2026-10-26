@@ -11,7 +11,7 @@ class RetrievalService:
         self, query: str, user, top_k: int, min_score: float | None
     ) -> list[dict]:
         accessible_chunks = DocumentChunk.objects.filter(
-            document_version__is_active=True,
+            document_version__is_current=True,
             document_version__document__is_active=True,
             knowledge_base_index_id=self.knowledge_base_index_id,
         )

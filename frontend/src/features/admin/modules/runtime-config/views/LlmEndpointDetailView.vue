@@ -3,6 +3,7 @@ import AppIcon from '../../../../../components/ui/AppIcon.vue'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
 import LlmEndpointForm from '../components/LlmEndpointForm.vue'
 import { useLlmEndpointDetail } from '../composables/useLlmEndpointDetail'
+import { endpointStatus } from '../llmEndpointStatus'
 
 const {
   endpoint,
@@ -41,14 +42,15 @@ const {
     </div>
     <template v-else-if="endpoint">
       <header class="mt-4 border-b border-border-subtle pb-7">
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-3">
           <p class="text-code-sm tracking-wide text-secondary uppercase">
             LLM endpoint #{{ endpoint.id }}
           </p>
           <span
-            :class="endpoint.is_active ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
+            :class="endpointStatus[endpoint.last_check_status].className"
             class="size-2 rounded-full"
-            :title="endpoint.is_active ? 'Aktivan endpoint' : 'Neaktivan endpoint'"
+            :aria-label="endpointStatus[endpoint.last_check_status].label"
+            :title="endpointStatus[endpoint.last_check_status].label"
           />
         </div>
         <h1 class="mt-2 font-editorial text-headline-lg text-primary">{{ endpoint.name }}</h1>
@@ -119,11 +121,15 @@ const {
           </p>
           <p
             v-if="endpoint.last_check_error"
-            class="mt-4 rounded-control bg-error-container p-3 text-body-md text-on-error-container"
+            class="mt-4 rounded-control bg-error-container p-3 text-body-md text-on-error-container [overflow-wrap:anywhere]"
           >
             {{ endpoint.last_check_error }}
           </p>
-          <p v-if="checkError" role="alert" class="mt-4 text-body-md text-error">
+          <p
+            v-if="checkError"
+            role="alert"
+            class="mt-4 text-body-md text-error [overflow-wrap:anywhere]"
+          >
             {{ checkError }}
           </p>
         </section>

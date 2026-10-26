@@ -16,6 +16,7 @@ class ConfigurationProfileSerializer(serializers.ModelSerializer):
             "functionality_code",
             "name",
             "description",
+            "is_active",
             "current_revision_id",
             "created_at",
             "updated_at",
@@ -23,6 +24,7 @@ class ConfigurationProfileSerializer(serializers.ModelSerializer):
         read_only_fields = [
             "id",
             "functionality_code",
+            "is_active",
             "current_revision_id",
             "created_at",
             "updated_at",

@@ -49,15 +49,7 @@ const {
     </div>
     <template v-else-if="user">
       <header class="mt-4 border-b border-border-subtle pb-7">
-        <div class="flex flex-wrap items-center gap-3">
-          <p class="text-code-sm tracking-wide text-secondary uppercase">Korisnik #{{ user.id }}</p>
-          <span
-            :class="user.is_active ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
-            class="size-2 rounded-full"
-            :aria-label="user.is_active ? 'Aktivan korisnik' : 'Neaktivan korisnik'"
-            :title="user.is_active ? 'Aktivan korisnik' : 'Neaktivan korisnik'"
-          />
-        </div>
+        <p class="text-code-sm tracking-wide text-secondary uppercase">Korisnik #{{ user.id }}</p>
         <h1 class="mt-2 font-editorial text-headline-lg text-primary">
           {{ [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username }}
         </h1>

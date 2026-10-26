@@ -31,6 +31,7 @@ from chat.serializers import (
     MessageSerializer,
 )
 from chat.services import (
+    archive_conversation,
     create_conversation,
     remove_message_feedback,
     rename_conversation,
@@ -82,7 +83,7 @@ def _feedback_detail_queryset():
 def _accessible_conversations(user):
     return Conversation.objects.filter(
         participants__user=user,
-        archived_at__isnull=True,
+        is_active=True,
     ).distinct()
 
 
@@ -136,6 +137,7 @@ def message_feedback_detail(request, message_id):
         Message.objects.filter(
             pk=message_id,
             conversation__participants__user=request.user,
+            conversation__is_active=True,
         ).distinct(),
     )
     try:
@@ -158,12 +160,20 @@ def message_feedback_detail(request, message_id):
     return Response(MessageFeedbackSerializer(feedback).data)
 
 
-@api_view(["GET", "PATCH"])
+@api_view(["GET", "PATCH", "DELETE"])
 def conversation_detail(request, conversation_id):
     conversation = get_object_or_404(
         _conversations_with_messages(request.user),
         pk=conversation_id,
     )
+    if request.method == "DELETE":
+        try:
+            archive_conversation(conversation, request.user)
+        except ConversationAccessError:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        except ConversationBusyError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
+        return Response(status=status.HTTP_204_NO_CONTENT)
     if request.method == "PATCH":
         serializer = ConversationTitleSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

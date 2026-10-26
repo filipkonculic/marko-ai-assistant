@@ -16,6 +16,7 @@ class ConfigurationProfile(models.Model):
         on_delete=models.PROTECT,
         related_name="current_for_configurations",
     )
+    is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

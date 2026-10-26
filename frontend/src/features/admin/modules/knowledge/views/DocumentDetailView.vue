@@ -55,17 +55,9 @@ const {
     </div>
     <template v-else-if="document">
       <header class="mt-4 border-b border-border-subtle pb-7">
-        <div class="flex flex-wrap items-center gap-3">
-          <p class="text-code-sm tracking-wide text-secondary uppercase">
-            Dokument #{{ document.id }}
-          </p>
-          <span
-            :class="document.is_active ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
-            class="size-2 rounded-full"
-            :aria-label="document.is_active ? 'Aktivan dokument' : 'Neaktivan dokument'"
-            :title="document.is_active ? 'Aktivan dokument' : 'Neaktivan dokument'"
-          />
-        </div>
+        <p class="text-code-sm tracking-wide text-secondary uppercase">
+          Dokument #{{ document.id }}
+        </p>
         <h1 class="mt-2 font-editorial text-headline-lg text-primary">{{ document.title }}</h1>
         <p class="mt-2 max-w-reading text-body-md text-secondary">
           Uredite pristup dokumentu i upravljajte verzijama.

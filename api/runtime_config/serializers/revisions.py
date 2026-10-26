@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from runtime_config.models import ConfigurationRevision
+from runtime_config.models import ConfigurationRevision, LLMEndpoint
 from runtime_config.revision_fields import REVISION_EDITABLE_FIELDS
 
 
@@ -37,6 +37,12 @@ class ConfigurationRevisionSerializer(serializers.ModelSerializer):
 
 
 class ConfigurationRevisionWriteSerializer(serializers.ModelSerializer):
+    llm_endpoint = serializers.PrimaryKeyRelatedField(
+        queryset=LLMEndpoint.objects.filter(is_active=True),
+        allow_null=True,
+        required=False,
+    )
+
     class Meta:
         model = ConfigurationRevision
         fields = REVISION_EDITABLE_FIELDS

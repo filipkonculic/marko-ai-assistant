@@ -57,6 +57,10 @@ def _locked_activation_context(revision_id: int):
     profile = ConfigurationProfile.objects.select_for_update().get(
         pk=revision.configuration_id
     )
+    if not profile.is_active:
+        raise RevisionActivationConflictError(
+            "Reviziju neaktivnog konfiguracijskog profila nije moguće aktivirati."
+        )
     functionality = Functionality.objects.select_for_update().get(
         pk=profile.functionality_id
     )
@@ -197,12 +201,12 @@ def _reserve_candidate(
         )
 
 
-def _active_versions(knowledge_base_id: int):
+def _current_versions(knowledge_base_id: int):
     return (
         DocumentVersion.objects.filter(
             document__knowledge_bases=knowledge_base_id,
             document__is_active=True,
-            is_active=True,
+            is_current=True,
         )
         .select_related("document")
         .order_by("document_id", "version_number")
@@ -212,7 +216,7 @@ def _active_versions(knowledge_base_id: int):
 def _build_candidate(reservation: ActivationReservation) -> None:
     build_reserved_candidate(
         reservation.candidate,
-        _active_versions(reservation.candidate.knowledge_base_id),
+        _current_versions(reservation.candidate.knowledge_base_id),
         None,
     )
 

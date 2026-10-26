@@ -84,7 +84,13 @@ class AdminUserSerializer(serializers.ModelSerializer):
             "last_login",
             "date_joined",
         ]
-        read_only_fields = ["id", "groups", "last_login", "date_joined"]
+        read_only_fields = [
+            "id",
+            "is_active",
+            "groups",
+            "last_login",
+            "date_joined",
+        ]
         extra_kwargs = {
             "email": {"allow_blank": False},
             "first_name": {"allow_blank": False},

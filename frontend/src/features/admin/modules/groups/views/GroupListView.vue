@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
+import AppDeleteDialog from '../../../../../components/ui/AppDeleteDialog.vue'
 import AppInput from '../../../../../components/ui/AppInput.vue'
 import AppPagination from '../../../../../components/ui/AppPagination.vue'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
@@ -11,6 +12,9 @@ const {
   saving,
   loadError,
   saveError,
+  selectedGroup,
+  deleting,
+  deleteError,
   search,
   form,
   filteredGroups,
@@ -18,6 +22,9 @@ const {
   load,
   openCreateDialog,
   closeCreateDialog,
+  openDeleteDialog,
+  closeDeleteDialog,
+  remove,
   submit,
 } = useGroupList()
 </script>
@@ -109,14 +116,26 @@ const {
                   <span class="text-label-md text-primary">{{ group.name }}</span>
                 </RouterLink>
               </td>
-              <td class="px-5 py-4 text-right">
-                <RouterLink
-                  :to="{ name: 'admin-group-detail', params: { groupId: group.id } }"
-                  :aria-label="`Otvori grupu ${group.name}`"
-                  class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-primary"
-                >
-                  <AppIcon name="arrow" class="size-[18px]" />
-                </RouterLink>
+              <td class="px-5 py-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    :disabled="deleting"
+                    :aria-label="`Obriši grupu ${group.name}`"
+                    title="Obriši grupu"
+                    class="inline-flex size-9 items-center justify-center rounded-control text-error hover:bg-surface-subtle disabled:opacity-60"
+                    @click="openDeleteDialog(group)"
+                  >
+                    <AppIcon name="trash" class="size-[18px]" />
+                  </button>
+                  <RouterLink
+                    :to="{ name: 'admin-group-detail', params: { groupId: group.id } }"
+                    :aria-label="`Otvori grupu ${group.name}`"
+                    class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-primary"
+                  >
+                    <AppIcon name="arrow" class="size-[18px]" />
+                  </RouterLink>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -200,5 +219,17 @@ const {
         </div>
       </form>
     </dialog>
+
+    <AppDeleteDialog
+      id="delete-group"
+      ref="deleteDialog"
+      title="Obriši grupu?"
+      description="Grupa će biti obrisana. Korisnici i dokumenti povezani s grupom neće biti obrisani."
+      :subject="selectedGroup?.name || ''"
+      :busy="deleting"
+      :error="deleteError"
+      @close="closeDeleteDialog"
+      @confirm="remove"
+    />
   </div>
 </template>

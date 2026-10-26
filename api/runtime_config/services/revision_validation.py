@@ -31,8 +31,8 @@ def _validate_model_dependencies(
         value = getattr(revision, field)
         if value is None and complete:
             _add_error(errors, field, "Polje je obavezno.")
-        elif value is not None and not value.is_active:
-            _add_error(errors, field, "Odabrana vrijednost nije aktivna.")
+    if revision.llm_endpoint is not None and not revision.llm_endpoint.is_active:
+        _add_error(errors, "llm_endpoint", "Odabrana vrijednost nije aktivna.")
 
 
 def _validate_positive_integers(
@@ -117,9 +117,6 @@ def _validate_reranking(
             "reranker_model",
             "Model za ponovno rangiranje je obavezan kada je ponovno rangiranje uključeno.",
         )
-    elif revision.reranker_model is not None and not revision.reranker_model.is_active:
-        _add_error(errors, "reranker_model", "Odabrani model nije aktivan.")
-
     if (
         top_k is not None
         and revision.retrieval_top_k is not None

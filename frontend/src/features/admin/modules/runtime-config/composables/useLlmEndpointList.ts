@@ -1,17 +1,17 @@
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { usePagination } from '../../../../../composables/usePagination'
+import AppDeleteDialog from '../../../../../components/ui/AppDeleteDialog.vue'
 import { errorMessage } from '../../../../../services/http'
-import { checkLlmEndpoint, createLlmEndpoint, listLlmEndpoints } from '../services/runtimeConfig'
+import {
+  checkLlmEndpoint,
+  createLlmEndpoint,
+  deleteLlmEndpoint,
+  listLlmEndpoints,
+} from '../services/runtimeConfig'
 import type { LlmEndpoint, LlmEndpointPayload } from '../types'
 
-export const endpointStatus = {
-  available: { label: 'Dostupan endpoint', className: 'bg-emerald-600' },
-  unavailable: { label: 'Nedostupan endpoint', className: 'bg-error' },
-  unknown: { label: 'Endpoint nije provjeren', className: 'bg-secondary-fixed-dim' },
-} as const
-
 function emptyForm(): LlmEndpointPayload & { api_key: string } {
-  return { name: '', base_url: '', api_key: '', is_active: true }
+  return { name: '', base_url: '', api_key: '' }
 }
 
 export function useLlmEndpointList() {
@@ -20,6 +20,10 @@ export function useLlmEndpointList() {
   const busyId = ref<number | null>(null)
   const error = ref('')
   const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+  const deleteDialog = useTemplateRef<InstanceType<typeof AppDeleteDialog>>('deleteDialog')
+  const selectedEndpoint = ref<LlmEndpoint | null>(null)
+  const deleting = ref(false)
+  const deleteError = ref('')
   const form = ref<LlmEndpointPayload & { api_key: string }>(emptyForm())
   const search = ref('')
   const filteredEndpoints = computed(() => {
@@ -53,6 +57,36 @@ export function useLlmEndpointList() {
     if (busyId.value === null) dialog.value?.close()
   }
 
+  function openDeleteDialog(endpoint: LlmEndpoint) {
+    selectedEndpoint.value = endpoint
+    deleteError.value = ''
+    deleteDialog.value?.showModal()
+  }
+
+  function closeDeleteDialog() {
+    if (deleting.value) return
+    deleteDialog.value?.close()
+    selectedEndpoint.value = null
+    deleteError.value = ''
+  }
+
+  async function remove() {
+    if (!selectedEndpoint.value || deleting.value) return
+    deleting.value = true
+    deleteError.value = ''
+    try {
+      const endpointId = selectedEndpoint.value.id
+      await deleteLlmEndpoint(endpointId)
+      endpoints.value = endpoints.value.filter((endpoint) => endpoint.id !== endpointId)
+      deleteDialog.value?.close()
+      selectedEndpoint.value = null
+    } catch (deleteFailure) {
+      deleteError.value = errorMessage(deleteFailure)
+    } finally {
+      deleting.value = false
+    }
+  }
+
   async function save() {
     if (!form.value.name || !form.value.base_url || busyId.value !== null) return
     busyId.value = 0
@@ -61,7 +95,6 @@ export function useLlmEndpointList() {
       const payload: LlmEndpointPayload = {
         name: form.value.name,
         base_url: form.value.base_url,
-        is_active: form.value.is_active,
         ...(form.value.api_key ? { api_key: form.value.api_key } : {}),
       }
       await createLlmEndpoint(payload)
@@ -95,6 +128,9 @@ export function useLlmEndpointList() {
     loading,
     busyId,
     error,
+    selectedEndpoint,
+    deleting,
+    deleteError,
     form,
     search,
     filteredEndpoints,
@@ -102,6 +138,9 @@ export function useLlmEndpointList() {
     load,
     openCreate,
     closeDialog,
+    openDeleteDialog,
+    closeDeleteDialog,
+    remove,
     save,
     check,
   }

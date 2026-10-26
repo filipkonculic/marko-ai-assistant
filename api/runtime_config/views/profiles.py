@@ -6,7 +6,10 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 
-from runtime_config.exceptions import ConfigurationRevisionError
+from runtime_config.exceptions import (
+    ConfigurationRevisionError,
+    FunctionalityUnavailableError,
+)
 from runtime_config.models import ConfigurationProfile, Functionality
 from runtime_config.serializers import (
     ConfigurationProfileSerializer,
@@ -18,13 +21,17 @@ from runtime_config.services import (
     create_configuration_profile,
     create_draft_revision,
     create_empty_draft_revision,
+    deactivate_configuration_profile,
     update_configuration_profile,
 )
 from runtime_config.views.errors import raise_api_validation
 
 
 def _profile_queryset():
-    return ConfigurationProfile.objects.select_related(
+    return ConfigurationProfile.objects.filter(
+        functionality__is_active=True,
+        is_active=True,
+    ).select_related(
         "functionality",
         "current_revision",
     )
@@ -46,6 +53,7 @@ def profile_list(request):
     functionality = get_object_or_404(
         Functionality,
         code=context.validated_data["functionality_code"],
+        is_active=True,
     )
     profile_data = request.data.copy()
     profile_data.pop("functionality_code", None)
@@ -63,7 +71,7 @@ def profile_list(request):
             **serializer.validated_data,
             user=request.user,
         )
-    except ConfigurationRevisionError as error:
+    except (ConfigurationRevisionError, FunctionalityUnavailableError) as error:
         return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
     except IntegrityError as error:
         raise serializers.ValidationError(
@@ -75,12 +83,18 @@ def profile_list(request):
     )
 
 
-@api_view(["GET", "PATCH"])
+@api_view(["GET", "PATCH", "DELETE"])
 @permission_classes([IsAdminUser])
 def profile_detail(request, profile_id):
     profile = get_object_or_404(_profile_queryset(), pk=profile_id)
     if request.method == "GET":
         return Response(ConfigurationProfileSerializer(profile).data)
+    if request.method == "DELETE":
+        try:
+            deactivate_configuration_profile(profile)
+        except ConfigurationRevisionError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     serializer = ConfigurationProfileSerializer(
         profile,
@@ -90,6 +104,8 @@ def profile_detail(request, profile_id):
     serializer.is_valid(raise_exception=True)
     try:
         profile = update_configuration_profile(profile, serializer.validated_data)
+    except ConfigurationRevisionError as error:
+        return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
     except IntegrityError as error:
         raise serializers.ValidationError(
             {"name": ["Profil s ovim nazivom već postoji."]}
