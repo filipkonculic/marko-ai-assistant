@@ -101,6 +101,7 @@ class ConversationSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "title",
+            "is_active",
             "created_at",
             "updated_at",
         ]
@@ -109,9 +110,10 @@ class ConversationSerializer(serializers.ModelSerializer):
 
 class ConversationDetailSerializer(ConversationSerializer):
     messages = MessageSerializer(many=True, read_only=True)
+    can_interact = serializers.BooleanField(read_only=True)
 
     class Meta(ConversationSerializer.Meta):
-        fields = [*ConversationSerializer.Meta.fields, "messages"]
+        fields = [*ConversationSerializer.Meta.fields, "can_interact", "messages"]
 
 
 class ConversationTitleSerializer(serializers.Serializer):

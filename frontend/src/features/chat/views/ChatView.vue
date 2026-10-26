@@ -33,6 +33,8 @@ const {
   showScrollToBottom,
   selectedConversationId,
   hasConversation,
+  canInteract,
+  participantName,
   openMenu,
   closeMenu,
   openRenameDialog,
@@ -116,9 +118,18 @@ const {
         >
           <AppIcon name="menu" class="size-5" />
         </button>
-        <span class="truncate text-label-md text-secondary">{{
-          currentConversation?.title || 'Novi razgovor'
-        }}</span>
+        <span
+          v-if="currentConversation && !currentConversation.is_active"
+          role="img"
+          aria-label="Arhivirano"
+          title="Arhivirano"
+          class="inline-flex shrink-0 text-secondary"
+        >
+          <AppIcon name="archive" class="size-4" />
+        </span>
+        <span class="truncate text-label-md text-secondary">
+          {{ currentConversation?.title || 'Novi razgovor' }}
+        </span>
       </header>
 
       <main id="main" aria-label="Razgovor" class="flex flex-1 flex-col px-4 sm:px-8">
@@ -142,26 +153,27 @@ const {
           <ChatThread
             v-else-if="currentConversation"
             :messages="currentConversation.messages"
-            :participant-name="userDisplayName"
+            :participant-name="participantName"
+            :interactive="canInteract"
             @rate-message="chat.toggleMessageRating"
           />
           <ChatWelcome v-else />
           <p
-            v-if="sendError"
+            v-if="sendError && canInteract"
             role="alert"
             class="mb-3 rounded-control bg-error-container p-3 text-body-md text-on-error-container"
           >
             {{ sendError }}
           </p>
           <p
-            v-if="ratingError"
+            v-if="ratingError && canInteract"
             role="alert"
             class="mb-3 rounded-control bg-error-container p-3 text-body-md text-on-error-container"
           >
             {{ ratingError }}
           </p>
           <p
-            v-if="functionalityError"
+            v-if="functionalityError && canInteract"
             role="alert"
             class="mb-3 rounded-control bg-error-container p-3 text-body-md text-on-error-container"
           >
@@ -178,6 +190,7 @@ const {
             <AppIcon name="chevron-down" class="size-5" />
           </button>
           <div
+            v-if="canInteract"
             class="w-full"
             :class="hasConversation ? 'sticky bottom-0 mt-auto bg-background pt-4 pb-5' : ''"
           >

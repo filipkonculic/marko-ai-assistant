@@ -50,6 +50,17 @@ export function useChatPage() {
     return Number.isInteger(value) && value > 0 ? value : null
   })
   const hasConversation = computed(() => currentConversation.value !== null)
+  const canInteract = computed(
+    () =>
+      selectedConversationId.value === null ||
+      (currentConversation.value?.id === selectedConversationId.value &&
+        currentConversation.value.can_interact),
+  )
+  const participantName = computed(() =>
+    currentConversation.value && !currentConversation.value.can_interact
+      ? 'Korisnik'
+      : userDisplayName.value,
+  )
   const pageTitle = computed(() => {
     if (selectedConversationId.value === null) return 'Novi razgovor'
     if (currentConversation.value?.id === selectedConversationId.value) {
@@ -303,6 +314,8 @@ export function useChatPage() {
     showScrollToBottom,
     selectedConversationId,
     hasConversation,
+    canInteract,
+    participantName,
     openMenu,
     closeMenu,
     openRenameDialog,

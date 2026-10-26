@@ -70,6 +70,7 @@ export function useUserDetail() {
 
   async function save() {
     if (
+      !user.value?.is_active ||
       !form.value.username ||
       !form.value.email ||
       !form.value.first_name ||
@@ -93,6 +94,7 @@ export function useUserDetail() {
   }
 
   async function changePassword() {
+    if (!user.value?.is_active) return
     passwordError.value = ''
     passwordSuccess.value = ''
     if (password.value !== passwordConfirmation.value) {

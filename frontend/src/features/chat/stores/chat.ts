@@ -43,7 +43,7 @@ export const useChatStore = defineStore('chat', () => {
     try {
       const conversation = await chat.getConversation(conversationId)
       if (selectionRevision === revision) currentConversation.value = conversation
-      upsertConversation(conversation)
+      if (conversation.can_interact) upsertConversation(conversation)
     } catch (error) {
       if (selectionRevision === revision) {
         currentConversation.value = null
@@ -80,6 +80,9 @@ export const useChatStore = defineStore('chat', () => {
 
   async function submitMessage(content: string, functionalityCode: string): Promise<number> {
     let conversation = currentConversation.value
+    if (conversation && !conversation.can_interact) {
+      throw new Error('Razgovor je dostupan samo za pregled.')
+    }
     const submittedAtRevision = selectionRevision
     if (
       (!conversation && creatingConversation.value) ||
@@ -173,6 +176,7 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   async function toggleMessageRating(messageId: number, rating: MessageRating) {
+    if (!currentConversation.value?.can_interact) return
     const message = currentConversation.value?.messages.find((item) => item.id === messageId)
     if (!message || ratingMessageIds.value.includes(messageId)) return
 

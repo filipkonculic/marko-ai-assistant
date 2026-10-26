@@ -49,7 +49,18 @@ const {
     </div>
     <template v-else-if="user">
       <header class="mt-4 border-b border-border-subtle pb-7">
-        <p class="text-code-sm tracking-wide text-secondary uppercase">Korisnik #{{ user.id }}</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <span
+            v-if="!user.is_active"
+            role="img"
+            aria-label="Arhivirano"
+            title="Arhivirano"
+            class="inline-flex text-secondary"
+          >
+            <AppIcon name="archive" class="size-4" />
+          </span>
+          <p class="text-code-sm tracking-wide text-secondary uppercase">Korisnik #{{ user.id }}</p>
+        </div>
         <h1 class="mt-2 font-editorial text-headline-lg text-primary">
           {{ [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username }}
         </h1>
@@ -71,7 +82,7 @@ const {
             <UserForm
               v-model="form"
               :groups="groups"
-              :disabled="saving"
+              :disabled="saving || !user.is_active"
               :lock-access-options="isOwnAccount"
               id-prefix="edit-user"
             />
@@ -81,7 +92,7 @@ const {
             <p v-if="formSuccess" role="status" class="mt-5 text-body-md text-emerald-800">
               {{ formSuccess }}
             </p>
-            <div class="mt-7 flex justify-end">
+            <div v-if="user.is_active" class="mt-7 flex justify-end">
               <button
                 type="submit"
                 :disabled="
@@ -100,6 +111,7 @@ const {
         </section>
 
         <section
+          v-if="user.is_active"
           aria-labelledby="password-title"
           class="rounded-card border border-border-subtle bg-surface p-6 shadow-paper sm:p-7"
         >

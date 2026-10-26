@@ -36,13 +36,14 @@ from accounts.services import (
 )
 
 
-def _admin_users():
+def _admin_user_records():
     return (
-        get_user_model()
-        .objects.filter(is_active=True)
-        .prefetch_related("groups")
-        .order_by("username")
+        get_user_model().objects.all().prefetch_related("groups").order_by("username")
     )
+
+
+def _admin_users():
+    return _admin_user_records().filter(is_active=True)
 
 
 def _admin_groups():
@@ -138,9 +139,11 @@ def admin_user_list(request):
 @api_view(["GET", "PATCH", "DELETE"])
 @permission_classes([IsAdminUser])
 def admin_user_detail(request, user_id):
-    user = get_object_or_404(_admin_users(), pk=user_id)
     if request.method == "GET":
+        user = get_object_or_404(_admin_user_records(), pk=user_id)
         return Response(AdminUserSerializer(user).data)
+
+    user = get_object_or_404(_admin_users(), pk=user_id)
     if request.method == "DELETE":
         try:
             deactivate_user(user, request.user)
@@ -165,7 +168,7 @@ def admin_user_detail(request, user_id):
 @api_view(["POST"])
 @permission_classes([IsAdminUser])
 def admin_user_password(request, user_id):
-    user = get_object_or_404(get_user_model(), pk=user_id)
+    user = get_object_or_404(get_user_model(), pk=user_id, is_active=True)
     serializer = AdminPasswordSerializer(user, data=request.data)
     serializer.is_valid(raise_exception=True)
     change_password(user, serializer.validated_data["password"])

@@ -37,11 +37,13 @@ export interface Message {
 export interface Conversation {
   id: number
   title: string
+  is_active: boolean
   created_at: string
   updated_at: string
 }
 
 export interface ConversationDetail extends Conversation {
+  can_interact: boolean
   messages: Message[]
 }
 

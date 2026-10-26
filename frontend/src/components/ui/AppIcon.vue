@@ -54,6 +54,7 @@ const paths = {
   key: 'm21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4',
   copy: 'M8 8h11v11H8zM5 16H4V4h12v1',
   edit: 'M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5Z',
+  archive: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4',
   trash: 'M4 7h16M9 7V4h6v3m3 0-1 14H7L6 7m4 4v6m4-6v6',
   'copy-sources': 'M9 8h10v11H9zM5 16H4V4h12v1M12 12h4m-4 3h4',
   'thumb-up':

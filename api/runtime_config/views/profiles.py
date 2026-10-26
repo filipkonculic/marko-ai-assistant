@@ -27,13 +27,17 @@ from runtime_config.services import (
 from runtime_config.views.errors import raise_api_validation
 
 
-def _profile_queryset():
-    return ConfigurationProfile.objects.filter(
-        functionality__is_active=True,
-        is_active=True,
-    ).select_related(
+def _profile_records():
+    return ConfigurationProfile.objects.select_related(
         "functionality",
         "current_revision",
+    )
+
+
+def _active_profile_queryset():
+    return _profile_records().filter(
+        functionality__is_active=True,
+        is_active=True,
     )
 
 
@@ -43,7 +47,7 @@ def profile_list(request):
     if request.method == "GET":
         query = ProfileListQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
-        result = _profile_queryset().filter(
+        result = _active_profile_queryset().filter(
             functionality__code=query.validated_data["functionality_code"]
         )
         return Response(ConfigurationProfileSerializer(result, many=True).data)
@@ -86,9 +90,10 @@ def profile_list(request):
 @api_view(["GET", "PATCH", "DELETE"])
 @permission_classes([IsAdminUser])
 def profile_detail(request, profile_id):
-    profile = get_object_or_404(_profile_queryset(), pk=profile_id)
     if request.method == "GET":
+        profile = get_object_or_404(_profile_records(), pk=profile_id)
         return Response(ConfigurationProfileSerializer(profile).data)
+    profile = get_object_or_404(_active_profile_queryset(), pk=profile_id)
     if request.method == "DELETE":
         try:
             deactivate_configuration_profile(profile)
@@ -116,7 +121,7 @@ def profile_detail(request, profile_id):
 @api_view(["POST"])
 @permission_classes([IsAdminUser])
 def profile_draft(request, profile_id):
-    profile = get_object_or_404(_profile_queryset(), pk=profile_id)
+    profile = get_object_or_404(_active_profile_queryset(), pk=profile_id)
     try:
         if request.data:
             raise serializers.ValidationError(

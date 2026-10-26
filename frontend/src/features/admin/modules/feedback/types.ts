@@ -5,6 +5,7 @@ export type FeedbackSourceSelectionStatus =
 export interface FeedbackUser {
   id: number
   username: string
+  is_active: boolean
 }
 
 export interface FeedbackFunctionality {
@@ -16,6 +17,7 @@ export interface FeedbackConfigurationSummary {
   version: number
   profile_id: number
   profile_name: string
+  profile_is_active: boolean
   functionality_code: string
 }
 
@@ -51,6 +53,7 @@ export interface FeedbackDetail {
   user: FeedbackUser
   conversation_id: number
   conversation_title: string
+  conversation_is_active: boolean
   question: string
   answer: string
   duration_ms: number | null

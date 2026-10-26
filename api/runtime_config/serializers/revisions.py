@@ -17,6 +17,10 @@ class ConfigurationRevisionSerializer(serializers.ModelSerializer):
         source="activated_by.username",
         read_only=True,
     )
+    llm_endpoint_name = serializers.CharField(
+        source="llm_endpoint.name",
+        read_only=True,
+    )
 
     class Meta:
         model = ConfigurationRevision
@@ -27,6 +31,7 @@ class ConfigurationRevisionSerializer(serializers.ModelSerializer):
             "status",
             "based_on_id",
             *REVISION_EDITABLE_FIELDS,
+            "llm_endpoint_name",
             "created_by_username",
             "activated_by_username",
             "activated_at",

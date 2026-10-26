@@ -34,6 +34,7 @@ const {
   draftForm,
   formEditable,
   isActiveProfile,
+  isArchived,
   activeRevisionId,
   existingDraft,
   dateFormatter,
@@ -76,10 +77,20 @@ const revisionPagination = usePagination(revisionItems)
       >
         <div>
           <div class="flex items-center gap-3">
+            <span
+              v-if="isArchived"
+              role="img"
+              aria-label="Arhivirano"
+              title="Arhivirano"
+              class="inline-flex text-secondary"
+            >
+              <AppIcon name="archive" class="size-4" />
+            </span>
             <p class="text-code-sm tracking-wide text-secondary uppercase">
               Konfiguracijski profil #{{ profile.id }}
             </p>
             <span
+              v-if="!isArchived"
               :class="isActiveProfile ? 'bg-emerald-600' : 'bg-secondary-fixed-dim'"
               class="size-2 rounded-full"
               :aria-label="isActiveProfile ? 'Aktivan profil' : 'Neaktivan profil'"
@@ -92,6 +103,7 @@ const revisionPagination = usePagination(revisionItems)
           </p>
         </div>
         <button
+          v-if="!isArchived"
           type="button"
           :disabled="saving || activating"
           class="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary-container px-5 text-label-md text-on-primary hover:bg-primary-hover"
@@ -133,14 +145,14 @@ const revisionPagination = usePagination(revisionItems)
               label="Naziv"
               required
               maxlength="255"
-              :disabled="profileSaving"
+              :disabled="profileSaving || isArchived"
             />
             <label for="profile-description" class="block text-label-md text-primary">
               Opis <span class="font-normal text-secondary">(opciono)</span>
               <textarea
                 id="profile-description"
                 v-model.trim="profileForm.description"
-                :disabled="profileSaving"
+                :disabled="profileSaving || isArchived"
                 rows="4"
                 class="mt-2 w-full resize-y rounded-control border border-border-subtle bg-surface-container-lowest px-4 py-3 text-body-md text-primary focus:border-secondary/50 focus:ring-2 focus:ring-border-subtle focus-visible:outline-none disabled:opacity-60"
               />
@@ -152,7 +164,7 @@ const revisionPagination = usePagination(revisionItems)
           <p v-if="profileSuccess" role="status" class="mt-5 text-body-md text-emerald-800">
             {{ profileSuccess }}
           </p>
-          <div class="mt-7 flex justify-end">
+          <div v-if="!isArchived" class="mt-7 flex justify-end">
             <button
               type="submit"
               :disabled="profileSaving || !profileForm.name"
@@ -233,12 +245,14 @@ const revisionPagination = usePagination(revisionItems)
                 <button
                   type="button"
                   :aria-label="
-                    revision.id === activeRevisionId
+                    isArchived || revision.id === activeRevisionId
                       ? `Pregledaj reviziju ${revision.version}`
                       : `Uredi reviziju ${revision.version}`
                   "
                   :title="
-                    revision.id === activeRevisionId ? 'Pregledaj reviziju' : 'Uredi reviziju'
+                    isArchived || revision.id === activeRevisionId
+                      ? 'Pregledaj reviziju'
+                      : 'Uredi reviziju'
                   "
                   class="inline-flex size-9 items-center justify-center rounded-control text-secondary hover:bg-surface-subtle hover:text-primary"
                   @click.stop="openRevision(revision)"

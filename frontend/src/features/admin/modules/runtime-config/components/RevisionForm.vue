@@ -10,6 +10,7 @@ const props = defineProps<{
   embeddingModels: ModelCatalogEntry[]
   rerankerModels: ModelCatalogEntry[]
   llmModels: string[]
+  llmEndpointName?: string | null
   readOnly?: boolean
   disabled?: boolean
 }>()
@@ -49,7 +50,14 @@ function selectEndpoint(event: Event) {
       <div class="grid gap-5 sm:grid-cols-2">
         <label class="relative block text-label-md text-primary">
           LLM endpoint
+          <p
+            v-if="readOnly"
+            class="mt-2 flex min-h-11 w-full items-center rounded-control border border-border-subtle bg-surface-container-lowest px-3 text-body-md text-primary opacity-60"
+          >
+            {{ llmEndpointName || 'Nije odabran' }}
+          </p>
           <select
+            v-else
             :value="form.llm_endpoint"
             required
             class="mt-2 h-11 w-full appearance-none rounded-control border border-border-subtle bg-surface-container-lowest py-2.5 pr-10 pl-4 text-body-md text-primary transition-colors duration-75 focus:border-secondary/50 focus:ring-2 focus:ring-border-subtle focus-visible:outline-none disabled:opacity-60"
@@ -60,6 +68,7 @@ function selectEndpoint(event: Event) {
             </option>
           </select>
           <AppIcon
+            v-if="!readOnly"
             name="chevron-down"
             class="pointer-events-none absolute right-3 bottom-3 size-[18px] text-secondary"
           />

@@ -21,6 +21,7 @@ export interface ConfigurationProfile {
   functionality_code: string
   name: string
   description: string
+  is_active: boolean
   current_revision_id: number | null
   created_at: string
   updated_at: string
@@ -37,6 +38,7 @@ export interface ConfigurationRevision {
   system_rules: string
   fallback_answer: string
   llm_endpoint: number | null
+  llm_endpoint_name: string | null
   llm_model_name: string
   llm_temperature: number | null
   llm_max_tokens: number | null

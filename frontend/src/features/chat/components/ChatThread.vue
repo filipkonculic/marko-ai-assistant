@@ -5,7 +5,10 @@ import AppLogo from '../../../components/ui/AppLogo.vue'
 import { sourceContent } from '../../../utils/sourceText'
 import type { Message, MessageRating } from '../types'
 
-defineProps<{ messages: Message[]; participantName: string }>()
+withDefaults(
+  defineProps<{ messages: Message[]; participantName: string; interactive?: boolean }>(),
+  { interactive: true },
+)
 defineEmits<{
   rateMessage: [messageId: number, rating: MessageRating]
 }>()
@@ -182,30 +185,36 @@ onUnmounted(() => {
               </button>
               <button
                 type="button"
+                :disabled="!interactive"
                 aria-label="Sviđa mi se odgovor"
                 title="Sviđa mi se odgovor"
                 :aria-pressed="message.rating === 'like'"
                 :class="
                   message.rating === 'like'
                     ? 'bg-emerald-50 text-emerald-700'
-                    : 'hover:bg-interactive-hover hover:text-primary'
+                    : interactive
+                      ? 'hover:bg-interactive-hover hover:text-primary'
+                      : ''
                 "
-                class="inline-flex size-9 items-center justify-center rounded-control"
+                class="inline-flex size-9 items-center justify-center rounded-control disabled:cursor-default"
                 @click="$emit('rateMessage', message.id, 'like')"
               >
                 <AppIcon name="thumb-up" class="size-[18px]" />
               </button>
               <button
                 type="button"
+                :disabled="!interactive"
                 aria-label="Ne sviđa mi se odgovor"
                 title="Ne sviđa mi se odgovor"
                 :aria-pressed="message.rating === 'dislike'"
                 :class="
                   message.rating === 'dislike'
                     ? 'bg-error-container text-error'
-                    : 'hover:bg-interactive-hover hover:text-primary'
+                    : interactive
+                      ? 'hover:bg-interactive-hover hover:text-primary'
+                      : ''
                 "
-                class="inline-flex size-9 items-center justify-center rounded-control"
+                class="inline-flex size-9 items-center justify-center rounded-control disabled:cursor-default"
                 @click="$emit('rateMessage', message.id, 'dislike')"
               >
                 <AppIcon name="thumb-down" class="size-[18px]" />

@@ -1,6 +1,6 @@
 import logging
 
-from django.db.models import OuterRef, Prefetch, Subquery, Value
+from django.db.models import Exists, OuterRef, Prefetch, Subquery, Value
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
@@ -18,7 +18,13 @@ from chat.exceptions import (
     ConversationBusyError,
     MessageFeedbackError,
 )
-from chat.models import Conversation, Message, MessageFeedback, MessageSource
+from chat.models import (
+    Conversation,
+    ConversationParticipant,
+    Message,
+    MessageFeedback,
+    MessageSource,
+)
 from chat.serializers import (
     ChatFunctionalitySerializer,
     ConversationDetailSerializer,
@@ -87,14 +93,32 @@ def _accessible_conversations(user):
     ).distinct()
 
 
-def _conversations_with_messages(user):
-    return _accessible_conversations(user).prefetch_related(
+def _conversation_records_with_messages(user):
+    participation = ConversationParticipant.objects.filter(
+        conversation_id=OuterRef("pk"),
+        conversation__is_active=True,
+        user=user,
+    )
+    return Conversation.objects.annotate(
+        can_interact=Exists(participation)
+    ).prefetch_related(
         "messages__sources__document_chunk__document_version__document",
         Prefetch(
             "messages__feedback_entries",
             queryset=MessageFeedback.objects.filter(user=user),
             to_attr="current_user_feedback",
         ),
+    )
+
+
+def _conversations_with_messages(user):
+    return (
+        _conversation_records_with_messages(user)
+        .filter(
+            participants__user=user,
+            is_active=True,
+        )
+        .distinct()
     )
 
 
@@ -125,6 +149,9 @@ def conversation_list(request):
         return Response(ConversationSerializer(conversations, many=True).data)
 
     conversation = create_conversation(request.user)
+    conversation = _conversation_records_with_messages(request.user).get(
+        pk=conversation.pk,
+    )
     return Response(
         ConversationDetailSerializer(conversation).data,
         status=status.HTTP_201_CREATED,
@@ -162,8 +189,11 @@ def message_feedback_detail(request, message_id):
 
 @api_view(["GET", "PATCH", "DELETE"])
 def conversation_detail(request, conversation_id):
+    conversations = _conversations_with_messages(request.user)
+    if request.method == "GET" and request.user.is_staff:
+        conversations = _conversation_records_with_messages(request.user)
     conversation = get_object_or_404(
-        _conversations_with_messages(request.user),
+        conversations,
         pk=conversation_id,
     )
     if request.method == "DELETE":

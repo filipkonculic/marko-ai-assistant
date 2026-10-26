@@ -204,6 +204,15 @@ function sourceStatusClass(status: FeedbackSourceSelectionStatus) {
                     :to="{ name: 'admin-user-detail', params: { userId: feedback.user.id } }"
                     class="inline-flex items-center gap-2 text-label-md text-primary hover:underline"
                   >
+                    <span
+                      v-if="!feedback.user.is_active"
+                      role="img"
+                      aria-label="Arhivirano"
+                      title="Arhivirano"
+                      class="inline-flex text-secondary"
+                    >
+                      <AppIcon name="archive" class="size-4" />
+                    </span>
                     {{ feedback.user.username }}
                     <AppIcon name="arrow" class="size-4" />
                   </RouterLink>
@@ -219,6 +228,15 @@ function sourceStatusClass(status: FeedbackSourceSelectionStatus) {
                     }"
                     class="inline-flex items-center gap-2 text-label-md text-primary hover:underline"
                   >
+                    <span
+                      v-if="!feedback.conversation_is_active"
+                      role="img"
+                      aria-label="Arhivirano"
+                      title="Arhivirano"
+                      class="inline-flex text-secondary"
+                    >
+                      <AppIcon name="archive" class="size-4" />
+                    </span>
                     {{ feedback.conversation_title || 'Razgovor #' + feedback.conversation_id }}
                     <AppIcon name="arrow" class="size-4" />
                   </RouterLink>
@@ -245,6 +263,15 @@ function sourceStatusClass(status: FeedbackSourceSelectionStatus) {
                     }"
                     class="inline-flex items-center gap-2 text-label-md text-primary hover:underline"
                   >
+                    <span
+                      v-if="!feedback.configuration.profile_is_active"
+                      role="img"
+                      aria-label="Arhivirano"
+                      title="Arhivirano"
+                      class="inline-flex text-secondary"
+                    >
+                      <AppIcon name="archive" class="size-4" />
+                    </span>
                     {{ feedback.configuration.profile_name }} (revizija
                     {{ feedback.configuration.version }})
                     <AppIcon name="arrow" class="size-4" />

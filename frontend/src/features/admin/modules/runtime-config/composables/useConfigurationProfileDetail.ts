@@ -61,6 +61,7 @@ export function useConfigurationProfileDetail() {
   const isActiveProfile = computed(
     () => profile.value?.id === functionality.value?.active_profile_id,
   )
+  const isArchived = computed(() => profile.value?.is_active === false)
   const activeRevisionId = computed(() => functionality.value?.active_revision_id ?? null)
   const existingDraft = computed(
     () => revisions.value.find((revision) => revision.status === 'draft') ?? null,
@@ -133,7 +134,7 @@ export function useConfigurationProfileDetail() {
   }
 
   async function saveProfile() {
-    if (!profileForm.value.name || profileSaving.value) return
+    if (!profile.value?.is_active || !profileForm.value.name || profileSaving.value) return
     profileSaving.value = true
     profileError.value = ''
     profileSuccess.value = ''
@@ -161,10 +162,10 @@ export function useConfigurationProfileDetail() {
     formEditable.value = false
     draftForm.value = createRevisionPayload(revision)
     draftDialog.value?.showModal()
-    if (draftForm.value.llm_endpoint) await loadModels(draftForm.value.llm_endpoint)
   }
 
   async function openDraft(source?: ConfigurationRevision | null) {
+    if (!profile.value?.is_active) return
     actionError.value = ''
     draftError.value = ''
     let base = source ?? existingDraft.value
@@ -213,11 +214,11 @@ export function useConfigurationProfileDetail() {
   }
 
   function canActivate(revision: ConfigurationRevision) {
-    return ['draft', 'archived'].includes(revision.status)
+    return profile.value?.is_active === true && ['draft', 'archived'].includes(revision.status)
   }
 
   function openRevision(revision: ConfigurationRevision) {
-    if (revision.status === 'draft') void openDraft(revision)
+    if (profile.value?.is_active && revision.status === 'draft') void openDraft(revision)
     else void openPreview(revision)
   }
 
@@ -276,6 +277,7 @@ export function useConfigurationProfileDetail() {
     draftForm,
     formEditable,
     isActiveProfile,
+    isArchived,
     activeRevisionId,
     existingDraft,
     dateFormatter,

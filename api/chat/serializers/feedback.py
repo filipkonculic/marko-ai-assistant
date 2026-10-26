@@ -9,7 +9,7 @@ from runtime_config.models import ConfigurationRevision, Functionality
 class FeedbackUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "username"]
+        fields = ["id", "username", "is_active"]
         read_only_fields = fields
 
 
@@ -27,6 +27,10 @@ class FeedbackConfigurationSummarySerializer(serializers.ModelSerializer):
         source="configuration.functionality.code",
         read_only=True,
     )
+    profile_is_active = serializers.BooleanField(
+        source="configuration.is_active",
+        read_only=True,
+    )
 
     class Meta:
         model = ConfigurationRevision
@@ -35,6 +39,7 @@ class FeedbackConfigurationSummarySerializer(serializers.ModelSerializer):
             "version",
             "profile_id",
             "profile_name",
+            "profile_is_active",
             "functionality_code",
         ]
         read_only_fields = fields
@@ -131,6 +136,10 @@ class FeedbackDetailSerializer(serializers.ModelSerializer):
         source="message.conversation.title",
         read_only=True,
     )
+    conversation_is_active = serializers.BooleanField(
+        source="message.conversation.is_active",
+        read_only=True,
+    )
     fallback_reason = serializers.CharField(
         source="message.fallback_reason",
         read_only=True,
@@ -160,6 +169,7 @@ class FeedbackDetailSerializer(serializers.ModelSerializer):
             "user",
             "conversation_id",
             "conversation_title",
+            "conversation_is_active",
             "question",
             "answer",
             "duration_ms",
