@@ -28,8 +28,6 @@ class ConfigurationRevision(models.Model):
         on_delete=models.SET_NULL,
         related_name="derived_revisions",
     )
-    system_rules = models.TextField(blank=True)
-    fallback_answer = models.TextField(blank=True)
     llm_endpoint = models.ForeignKey(
         "runtime_config.LLMEndpoint",
         null=True,
@@ -41,29 +39,6 @@ class ConfigurationRevision(models.Model):
     llm_temperature = models.FloatField(null=True, blank=True)
     llm_max_tokens = models.PositiveIntegerField(null=True, blank=True)
     llm_timeout_seconds = models.PositiveIntegerField(null=True, blank=True)
-    retrieval_top_k = models.PositiveIntegerField(null=True, blank=True)
-    min_relevance_score = models.FloatField(null=True, blank=True)
-    use_reranking = models.BooleanField(default=False)
-    reranker_model = models.ForeignKey(
-        "runtime_config.RerankerModel",
-        null=True,
-        blank=True,
-        on_delete=models.PROTECT,
-        related_name="configuration_revisions",
-    )
-    rerank_top_k = models.PositiveIntegerField(null=True, blank=True)
-    min_rerank_score = models.FloatField(null=True, blank=True)
-    use_rerank_score_margin = models.BooleanField(default=False)
-    rerank_score_margin = models.FloatField(null=True, blank=True)
-    embedding_model = models.ForeignKey(
-        "runtime_config.EmbeddingModel",
-        null=True,
-        blank=True,
-        on_delete=models.PROTECT,
-        related_name="configuration_revisions",
-    )
-    chunk_size = models.PositiveIntegerField(null=True, blank=True)
-    vector_store_implementation = models.SlugField(max_length=100, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -119,47 +94,6 @@ class ConfigurationRevision(models.Model):
                     | models.Q(llm_timeout_seconds__gt=0)
                 ),
                 name="revision_timeout_positive",
-            ),
-            models.CheckConstraint(
-                condition=(
-                    models.Q(retrieval_top_k__isnull=True)
-                    | models.Q(retrieval_top_k__gt=0)
-                ),
-                name="revision_retrieval_top_k_positive",
-            ),
-            models.CheckConstraint(
-                condition=(
-                    models.Q(rerank_top_k__isnull=True) | models.Q(rerank_top_k__gt=0)
-                ),
-                name="revision_rerank_top_k_positive",
-            ),
-            models.CheckConstraint(
-                condition=(
-                    models.Q(chunk_size__isnull=True) | models.Q(chunk_size__gt=0)
-                ),
-                name="revision_chunk_size_positive",
-            ),
-            models.CheckConstraint(
-                condition=(
-                    models.Q(rerank_top_k__isnull=True)
-                    | models.Q(retrieval_top_k__isnull=True)
-                    | models.Q(rerank_top_k__lte=models.F("retrieval_top_k"))
-                ),
-                name="revision_rerank_within_retrieval",
-            ),
-            models.CheckConstraint(
-                condition=(
-                    models.Q(rerank_score_margin__isnull=True)
-                    | models.Q(rerank_score_margin__gte=0)
-                ),
-                name="revision_rerank_margin_nonnegative",
-            ),
-            models.CheckConstraint(
-                condition=(
-                    models.Q(use_rerank_score_margin=False)
-                    | models.Q(use_reranking=True)
-                ),
-                name="revision_margin_requires_reranking",
             ),
         ]
 

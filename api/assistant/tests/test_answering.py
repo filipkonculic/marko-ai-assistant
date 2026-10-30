@@ -11,7 +11,7 @@ from assistant.sources import SourceSelectionStatus
 def _configuration(**overrides):
     values = {
         "fallback_answer": "Nemam odgovor.",
-        "system_rules": "Odgovori samo iz konteksta.",
+        "system_prompt": "Odgovori samo iz konteksta.",
         "retrieval_top_k": 5,
         "min_relevance_score": 0.25,
         "rerank_top_k": 2,

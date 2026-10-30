@@ -25,3 +25,31 @@ export interface UserPayload {
 export interface UserCreatePayload extends UserPayload {
   password: string
 }
+
+export interface NextcloudCalendarAccount {
+  username: string
+  has_app_password: boolean
+  calendar_url: string
+  calendar_display_name: string
+}
+
+export interface NextcloudCalendarAccountPayload {
+  username: string
+  app_password?: string
+  calendar_url: string
+  calendar_display_name: string
+}
+
+export interface CalendarCandidate {
+  url: string
+  display_name: string
+}
+
+export interface CalendarAccountCheckResult {
+  calendars: CalendarCandidate[]
+}
+
+export interface CalendarAccountCheckPayload {
+  username: string
+  app_password?: string
+}

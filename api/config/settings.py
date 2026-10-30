@@ -4,7 +4,11 @@ from config.environment import load_static_configuration
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-globals().update(load_static_configuration(BASE_DIR))
+_configuration = load_static_configuration(BASE_DIR)
+globals().update(_configuration)
+
+TIME_ZONE = _configuration["CALENDAR_TIME_ZONE"]
+USE_TZ = True
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -13,6 +17,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "accounts",
     "assistant",
+    "scheduling.apps.SchedulingConfig",
     "chat",
     "knowledge",
     "rag",

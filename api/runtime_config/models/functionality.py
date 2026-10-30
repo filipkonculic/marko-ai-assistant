@@ -5,6 +5,7 @@ class Functionality(models.Model):
     code = models.SlugField(max_length=100, unique=True)
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
+    uses_knowledge_base = models.BooleanField(default=False)
     active_configuration = models.ForeignKey(
         "runtime_config.ConfigurationProfile",
         null=True,

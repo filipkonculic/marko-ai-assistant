@@ -16,6 +16,7 @@ defineProps<{
   embeddingModels: ModelCatalogEntry[]
   rerankerModels: ModelCatalogEntry[]
   llmModels: string[]
+  usesKnowledgeBase: boolean
   editable: boolean
   saving: boolean
   error: string
@@ -77,6 +78,7 @@ defineExpose({ showModal, close })
           :embedding-models="embeddingModels"
           :reranker-models="rerankerModels"
           :llm-models="llmModels"
+          :uses-knowledge-base="usesKnowledgeBase"
           :llm-endpoint-name="revision?.llm_endpoint_name"
           :read-only="!editable"
           :disabled="!editable || saving"

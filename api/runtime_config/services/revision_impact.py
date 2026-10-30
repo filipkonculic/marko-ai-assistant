@@ -2,8 +2,9 @@ from dataclasses import asdict, dataclass
 
 from runtime_config.models import ConfigurationRevision
 from runtime_config.revision_fields import (
+    COMMON_REVISION_EDITABLE_FIELDS,
     INDEX_RELEVANT_REVISION_FIELDS,
-    REVISION_EDITABLE_FIELDS,
+    KNOWLEDGE_REVISION_EDITABLE_FIELDS,
 )
 
 
@@ -31,9 +32,14 @@ class RevisionImpact:
 
 
 def _comparable_value(revision: ConfigurationRevision, field: str):
+    source = (
+        revision.knowledge_settings
+        if field in KNOWLEDGE_REVISION_EDITABLE_FIELDS
+        else revision
+    )
     if field in {"llm_endpoint", "embedding_model", "reranker_model"}:
-        return getattr(revision, f"{field}_id")
-    return getattr(revision, field)
+        return getattr(source, f"{field}_id")
+    return getattr(source, field)
 
 
 def calculate_revision_impact(revision: ConfigurationRevision) -> RevisionImpact:
@@ -42,12 +48,15 @@ def calculate_revision_impact(revision: ConfigurationRevision) -> RevisionImpact
     active_profile = functionality.active_configuration
     active_revision = active_profile.current_revision if active_profile else None
 
+    editable_fields = COMMON_REVISION_EDITABLE_FIELDS
+    if functionality.uses_knowledge_base:
+        editable_fields += KNOWLEDGE_REVISION_EDITABLE_FIELDS
     if active_revision is None:
-        changed_fields = REVISION_EDITABLE_FIELDS
+        changed_fields = editable_fields
     else:
         changed_fields = tuple(
             field
-            for field in REVISION_EDITABLE_FIELDS
+            for field in editable_fields
             if _comparable_value(revision, field)
             != _comparable_value(active_revision, field)
         )
@@ -55,7 +64,11 @@ def calculate_revision_impact(revision: ConfigurationRevision) -> RevisionImpact
     index_relevant_changes = tuple(
         field for field in INDEX_RELEVANT_REVISION_FIELDS if field in changed_fields
     )
-    knowledge_base = getattr(functionality, "knowledge_base", None)
+    knowledge_base = (
+        getattr(functionality, "knowledge_base", None)
+        if functionality.uses_knowledge_base
+        else None
+    )
     knowledge_bases = (
         (
             KnowledgeBaseImpact(

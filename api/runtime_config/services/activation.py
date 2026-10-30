@@ -49,8 +49,8 @@ def _locked_activation_context(revision_id: int):
         .select_related(
             "configuration",
             "llm_endpoint",
-            "embedding_model",
-            "reranker_model",
+            "knowledge_settings__embedding_model",
+            "knowledge_settings__reranker_model",
         )
         .get(pk=revision_id)
     )
@@ -64,14 +64,16 @@ def _locked_activation_context(revision_id: int):
     functionality = Functionality.objects.select_for_update().get(
         pk=profile.functionality_id
     )
-    try:
-        knowledge_base = KnowledgeBase.objects.select_for_update().get(
-            functionality=functionality
-        )
-    except KnowledgeBase.DoesNotExist as error:
-        raise RevisionActivationConflictError(
-            "Funkcionalnost nema bazu znanja."
-        ) from error
+    knowledge_base = None
+    if functionality.uses_knowledge_base:
+        try:
+            knowledge_base = KnowledgeBase.objects.select_for_update().get(
+                functionality=functionality
+            )
+        except KnowledgeBase.DoesNotExist as error:
+            raise RevisionActivationConflictError(
+                "Funkcionalnost nema bazu znanja."
+            ) from error
     return revision, profile, functionality, knowledge_base
 
 
@@ -145,9 +147,12 @@ def _activate_without_reindex(
             raise RevisionActivationConflictError(
                 "Revizija zahtijeva ponovnu izgradnju indeksa."
             )
-        if knowledge_base.indexes.filter(
-            status=KnowledgeBaseIndex.Status.PROCESSING
-        ).exists():
+        if (
+            knowledge_base is not None
+            and knowledge_base.indexes.filter(
+                status=KnowledgeBaseIndex.Status.PROCESSING
+            ).exists()
+        ):
             raise RevisionActivationConflictError(
                 "Operacija nad indeksom baze znanja je već u toku."
             )
@@ -163,7 +168,9 @@ def _activate_without_reindex(
             revision_id=revision.pk,
             functionality_code=functionality.code,
             reindexed=False,
-            active_index_id=knowledge_base.active_index_id,
+            active_index_id=(
+                knowledge_base.active_index_id if knowledge_base is not None else None
+            ),
         )
 
 
@@ -175,6 +182,10 @@ def _reserve_candidate(
         revision, profile, functionality, knowledge_base = _locked_activation_context(
             revision_id
         )
+        if knowledge_base is None:
+            raise RevisionActivationConflictError(
+                "Funkcionalnost ne koristi bazu znanja."
+            )
         _ensure_activatable(revision)
         impact = calculate_revision_impact(revision)
         if not impact.requires_reindex:
@@ -338,8 +349,8 @@ def activate_revision(
         "configuration__functionality__active_configuration__current_revision",
         "configuration__functionality__knowledge_base__active_index",
         "llm_endpoint",
-        "embedding_model",
-        "reranker_model",
+        "knowledge_settings__embedding_model",
+        "knowledge_settings__reranker_model",
     ).get(pk=revision_id)
     _ensure_activatable(revision)
     activated_by_id = activated_by.pk if activated_by else None

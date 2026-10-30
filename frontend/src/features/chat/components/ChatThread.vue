@@ -3,14 +3,25 @@ import { onUnmounted, ref } from 'vue'
 import AppIcon from '../../../components/ui/AppIcon.vue'
 import AppLogo from '../../../components/ui/AppLogo.vue'
 import { sourceContent } from '../../../utils/sourceText'
+import CalendarProposalCard from '../../calendar/components/CalendarProposalCard.vue'
+import { calendarProposalText } from '../../calendar/calendarProposal'
+import type { CalendarEventProposalPayload } from '../../calendar/types'
 import type { Message, MessageRating } from '../types'
 
 withDefaults(
-  defineProps<{ messages: Message[]; participantName: string; interactive?: boolean }>(),
-  { interactive: true },
+  defineProps<{
+    messages: Message[]
+    participantName: string
+    interactive?: boolean
+    calendarProposalBusyIds?: number[]
+    calendarProposalErrors?: Record<number, string>
+  }>(),
+  { interactive: true, calendarProposalBusyIds: () => [], calendarProposalErrors: () => ({}) },
 )
 defineEmits<{
   rateMessage: [messageId: number, rating: MessageRating]
+  confirmCalendarProposal: [proposalId: number, payload: CalendarEventProposalPayload]
+  cancelCalendarProposal: [proposalId: number]
 }>()
 
 type CopyAction = 'answer' | 'sources'
@@ -43,8 +54,22 @@ async function writeToClipboard(text: string) {
   if (!copied) throw new Error('Kopiranje nije podržano.')
 }
 
+function messageText(message: Message) {
+  return message.calendar_proposal
+    ? calendarProposalText(message.calendar_proposal)
+    : message.content
+}
+
+function hasPendingCalendarProposal(message: Message) {
+  return (
+    message.calendar_proposal?.status === 'draft' ||
+    message.calendar_proposal?.status === 'submitting'
+  )
+}
+
 function messageWithSources(message: Message) {
-  if (!message.sources.length) return message.content
+  const content = messageText(message)
+  if (!message.sources.length) return content
 
   const sources = message.sources
     .map((source) => {
@@ -54,11 +79,11 @@ function messageWithSources(message: Message) {
     })
     .join('\n\n')
 
-  return `${message.content}\n\nIzvori:\n${sources}`
+  return `${content}\n\nIzvori:\n${sources}`
 }
 
 async function copyMessage(message: Message, action: CopyAction) {
-  const content = action === 'sources' ? messageWithSources(message) : message.content
+  const content = action === 'sources' ? messageWithSources(message) : messageText(message)
 
   try {
     await writeToClipboard(content)
@@ -108,9 +133,24 @@ onUnmounted(() => {
                 <span>.</span><span>.</span><span>.</span>
               </span>
             </p>
-            <p v-else class="whitespace-pre-line text-body-md leading-7 text-primary">
+            <p
+              v-else-if="message.content"
+              class="whitespace-pre-line text-body-md leading-7 text-primary"
+            >
               {{ message.content }}
             </p>
+
+            <CalendarProposalCard
+              v-if="message.calendar_proposal"
+              :proposal="message.calendar_proposal"
+              :interactive="interactive"
+              :busy="calendarProposalBusyIds.includes(message.calendar_proposal.id)"
+              :error="calendarProposalErrors[message.calendar_proposal.id]"
+              @confirm="
+                (proposalId, payload) => $emit('confirmCalendarProposal', proposalId, payload)
+              "
+              @cancel="(proposalId) => $emit('cancelCalendarProposal', proposalId)"
+            />
 
             <details
               v-if="message.sources.length"
@@ -135,7 +175,11 @@ onUnmounted(() => {
             </details>
 
             <div
-              v-if="message.role === 'assistant' && message.status === 'completed'"
+              v-if="
+                message.role === 'assistant' &&
+                message.status === 'completed' &&
+                !hasPendingCalendarProposal(message)
+              "
               class="mt-4 flex flex-wrap items-center gap-1 text-code-sm text-secondary"
               aria-label="Akcije za odgovor"
             >
@@ -150,7 +194,7 @@ onUnmounted(() => {
                     ? 'bg-surface-subtle text-primary'
                     : 'hover:bg-interactive-hover hover:text-primary'
                 "
-                class="inline-flex min-h-9 items-center gap-2 rounded-control px-3"
+                class="order-1 inline-flex min-h-9 items-center gap-2 rounded-control px-3"
                 @click="copyMessage(message, 'answer')"
               >
                 <AppIcon
@@ -159,6 +203,7 @@ onUnmounted(() => {
                 />
               </button>
               <button
+                v-if="message.sources.length"
                 type="button"
                 :aria-label="
                   copiedActions[message.id] === 'sources'
@@ -175,7 +220,7 @@ onUnmounted(() => {
                     ? 'bg-surface-subtle text-primary'
                     : 'hover:bg-interactive-hover hover:text-primary'
                 "
-                class="inline-flex min-h-9 items-center gap-2 rounded-control px-3"
+                class="order-2 inline-flex min-h-9 items-center gap-2 rounded-control px-3"
                 @click="copyMessage(message, 'sources')"
               >
                 <AppIcon
@@ -196,7 +241,7 @@ onUnmounted(() => {
                       ? 'hover:bg-interactive-hover hover:text-primary'
                       : ''
                 "
-                class="inline-flex size-9 items-center justify-center rounded-control disabled:cursor-default"
+                class="order-3 inline-flex size-9 items-center justify-center rounded-control disabled:cursor-default"
                 @click="$emit('rateMessage', message.id, 'like')"
               >
                 <AppIcon name="thumb-up" class="size-[18px]" />
@@ -214,7 +259,7 @@ onUnmounted(() => {
                       ? 'hover:bg-interactive-hover hover:text-primary'
                       : ''
                 "
-                class="inline-flex size-9 items-center justify-center rounded-control disabled:cursor-default"
+                class="order-4 inline-flex size-9 items-center justify-center rounded-control disabled:cursor-default"
                 @click="$emit('rateMessage', message.id, 'dislike')"
               >
                 <AppIcon name="thumb-down" class="size-[18px]" />

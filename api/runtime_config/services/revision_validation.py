@@ -2,7 +2,10 @@ import math
 
 from django.core.exceptions import ValidationError
 
-from runtime_config.models import ConfigurationRevision
+from runtime_config.models import (
+    ConfigurationRevision,
+    KnowledgeBaseRevisionSettings,
+)
 from vector.configuration import is_supported_vector_store
 
 
@@ -17,7 +20,7 @@ def _validate_required_text(
 ) -> None:
     if not complete:
         return
-    for field in ("system_rules", "fallback_answer", "llm_model_name"):
+    for field in ("llm_model_name",):
         if not getattr(revision, field).strip():
             _add_error(errors, field, "Polje ne smije biti prazno.")
 
@@ -27,7 +30,7 @@ def _validate_model_dependencies(
     errors: dict[str, list[str]],
     complete: bool,
 ) -> None:
-    for field in ("llm_endpoint", "embedding_model"):
+    for field in ("llm_endpoint",):
         value = getattr(revision, field)
         if value is None and complete:
             _add_error(errors, field, "Polje je obavezno.")
@@ -40,7 +43,7 @@ def _validate_positive_integers(
     errors: dict[str, list[str]],
     complete: bool,
 ) -> None:
-    fields = ("llm_max_tokens", "llm_timeout_seconds", "retrieval_top_k", "chunk_size")
+    fields = ("llm_max_tokens", "llm_timeout_seconds")
     for field in fields:
         value = getattr(revision, field)
         if value is None and complete:
@@ -69,11 +72,11 @@ def _validate_temperature(
 
 
 def _validate_optional_scores(
-    revision: ConfigurationRevision,
+    settings: KnowledgeBaseRevisionSettings,
     errors: dict[str, list[str]],
 ) -> None:
     for field in ("min_relevance_score", "min_rerank_score", "rerank_score_margin"):
-        value = getattr(revision, field)
+        value = getattr(settings, field)
         if value is not None and not isinstance(value, (int, float)):
             _add_error(errors, field, "Vrijednost mora biti broj.")
         elif value is not None and not math.isfinite(value):
@@ -81,21 +84,21 @@ def _validate_optional_scores(
 
 
 def _validate_reranking(
-    revision: ConfigurationRevision,
+    settings: KnowledgeBaseRevisionSettings,
     errors: dict[str, list[str]],
     complete: bool,
 ) -> None:
-    if not revision.use_reranking:
-        if revision.use_rerank_score_margin:
+    if not settings.use_reranking:
+        if settings.use_rerank_score_margin:
             _add_error(
                 errors,
                 "use_rerank_score_margin",
                 "Margina rezultata zahtijeva uključeno ponovno rangiranje.",
             )
-            _validate_rerank_margin(revision, errors, complete)
+            _validate_rerank_margin(settings, errors, complete)
         return
 
-    top_k = revision.rerank_top_k
+    top_k = settings.rerank_top_k
     if top_k is None and complete:
         _add_error(
             errors,
@@ -111,7 +114,7 @@ def _validate_reranking(
             "Vrijednost mora biti pozitivan cijeli broj.",
         )
 
-    if revision.reranker_model is None and complete:
+    if settings.reranker_model is None and complete:
         _add_error(
             errors,
             "reranker_model",
@@ -119,8 +122,8 @@ def _validate_reranking(
         )
     if (
         top_k is not None
-        and revision.retrieval_top_k is not None
-        and top_k > revision.retrieval_top_k
+        and settings.retrieval_top_k is not None
+        and top_k > settings.retrieval_top_k
     ):
         _add_error(
             errors,
@@ -128,16 +131,16 @@ def _validate_reranking(
             "Vrijednost ne smije biti veća od broja rezultata pretrage.",
         )
 
-    if revision.use_rerank_score_margin:
-        _validate_rerank_margin(revision, errors, complete)
+    if settings.use_rerank_score_margin:
+        _validate_rerank_margin(settings, errors, complete)
 
 
 def _validate_rerank_margin(
-    revision: ConfigurationRevision,
+    settings: KnowledgeBaseRevisionSettings,
     errors: dict[str, list[str]],
     complete: bool,
 ) -> None:
-    margin = revision.rerank_score_margin
+    margin = settings.rerank_score_margin
     if margin is None and complete:
         _add_error(
             errors,
@@ -153,11 +156,11 @@ def _validate_rerank_margin(
 
 
 def _validate_vector_store(
-    revision: ConfigurationRevision,
+    settings: KnowledgeBaseRevisionSettings,
     errors: dict[str, list[str]],
     complete: bool,
 ) -> None:
-    implementation = revision.vector_store_implementation
+    implementation = settings.vector_store_implementation
     if not implementation and complete:
         _add_error(errors, "vector_store_implementation", "Polje je obavezno.")
     elif implementation and not is_supported_vector_store(implementation):
@@ -166,6 +169,56 @@ def _validate_vector_store(
             "vector_store_implementation",
             "Ova implementacija vektorske pohrane trenutno nije podržana.",
         )
+
+
+def _validate_required_knowledge_text(
+    settings: KnowledgeBaseRevisionSettings,
+    errors: dict[str, list[str]],
+    complete: bool,
+) -> None:
+    if not complete:
+        return
+    for field in ("system_prompt", "fallback_answer"):
+        if not getattr(settings, field).strip():
+            _add_error(errors, field, "Polje ne smije biti prazno.")
+
+
+def _validate_knowledge_settings(
+    revision: ConfigurationRevision,
+    errors: dict[str, list[str]],
+    complete: bool,
+) -> None:
+    settings = getattr(revision, "knowledge_settings", None)
+    if not revision.configuration.functionality.uses_knowledge_base:
+        if settings is not None:
+            _add_error(
+                errors,
+                "knowledge_settings",
+                "Funkcionalnost ne koristi bazu znanja.",
+            )
+        return
+    if settings is None:
+        _add_error(
+            errors,
+            "knowledge_settings",
+            "Postavke baze znanja nisu konfigurirane.",
+        )
+        return
+
+    _validate_required_knowledge_text(settings, errors, complete)
+    if settings.embedding_model is None and complete:
+        _add_error(errors, "embedding_model", "Polje je obavezno.")
+    for field in ("retrieval_top_k", "chunk_size"):
+        value = getattr(settings, field)
+        if value is None and complete:
+            _add_error(errors, field, "Polje je obavezno.")
+        elif value is not None and (
+            not isinstance(value, int) or isinstance(value, bool) or value <= 0
+        ):
+            _add_error(errors, field, "Vrijednost mora biti pozitivan cijeli broj.")
+    _validate_optional_scores(settings, errors)
+    _validate_reranking(settings, errors, complete)
+    _validate_vector_store(settings, errors, complete)
 
 
 def _validate_revision(
@@ -178,9 +231,7 @@ def _validate_revision(
     _validate_model_dependencies(revision, errors, complete)
     _validate_positive_integers(revision, errors, complete)
     _validate_temperature(revision, errors, complete)
-    _validate_optional_scores(revision, errors)
-    _validate_reranking(revision, errors, complete)
-    _validate_vector_store(revision, errors, complete)
+    _validate_knowledge_settings(revision, errors, complete)
 
     if errors:
         raise ValidationError(errors)

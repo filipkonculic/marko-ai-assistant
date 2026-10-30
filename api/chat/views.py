@@ -12,12 +12,12 @@ from assistant.exceptions import (
     LanguageModelTimeoutError,
     LanguageModelUnavailableError,
 )
-from assistant.services import get_assistant_service
 from chat.exceptions import (
     ConversationAccessError,
     ConversationBusyError,
     MessageFeedbackError,
 )
+from chat.execution import build_message_execution
 from chat.models import (
     Conversation,
     ConversationParticipant,
@@ -46,7 +46,6 @@ from chat.services import (
 )
 from runtime_config.exceptions import RuntimeConfigurationError
 from runtime_config.models import Functionality
-from runtime_config.services import get_functionality_runtime
 
 logger = logging.getLogger(__name__)
 
@@ -99,15 +98,19 @@ def _conversation_records_with_messages(user):
         conversation__is_active=True,
         user=user,
     )
-    return Conversation.objects.annotate(
-        can_interact=Exists(participation)
-    ).prefetch_related(
-        "messages__sources__document_chunk__document_version__document",
+    messages = Message.objects.select_related("functionality").prefetch_related(
+        "sources__document_chunk__document_version__document",
+        "calendar_event_proposal",
         Prefetch(
-            "messages__feedback_entries",
+            "feedback_entries",
             queryset=MessageFeedback.objects.filter(user=user),
             to_attr="current_user_feedback",
         ),
+    )
+    return Conversation.objects.annotate(
+        can_interact=Exists(participation)
+    ).prefetch_related(
+        Prefetch("messages", queryset=messages),
     )
 
 
@@ -227,14 +230,15 @@ def conversation_message_list(request, conversation_id):
             code=functionality_code,
             is_active=True,
         )
-        runtime = get_functionality_runtime(functionality_code)
+        execution = build_message_execution(functionality)
         exchange = send_message(
             conversation,
             request.user,
             serializer.validated_data["content"],
             functionality,
-            runtime,
-            get_assistant_service(runtime),
+            execution.runtime,
+            execution.assistant,
+            execution.completion_hook,
         )
     except Functionality.DoesNotExist:
         return Response(

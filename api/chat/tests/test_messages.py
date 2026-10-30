@@ -23,17 +23,18 @@ class MessageApiRegressionTests(APITestCase):
             kwargs={"conversation_id": self.conversation.pk},
         )
 
-    @patch("chat.views.get_assistant_service")
-    @patch("chat.views.get_functionality_runtime")
+    @patch("chat.views.build_message_execution")
     def test_send_message_returns_completed_exchange(
         self,
-        get_runtime,
-        get_assistant,
+        build_execution,
     ):
-        get_runtime.return_value = self._runtime()
         assistant = Mock()
         assistant.answer.return_value = AnswerResult("Testni odgovor", [])
-        get_assistant.return_value = assistant
+        build_execution.return_value = SimpleNamespace(
+            runtime=self._runtime(),
+            assistant=assistant,
+            completion_hook=None,
+        )
 
         response = self.client.post(
             self.url,
@@ -56,9 +57,11 @@ class MessageApiRegressionTests(APITestCase):
         )
         self.assertEqual(self.conversation.messages.count(), 2)
 
-    @patch("chat.views.get_functionality_runtime")
-    def test_missing_runtime_returns_503_without_creating_messages(self, get_runtime):
-        get_runtime.side_effect = FunctionalityNotConfiguredError("Nema revizije.")
+    @patch("chat.views.build_message_execution")
+    def test_missing_runtime_returns_503_without_creating_messages(
+        self, build_execution
+    ):
+        build_execution.side_effect = FunctionalityNotConfiguredError("Nema revizije.")
 
         response = self.client.post(
             self.url,

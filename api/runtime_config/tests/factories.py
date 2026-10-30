@@ -7,6 +7,7 @@ from runtime_config.models import (
     ConfigurationRevision,
     EmbeddingModel,
     Functionality,
+    KnowledgeBaseRevisionSettings,
     LLMEndpoint,
 )
 
@@ -26,6 +27,7 @@ def create_configured_rag(*, suffix: str = "default", revision_status="draft"):
     functionality = Functionality.objects.create(
         code=f"functionality-{suffix}",
         name=f"Functionality {suffix}",
+        uses_knowledge_base=True,
     )
     profile = ConfigurationProfile.objects.create(
         functionality=functionality,
@@ -43,22 +45,25 @@ def create_configured_rag(*, suffix: str = "default", revision_status="draft"):
         configuration=profile,
         version=1,
         status=revision_status,
-        system_rules="Odgovori iz konteksta.",
-        fallback_answer="Nemam odgovor.",
         llm_endpoint=endpoint,
         llm_model_name="test-model",
         llm_temperature=0.2,
         llm_max_tokens=512,
         llm_timeout_seconds=30,
-        retrieval_top_k=5,
-        min_relevance_score=0.2,
-        use_reranking=False,
-        embedding_model=embedding_model,
-        chunk_size=500,
-        vector_store_implementation="numpy",
         created_by=user,
     )
     knowledge_base = KnowledgeBase.objects.create(functionality=functionality)
+    KnowledgeBaseRevisionSettings.objects.create(
+        revision=revision,
+        system_prompt="Odgovori iz konteksta.",
+        fallback_answer="Nemam odgovor.",
+        embedding_model=embedding_model,
+        chunk_size=500,
+        vector_store_implementation="numpy",
+        retrieval_top_k=5,
+        min_relevance_score=0.2,
+        use_reranking=False,
+    )
     return SimpleRagFixture(
         user=user,
         functionality=functionality,

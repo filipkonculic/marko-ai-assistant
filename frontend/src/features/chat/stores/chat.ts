@@ -1,7 +1,9 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import * as chat from '../services/chat'
+import * as calendarProposals from '../../calendar/services/calendarProposals'
 import { errorMessage } from '../../../services/http'
+import type { CalendarEventProposal, CalendarEventProposalPayload } from '../../calendar/types'
 import type { Conversation, ConversationDetail, MessageRating } from '../types'
 
 export const useChatStore = defineStore('chat', () => {
@@ -11,6 +13,8 @@ export const useChatStore = defineStore('chat', () => {
   const creatingConversation = ref(false)
   const sendingConversationIds = ref<number[]>([])
   const ratingMessageIds = ref<number[]>([])
+  const calendarProposalBusyIds = ref<number[]>([])
+  const calendarProposalErrors = ref<Record<number, string>>({})
   const sending = computed(() => {
     if (!currentConversation.value) return creatingConversation.value
     return sendingConversationIds.value.includes(currentConversation.value.id)
@@ -111,6 +115,7 @@ export const useChatStore = defineStore('chat', () => {
       conversation.messages.push(
         {
           id: temporaryId,
+          functionality_code: functionalityCode,
           role: 'user',
           content,
           sequence_number: conversation.messages.length + 1,
@@ -118,11 +123,13 @@ export const useChatStore = defineStore('chat', () => {
           error_code: '',
           rating: null,
           sources: [],
+          calendar_proposal: null,
           created_at: createdAt,
           completed_at: createdAt,
         },
         {
           id: temporaryId - 1,
+          functionality_code: functionalityCode,
           role: 'assistant',
           content: '',
           sequence_number: conversation.messages.length + 2,
@@ -130,6 +137,7 @@ export const useChatStore = defineStore('chat', () => {
           error_code: '',
           rating: null,
           sources: [],
+          calendar_proposal: null,
           created_at: createdAt,
           completed_at: null,
         },
@@ -196,6 +204,62 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
+  function replaceCalendarProposal(conversationId: number, proposal: CalendarEventProposal) {
+    if (currentConversation.value?.id !== conversationId) return
+    const message = currentConversation.value.messages.find(
+      (item) => item.calendar_proposal?.id === proposal.id,
+    )
+    if (message) message.calendar_proposal = proposal
+  }
+
+  async function runCalendarProposalAction(
+    proposalId: number,
+    action: () => Promise<CalendarEventProposal>,
+  ) {
+    const conversation = currentConversation.value
+    if (!conversation?.can_interact || calendarProposalBusyIds.value.includes(proposalId)) return
+    const conversationId = conversation.id
+    calendarProposalBusyIds.value.push(proposalId)
+    delete calendarProposalErrors.value[proposalId]
+    try {
+      replaceCalendarProposal(conversationId, await action())
+    } catch (error) {
+      calendarProposalErrors.value[proposalId] = errorMessage(error)
+      if (currentConversation.value?.id === conversationId) {
+        try {
+          currentConversation.value = await chat.getConversation(conversationId)
+        } catch {
+          // Keep the action error and the last usable proposal state.
+        }
+      }
+    } finally {
+      calendarProposalBusyIds.value = calendarProposalBusyIds.value.filter(
+        (busyId) => busyId !== proposalId,
+      )
+    }
+  }
+
+  async function confirmCalendarProposal(
+    proposalId: number,
+    payload: CalendarEventProposalPayload,
+  ) {
+    await runCalendarProposalAction(proposalId, async () => {
+      const proposal = currentConversation.value?.messages.find(
+        (message) => message.calendar_proposal?.id === proposalId,
+      )?.calendar_proposal
+      if (proposal?.status === 'draft') {
+        await calendarProposals.updateCalendarProposal(proposalId, payload)
+      }
+      return calendarProposals.confirmCalendarProposal(proposalId)
+    })
+  }
+
+  async function cancelCalendarProposal(proposalId: number) {
+    await runCalendarProposalAction(proposalId, () =>
+      calendarProposals.cancelCalendarProposal(proposalId),
+    )
+  }
+
   return {
     conversations,
     currentConversation,
@@ -204,6 +268,8 @@ export const useChatStore = defineStore('chat', () => {
     loadError,
     sendError,
     ratingError,
+    calendarProposalBusyIds,
+    calendarProposalErrors,
     loadConversations,
     loadConversation,
     renameConversation,
@@ -211,5 +277,7 @@ export const useChatStore = defineStore('chat', () => {
     startNewConversation,
     submitMessage,
     toggleMessageRating,
+    confirmCalendarProposal,
+    cancelCalendarProposal,
   }
 })

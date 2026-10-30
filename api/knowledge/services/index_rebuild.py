@@ -29,11 +29,12 @@ def reserve_candidate_index(
     knowledge_base: KnowledgeBase,
     revision: ConfigurationRevision,
 ) -> CandidateIndexReservation:
+    settings = revision.knowledge_settings
     candidate = KnowledgeBaseIndex.objects.create(
         knowledge_base=knowledge_base,
         configuration_revision=revision,
         storage_identifier=create_storage_identifier(
-            revision.vector_store_implementation,
+            settings.vector_store_implementation,
             f"kb-{knowledge_base.pk}-revision-{revision.pk}-{uuid4().hex}",
         ),
         status=KnowledgeBaseIndex.Status.PROCESSING,
@@ -53,11 +54,12 @@ def build_reserved_candidate(
     embedding_models: dict[str, EmbeddingModel] | None = None,
 ) -> CandidateIndexBuildResult:
     candidate = KnowledgeBaseIndex.objects.select_related(
-        "configuration_revision__embedding_model",
-        "configuration_revision__reranker_model",
+        "configuration_revision__knowledge_settings__embedding_model",
+        "configuration_revision__knowledge_settings__reranker_model",
         "configuration_revision__llm_endpoint",
     ).get(pk=reservation.index_id)
     revision = candidate.configuration_revision
+    settings = revision.knowledge_settings
     configuration = build_assistant_configuration(revision)
     embedding_model = None
     if embedding_models is not None:
@@ -70,7 +72,7 @@ def build_reserved_candidate(
         configuration,
         create_vector_store(
             VectorStoreConfiguration(
-                implementation=revision.vector_store_implementation,
+                implementation=settings.vector_store_implementation,
                 storage_identifier=candidate.storage_identifier,
             )
         ),
@@ -87,7 +89,7 @@ def mark_candidates_failed(
 ) -> None:
     completed_at = timezone.now()
     indexes = KnowledgeBaseIndex.objects.select_related(
-        "configuration_revision"
+        "configuration_revision__knowledge_settings"
     ).filter(pk__in=[reservation.index_id for reservation in reservations])
     for index in indexes:
         index.status = KnowledgeBaseIndex.Status.FAILED
@@ -128,7 +130,7 @@ def _delete_candidate_storage(
         create_vector_store(
             VectorStoreConfiguration(
                 implementation=(
-                    candidate.configuration_revision.vector_store_implementation
+                    candidate.configuration_revision.knowledge_settings.vector_store_implementation
                 ),
                 storage_identifier=candidate.storage_identifier,
             )

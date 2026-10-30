@@ -23,7 +23,7 @@ def _functionality_queryset():
     return (
         Functionality.objects.filter(is_active=True)
         .select_related(
-            "active_configuration__current_revision",
+            "active_configuration__current_revision__llm_endpoint",
             "knowledge_base__active_index",
         )
         .annotate(

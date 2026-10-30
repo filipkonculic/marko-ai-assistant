@@ -40,11 +40,11 @@ defineExpose({ focus: () => input.value?.focus() })
 </script>
 
 <template>
-  <form aria-label="Novo pitanje" class="w-full" @submit.prevent="$emit('submit')">
+  <form aria-label="Novi upit" class="w-full" @submit.prevent="$emit('submit')">
     <div
       class="rounded-2xl border border-border-subtle bg-surface-container-lowest p-3 shadow-paper transition-colors duration-75 focus-within:border-secondary/50 focus-within:ring-2 focus-within:ring-border-subtle sm:rounded-3xl sm:p-4"
     >
-      <label for="chat-question" class="sr-only">Vaše pitanje</label>
+      <label for="chat-question" class="sr-only">Vaš upit</label>
       <textarea
         id="chat-question"
         ref="input"
@@ -52,7 +52,7 @@ defineExpose({ focus: () => input.value?.focus() })
         rows="1"
         maxlength="8000"
         :disabled="busy"
-        placeholder="Postavite pitanje…"
+        placeholder="Pošaljite upit…"
         class="block min-h-6 w-full resize-none bg-transparent pl-1 text-base leading-relaxed text-primary outline-none placeholder:text-secondary focus-visible:outline-none"
         @keydown="handleKeydown"
       />
@@ -62,7 +62,7 @@ defineExpose({ focus: () => input.value?.focus() })
           type="submit"
           :disabled="busy || !draft.trim() || !source"
           :aria-busy="busy"
-          aria-label="Pošalji pitanje"
+          aria-label="Pošalji upit"
           class="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary disabled:cursor-not-allowed disabled:opacity-40"
         >
           <AppIcon name="arrow-up" class="size-5" />

@@ -87,12 +87,6 @@ class Message(models.Model):
                 name="assistant_message_requires_configuration_revision",
             ),
             models.CheckConstraint(
-                condition=(
-                    ~Q(role="assistant") | Q(knowledge_base_index__isnull=False)
-                ),
-                name="assistant_message_requires_knowledge_base_index",
-            ),
-            models.CheckConstraint(
                 condition=(~Q(status="failed") | ~Q(error_code="")),
                 name="failed_message_has_error_code",
             ),

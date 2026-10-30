@@ -5,7 +5,10 @@ import AppPagination from '../../../../../components/ui/AppPagination.vue'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
 import AdminGroupSummary from '../../../components/AdminGroupSummary.vue'
 import DocumentForm from '../components/DocumentForm.vue'
-import { documentDateFormatter as dateFormatter, useDocumentList } from '../composables/useDocumentList'
+import {
+  documentDateFormatter as dateFormatter,
+  useDocumentList,
+} from '../composables/useDocumentList'
 
 const {
   documents,

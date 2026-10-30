@@ -79,22 +79,16 @@ export function useConfigurationProfileDetail() {
     loadError.value = ''
     let linkedRevision: ConfigurationRevision | undefined
     try {
-      const [
-        functionalityValue,
-        profileValue,
-        revisionValues,
-        endpointValues,
-        embeddingValues,
-        rerankerValues,
-      ] = await Promise.all([
-        getFunctionality(functionalityCode.value),
-        getProfile(profileId.value),
-        listRevisions(profileId.value),
-        listLlmEndpoints(),
-        listEmbeddingModels(),
-        listRerankerModels(),
-      ])
+      const functionalityValue = await getFunctionality(functionalityCode.value)
       functionality.value = functionalityValue
+      const [profileValue, revisionValues, endpointValues, embeddingValues, rerankerValues] =
+        await Promise.all([
+          getProfile(profileId.value),
+          listRevisions(profileId.value),
+          listLlmEndpoints(),
+          functionalityValue.uses_knowledge_base ? listEmbeddingModels() : Promise.resolve([]),
+          functionalityValue.uses_knowledge_base ? listRerankerModels() : Promise.resolve([]),
+        ])
       if (profileValue.functionality_code !== functionalityCode.value) {
         throw new Error('Konfiguracijski profil ne pripada odabranoj funkcionalnosti.')
       }
@@ -254,6 +248,7 @@ export function useConfigurationProfileDetail() {
 
   return {
     functionalityCode,
+    functionality,
     profile,
     profileForm,
     revisions,

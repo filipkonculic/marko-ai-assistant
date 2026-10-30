@@ -1,11 +1,15 @@
-from dataclasses import dataclass
-
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 
 from accounts.models import User
-from assistant.services.answering import AnswerResult, AssistantService
+from chat.contracts import (
+    CompletionHook,
+    MessageAssistant,
+    MessageExchange,
+    MessageResult,
+    MessageRuntime,
+)
 from chat.exceptions import (
     ConversationAccessError,
     ConversationBusyError,
@@ -20,13 +24,6 @@ from chat.models import (
 )
 from knowledge.models import DocumentChunk
 from runtime_config.models import Functionality
-from runtime_config.services import FunctionalityRuntime
-
-
-@dataclass(frozen=True)
-class MessageExchange:
-    user_message: Message
-    assistant_message: Message
 
 
 def _validate_message_feedback_target(message: Message, user: User) -> None:
@@ -121,8 +118,11 @@ def _error_code(error: Exception) -> str:
 def _messages_with_sources(*message_ids: int) -> dict[int, Message]:
     return {
         message.id: message
-        for message in Message.objects.filter(id__in=message_ids).prefetch_related(
-            "sources__document_chunk__document_version__document"
+        for message in Message.objects.filter(id__in=message_ids)
+        .select_related("functionality")
+        .prefetch_related(
+            "sources__document_chunk__document_version__document",
+            "calendar_event_proposal",
         )
     }
 
@@ -132,7 +132,7 @@ def _start_exchange(
     user: User,
     content: str,
     functionality: Functionality,
-    runtime: FunctionalityRuntime,
+    runtime: MessageRuntime,
 ) -> MessageExchange:
     with transaction.atomic():
         locked_conversation = Conversation.objects.select_for_update().get(
@@ -189,7 +189,8 @@ def _start_exchange(
 def _complete_exchange(
     conversation_id: int,
     exchange: MessageExchange,
-    result: AnswerResult,
+    result: MessageResult,
+    completion_hook: CompletionHook | None = None,
 ) -> MessageExchange:
     with transaction.atomic():
         assistant_message = exchange.assistant_message
@@ -224,6 +225,8 @@ def _complete_exchange(
                 for position, source in enumerate(result.sources)
             ]
         )
+        if completion_hook is not None:
+            completion_hook(exchange, result)
         Conversation.objects.filter(pk=conversation_id).update(
             updated_at=timezone.now()
         )
@@ -256,14 +259,20 @@ def send_message(
     user: User,
     content: str,
     functionality: Functionality,
-    runtime: FunctionalityRuntime,
-    assistant: AssistantService,
+    runtime: MessageRuntime,
+    assistant: MessageAssistant,
+    completion_hook: CompletionHook | None = None,
 ) -> MessageExchange:
     exchange = _start_exchange(conversation, user, content, functionality, runtime)
 
     try:
         result = assistant.answer(content, user)
-        return _complete_exchange(conversation.pk, exchange, result)
+        return _complete_exchange(
+            conversation.pk,
+            exchange,
+            result,
+            completion_hook,
+        )
     except Exception as error:
         _fail_exchange(conversation.pk, exchange.assistant_message, error)
         raise

@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from accounts.models import User
+from chat.functionality_results import serialize_message_result
 from chat.models import MessageFeedback, MessageSource
 from knowledge.models import KnowledgeBaseIndex
 from runtime_config.models import ConfigurationRevision, Functionality
@@ -16,7 +17,7 @@ class FeedbackUserSerializer(serializers.ModelSerializer):
 class FeedbackFunctionalitySerializer(serializers.ModelSerializer):
     class Meta:
         model = Functionality
-        fields = ["name"]
+        fields = ["name", "uses_knowledge_base"]
         read_only_fields = fields
 
 
@@ -154,6 +155,10 @@ class FeedbackDetailSerializer(serializers.ModelSerializer):
         many=True,
         read_only=True,
     )
+    calendar_proposal = serializers.SerializerMethodField()
+
+    def get_calendar_proposal(self, feedback):
+        return serialize_message_result(feedback.message, include_audit=True)
 
     def get_duration_ms(self, obj):
         message = obj.message
@@ -179,5 +184,6 @@ class FeedbackDetailSerializer(serializers.ModelSerializer):
             "updated_at",
             "index",
             "sources",
+            "calendar_proposal",
         ]
         read_only_fields = fields

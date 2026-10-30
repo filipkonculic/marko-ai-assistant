@@ -1,3 +1,5 @@
+import type { CalendarEventProposal } from '../../../calendar/types'
+
 export type FeedbackRating = 'like' | 'dislike'
 export type FeedbackSourceSelectionStatus =
   'used' | 'below_rerank_threshold' | 'outside_rerank_limit' | 'outside_score_margin'
@@ -10,6 +12,7 @@ export interface FeedbackUser {
 
 export interface FeedbackFunctionality {
   name: string
+  uses_knowledge_base: boolean
 }
 
 export interface FeedbackConfigurationSummary {
@@ -38,6 +41,11 @@ export interface FeedbackSource {
   version_number: number
 }
 
+export interface FeedbackCalendarProposal extends CalendarEventProposal {
+  initial_values: Record<string, unknown>
+  destination_calendar_display_name: string
+}
+
 export interface FeedbackListItem {
   id: number
   rating: FeedbackRating
@@ -63,4 +71,5 @@ export interface FeedbackDetail {
   updated_at: string
   index: FeedbackIndex | null
   sources: FeedbackSource[]
+  calendar_proposal: FeedbackCalendarProposal | null
 }

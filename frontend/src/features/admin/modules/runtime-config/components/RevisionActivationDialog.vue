@@ -8,6 +8,7 @@ const props = defineProps<{
   impact: RevisionImpact | null
   activating: boolean
   error: string
+  usesKnowledgeBase: boolean
 }>()
 
 const emit = defineEmits<{ activate: [] }>()
@@ -76,9 +77,12 @@ defineExpose({ showModal, close })
           Aktiviranje će postaviti ovaj profil kao aktivnu konfiguraciju i ponovo izgraditi bazu
           znanja.
         </template>
-        <template v-else>
+        <template v-else-if="usesKnowledgeBase">
           Aktiviranje će postaviti ovaj profil kao aktivnu konfiguraciju. Ponovna izgradnja baze
           znanja nije potrebna.
+        </template>
+        <template v-else>
+          Aktiviranje će postaviti ovaj profil kao aktivnu konfiguraciju.
         </template>
       </p>
       <div v-if="reindexReasons.length" class="mt-3 text-body-md text-secondary">

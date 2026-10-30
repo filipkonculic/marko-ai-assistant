@@ -23,7 +23,7 @@ class RuntimeRegressionTests(TestCase):
         self.assertEqual(runtime.knowledge_base_index_id, index.pk)
         self.assertEqual(
             runtime.assistant_configuration.fallback_answer,
-            fixture.revision.fallback_answer,
+            fixture.revision.knowledge_settings.fallback_answer,
         )
         self.assertEqual(runtime.vector_store_configuration.implementation, "numpy")
         self.assertEqual(
@@ -43,12 +43,24 @@ class RuntimeRegressionTests(TestCase):
         with self.assertRaises(FunctionalityUnavailableError):
             get_functionality_runtime(fixture.functionality.code)
 
+    def test_runtime_rejects_inactive_active_profile(self):
+        fixture = create_configured_rag(suffix="inactive-profile").activate()
+        fixture.create_ready_index()
+        fixture.profile.is_active = False
+        fixture.profile.save(update_fields=["is_active"])
+
+        with self.assertRaises(FunctionalityNotConfiguredError):
+            get_functionality_runtime(fixture.functionality.code)
+
     def test_runtime_rejects_index_incompatible_with_active_revision(self):
         fixture = create_configured_rag(suffix="incompatible").activate()
         incompatible_revision = create_draft_revision(fixture.profile, fixture.user)
         incompatible_revision.status = ConfigurationRevision.Status.ARCHIVED
-        incompatible_revision.chunk_size = fixture.revision.chunk_size + 1
-        incompatible_revision.save(update_fields=["status", "chunk_size"])
+        incompatible_revision.save(update_fields=["status"])
+        incompatible_revision.knowledge_settings.chunk_size = (
+            fixture.revision.knowledge_settings.chunk_size + 1
+        )
+        incompatible_revision.knowledge_settings.save(update_fields=["chunk_size"])
         fixture.create_ready_index(revision=incompatible_revision)
 
         with self.assertRaises(FunctionalityNotConfiguredError):

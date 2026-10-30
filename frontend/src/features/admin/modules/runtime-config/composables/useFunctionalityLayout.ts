@@ -1,5 +1,5 @@
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { errorMessage } from '../../../../../services/http'
 import { getFunctionality } from '../services/runtimeConfig'
 import type { Functionality } from '../types'
@@ -11,14 +11,29 @@ export const functionalityTabs = [
 
 export function useFunctionalityLayout() {
   const route = useRoute()
+  const router = useRouter()
   const functionalityCode = computed(() => String(route.params.functionalityCode ?? ''))
   const functionality = ref<Functionality | null>(null)
   const loading = ref(true)
   const loadError = ref('')
+  const tabs = computed(() =>
+    functionality.value?.uses_knowledge_base
+      ? functionalityTabs
+      : functionalityTabs.filter(({ routeName }) => routeName !== 'admin-functionality-knowledge'),
+  )
   const isActiveTab = (routeName: string) => route.name === routeName
 
   async function fetchFunctionality() {
     functionality.value = await getFunctionality(functionalityCode.value)
+    if (
+      !functionality.value.uses_knowledge_base &&
+      route.name === 'admin-functionality-knowledge'
+    ) {
+      await router.replace({
+        name: 'admin-functionality-configurations',
+        params: { functionalityCode: functionalityCode.value },
+      })
+    }
   }
   async function load() {
     loading.value = true
@@ -47,7 +62,7 @@ export function useFunctionalityLayout() {
     functionality,
     loading,
     loadError,
-    tabs: functionalityTabs,
+    tabs,
     isActiveTab,
     load,
     refresh,

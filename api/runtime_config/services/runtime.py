@@ -26,24 +26,25 @@ class FunctionalityRuntime:
 def build_assistant_configuration(
     revision: ConfigurationRevision,
 ) -> AssistantConfiguration:
+    settings = revision.knowledge_settings
     return AssistantConfiguration(
-        fallback_answer=revision.fallback_answer,
-        system_rules=revision.system_rules,
-        retrieval_index=revision.vector_store_implementation,
-        chunk_size=revision.chunk_size,
-        embedding_model_name=revision.embedding_model.model_id,
-        retrieval_top_k=revision.retrieval_top_k,
-        min_relevance_score=revision.min_relevance_score,
-        use_reranking=revision.use_reranking,
+        fallback_answer=settings.fallback_answer,
+        system_prompt=settings.system_prompt,
+        retrieval_index=settings.vector_store_implementation,
+        chunk_size=settings.chunk_size,
+        embedding_model_name=settings.embedding_model.model_id,
+        retrieval_top_k=settings.retrieval_top_k,
+        min_relevance_score=settings.min_relevance_score,
+        use_reranking=settings.use_reranking,
         reranker_model_name=(
-            revision.reranker_model.model_id
-            if revision.reranker_model is not None
+            settings.reranker_model.model_id
+            if settings.reranker_model is not None
             else ""
         ),
-        rerank_top_k=revision.rerank_top_k,
-        min_rerank_score=revision.min_rerank_score,
-        use_rerank_score_margin=revision.use_rerank_score_margin,
-        rerank_score_margin=revision.rerank_score_margin,
+        rerank_top_k=settings.rerank_top_k,
+        min_rerank_score=settings.min_rerank_score,
+        use_rerank_score_margin=settings.use_rerank_score_margin,
+        rerank_score_margin=settings.rerank_score_margin,
         openai_compatible_url=(
             f"{revision.llm_endpoint.base_url.rstrip('/')}/chat/completions"
         ),
@@ -56,26 +57,27 @@ def build_assistant_configuration(
 
 
 def configuration_revision_cache_token(revision: ConfigurationRevision) -> str:
+    settings = revision.knowledge_settings
     values = (
         revision.pk,
-        revision.system_rules,
-        revision.fallback_answer,
+        settings.system_prompt,
+        settings.fallback_answer,
         revision.llm_endpoint.updated_at.isoformat(),
         revision.llm_model_name,
         revision.llm_temperature,
         revision.llm_max_tokens,
         revision.llm_timeout_seconds,
-        revision.retrieval_top_k,
-        revision.min_relevance_score,
-        revision.use_reranking,
-        revision.reranker_model.model_id if revision.reranker_model else "",
-        revision.rerank_top_k,
-        revision.min_rerank_score,
-        revision.use_rerank_score_margin,
-        revision.rerank_score_margin,
-        revision.embedding_model.model_id,
-        revision.chunk_size,
-        revision.vector_store_implementation,
+        settings.retrieval_top_k,
+        settings.min_relevance_score,
+        settings.use_reranking,
+        settings.reranker_model.model_id if settings.reranker_model else "",
+        settings.rerank_top_k,
+        settings.min_rerank_score,
+        settings.use_rerank_score_margin,
+        settings.rerank_score_margin,
+        settings.embedding_model.model_id,
+        settings.chunk_size,
+        settings.vector_store_implementation,
     )
     return repr(values)
 
@@ -84,21 +86,23 @@ def _index_is_compatible(
     index_revision: ConfigurationRevision,
     active_revision: ConfigurationRevision,
 ) -> bool:
+    index_settings = index_revision.knowledge_settings
+    active_settings = active_revision.knowledge_settings
     return (
-        index_revision.embedding_model_id == active_revision.embedding_model_id
-        and index_revision.chunk_size == active_revision.chunk_size
-        and index_revision.vector_store_implementation
-        == active_revision.vector_store_implementation
+        index_settings.embedding_model_id == active_settings.embedding_model_id
+        and index_settings.chunk_size == active_settings.chunk_size
+        and index_settings.vector_store_implementation
+        == active_settings.vector_store_implementation
     )
 
 
 def _load_functionality(code: str) -> Functionality:
     try:
         return Functionality.objects.select_related(
-            "active_configuration__current_revision__embedding_model",
-            "active_configuration__current_revision__reranker_model",
+            "active_configuration__current_revision__knowledge_settings__embedding_model",
+            "active_configuration__current_revision__knowledge_settings__reranker_model",
             "active_configuration__current_revision__llm_endpoint",
-            "knowledge_base__active_index__configuration_revision__embedding_model",
+            "knowledge_base__active_index__configuration_revision__knowledge_settings__embedding_model",
             "knowledge_base__active_index__configuration_revision__"
             "configuration__functionality",
         ).get(code=code, is_active=True)
@@ -117,12 +121,23 @@ def _get_knowledge_base(functionality: Functionality, code: str) -> KnowledgeBas
         ) from error
 
 
-def _validate_active_revision(
+def get_active_configuration_revision(
     functionality: Functionality,
-    revision: ConfigurationRevision,
-    code: str,
-) -> None:
+) -> ConfigurationRevision:
+    code = functionality.code
     configuration = functionality.active_configuration
+    revision = configuration.current_revision if configuration else None
+    if revision is None:
+        raise FunctionalityNotConfiguredError(
+            f"Funkcionalnost {code!r} nema aktivnu konfiguracijsku reviziju."
+        )
+    if not configuration.is_active:
+        raise FunctionalityNotConfiguredError(
+            f"Aktivna konfiguracija funkcionalnosti {code!r} nije dostupna."
+        )
+    revision = ConfigurationRevision.objects.select_related("llm_endpoint").get(
+        pk=revision.pk
+    )
     if configuration.functionality_id != functionality.pk:
         raise FunctionalityNotConfiguredError(
             f"Aktivna konfiguracija funkcionalnosti {code!r} pripada drugoj funkcionalnosti."
@@ -135,11 +150,24 @@ def _validate_active_revision(
         raise FunctionalityUnavailableError(
             f"Konfiguracija funkcionalnosti {code!r} nije spremna."
         )
-    if not revision.llm_endpoint.is_active:
+    if revision.llm_endpoint is None or not revision.llm_endpoint.is_active:
         raise FunctionalityUnavailableError(
-            f"Funkcionalnost {code!r} koristi neaktivnu zavisnost modela."
+            f"Funkcionalnost {code!r} nema dostupan LLM endpoint."
         )
-    if revision.use_reranking and revision.reranker_model is None:
+    return revision
+
+
+def _validate_knowledge_settings(
+    functionality: Functionality,
+    revision: ConfigurationRevision,
+    code: str,
+) -> None:
+    settings = getattr(revision, "knowledge_settings", None)
+    if settings is None:
+        raise FunctionalityNotConfiguredError(
+            f"Funkcionalnost {code!r} nema postavke baze znanja."
+        )
+    if settings.use_reranking and settings.reranker_model is None:
         raise FunctionalityUnavailableError(
             f"Model za ponovno rangiranje funkcionalnosti {code!r} nije dostupan."
         )
@@ -174,16 +202,15 @@ def _validate_active_index(
 
 def get_functionality_runtime(code: str) -> FunctionalityRuntime:
     functionality = _load_functionality(code)
-    configuration = functionality.active_configuration
-    revision = configuration.current_revision if configuration else None
-    if revision is None:
+    if not functionality.uses_knowledge_base:
         raise FunctionalityNotConfiguredError(
-            f"Funkcionalnost {code!r} nema aktivnu konfiguracijsku reviziju."
+            f"Funkcionalnost {code!r} ne koristi bazu znanja."
         )
+    revision = get_active_configuration_revision(functionality)
 
     knowledge_base = _get_knowledge_base(functionality, code)
     index = knowledge_base.active_index
-    _validate_active_revision(functionality, revision, code)
+    _validate_knowledge_settings(functionality, revision, code)
     if index is None:
         raise FunctionalityUnavailableError(
             f"Baza znanja funkcionalnosti {code!r} nije spremna."
@@ -198,7 +225,7 @@ def get_functionality_runtime(code: str) -> FunctionalityRuntime:
         configuration_cache_token=configuration_revision_cache_token(revision),
         assistant_configuration=build_assistant_configuration(revision),
         vector_store_configuration=VectorStoreConfiguration(
-            implementation=revision.vector_store_implementation,
+            implementation=revision.knowledge_settings.vector_store_implementation,
             storage_identifier=index.storage_identifier,
         ),
     )

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class AssistantConfiguration:
     fallback_answer: str
-    system_rules: str
+    system_prompt: str
     retrieval_index: str
     chunk_size: int
     embedding_model_name: str

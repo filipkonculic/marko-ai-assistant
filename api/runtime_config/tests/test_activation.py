@@ -11,12 +11,33 @@ from runtime_config.tests.factories import create_configured_rag
 
 
 class ActivationRegressionTests(TestCase):
+    def test_activates_non_knowledge_functionality_without_index(self):
+        fixture = create_configured_rag(suffix="non-knowledge")
+        fixture.revision.knowledge_settings.delete()
+        fixture.knowledge_base.delete()
+        fixture.functionality.uses_knowledge_base = False
+        fixture.functionality.save(update_fields=["uses_knowledge_base"])
+
+        result = activate_revision(fixture.revision.pk, fixture.user)
+
+        fixture.revision.refresh_from_db()
+        fixture.profile.refresh_from_db()
+        fixture.functionality.refresh_from_db()
+        self.assertFalse(result.reindexed)
+        self.assertIsNone(result.active_index_id)
+        self.assertEqual(fixture.revision.status, ConfigurationRevision.Status.READY)
+        self.assertEqual(fixture.profile.current_revision_id, fixture.revision.pk)
+        self.assertEqual(
+            fixture.functionality.active_configuration_id,
+            fixture.profile.pk,
+        )
+
     def test_activates_non_index_change_without_rebuilding_index(self):
         fixture = create_configured_rag(suffix="activate").activate()
         active_index = fixture.create_ready_index()
         draft = create_draft_revision(fixture.profile, fixture.user)
-        draft.system_rules = "Izmijenjena pravila."
-        draft.save(update_fields=["system_rules"])
+        draft.knowledge_settings.system_prompt = "Izmijenjeni sistemski prompt."
+        draft.knowledge_settings.save(update_fields=["system_prompt"])
 
         with patch(
             "runtime_config.services.activation._build_candidate"
@@ -40,8 +61,8 @@ class ActivationRegressionTests(TestCase):
         fixture = create_configured_rag(suffix="activation-failure").activate()
         active_index = fixture.create_ready_index()
         draft = create_draft_revision(fixture.profile, fixture.user)
-        draft.chunk_size += 1
-        draft.save(update_fields=["chunk_size"])
+        draft.knowledge_settings.chunk_size += 1
+        draft.knowledge_settings.save(update_fields=["chunk_size"])
 
         with patch(
             "runtime_config.services.activation._build_candidate",

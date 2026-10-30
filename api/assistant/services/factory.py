@@ -12,8 +12,22 @@ from runtime_config.services import (
     build_assistant_configuration,
     configuration_revision_cache_token,
 )
+from runtime_config.services.api_keys import decrypt_api_key
 from vector.configuration import VectorStoreConfiguration
 from vector.factory import create_vector_store
+
+
+def create_language_model_client(
+    revision: ConfigurationRevision,
+) -> OpenAICompatibleClient:
+    return OpenAICompatibleClient(
+        url=f"{revision.llm_endpoint.base_url.rstrip('/')}/chat/completions",
+        api_key=decrypt_api_key(revision.llm_endpoint.encrypted_api_key),
+        model_name=revision.llm_model_name,
+        temperature=revision.llm_temperature,
+        max_tokens=revision.llm_max_tokens,
+        timeout_seconds=revision.llm_timeout_seconds,
+    )
 
 
 @lru_cache(maxsize=8)
@@ -25,8 +39,8 @@ def _build_assistant_service(
     vector_store_configuration: VectorStoreConfiguration,
 ) -> AssistantService:
     revision = ConfigurationRevision.objects.select_related(
-        "embedding_model",
-        "reranker_model",
+        "knowledge_settings__embedding_model",
+        "knowledge_settings__reranker_model",
         "llm_endpoint",
     ).get(pk=configuration_revision_id)
     index = KnowledgeBaseIndex.objects.get(
@@ -48,14 +62,7 @@ def _build_assistant_service(
         if configuration.use_reranking
         else None
     )
-    language_model = OpenAICompatibleClient(
-        url=configuration.openai_compatible_url,
-        api_key=configuration.llm_api_key,
-        model_name=configuration.llm_model_name,
-        temperature=configuration.llm_temperature,
-        max_tokens=configuration.llm_max_tokens,
-        timeout_seconds=configuration.llm_timeout_seconds,
-    )
+    language_model = create_language_model_client(revision)
     return AssistantService(configuration, retrieval, language_model, reranker)
 
 

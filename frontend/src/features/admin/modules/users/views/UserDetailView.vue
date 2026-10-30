@@ -2,6 +2,7 @@
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
 import AppInput from '../../../../../components/ui/AppInput.vue'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
+import CalendarAccountForm from '../components/CalendarAccountForm.vue'
 import UserForm from '../components/UserForm.vue'
 import { useUserDetail } from '../composables/useUserDetail'
 
@@ -20,6 +21,7 @@ const {
   passwordError,
   passwordSuccess,
   isOwnAccount,
+  calendarEnabled,
   load,
   save,
   changePassword,
@@ -157,6 +159,10 @@ const {
             </button>
           </form>
         </section>
+      </div>
+
+      <div v-if="calendarEnabled" class="mt-6">
+        <CalendarAccountForm :user-id="user.id" :read-only="!user.is_active" />
       </div>
     </template>
   </div>

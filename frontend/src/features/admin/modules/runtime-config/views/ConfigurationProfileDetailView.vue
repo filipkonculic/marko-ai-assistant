@@ -11,6 +11,7 @@ import { useConfigurationProfileDetail } from '../composables/useConfigurationPr
 
 const {
   functionalityCode,
+  functionality,
   profile,
   profileForm,
   revisions,
@@ -289,6 +290,7 @@ const revisionPagination = usePagination(revisionItems)
       :embedding-models="embeddingModels"
       :reranker-models="rerankerModels"
       :llm-models="llmModels"
+      :uses-knowledge-base="functionality?.uses_knowledge_base ?? false"
       :editable="formEditable"
       :saving="saving"
       :error="draftError"
@@ -301,6 +303,7 @@ const revisionPagination = usePagination(revisionItems)
       :impact="impact"
       :activating="activating"
       :error="activationError"
+      :uses-knowledge-base="functionality?.uses_knowledge_base ?? false"
       @activate="activateSelectedRevision"
     />
   </div>

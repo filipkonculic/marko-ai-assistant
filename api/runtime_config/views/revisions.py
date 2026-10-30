@@ -34,8 +34,8 @@ def _revision_records():
         "created_by",
         "activated_by",
         "llm_endpoint",
-        "embedding_model",
-        "reranker_model",
+        "knowledge_settings__embedding_model",
+        "knowledge_settings__reranker_model",
     )
 
 

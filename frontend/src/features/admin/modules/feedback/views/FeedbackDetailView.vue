@@ -2,6 +2,7 @@
 import AppIcon from '../../../../../components/ui/AppIcon.vue'
 import { sourceContent } from '../../../../../utils/sourceText'
 import AdminLoadingState from '../../../components/AdminLoadingState.vue'
+import CalendarFeedbackResult from '../components/CalendarFeedbackResult.vue'
 import {
   fallbackLabel,
   feedbackDateFormatter,
@@ -70,7 +71,7 @@ function sourceStatusClass(status: FeedbackSourceSelectionStatus) {
             class="rounded-card border border-border-subtle bg-surface p-6 shadow-paper sm:p-7"
           >
             <div class="flex items-center justify-between gap-4">
-              <h2 id="question-title" class="text-headline-sm text-primary">Pitanje</h2>
+              <h2 id="question-title" class="text-headline-sm text-primary">Upit</h2>
             </div>
             <p class="mt-5 whitespace-pre-wrap text-body-md text-primary">
               {{ feedback.question }}
@@ -78,6 +79,7 @@ function sourceStatusClass(status: FeedbackSourceSelectionStatus) {
           </section>
 
           <section
+            v-if="!feedback.calendar_proposal"
             aria-labelledby="answer-title"
             class="rounded-card border border-border-subtle bg-surface p-6 shadow-paper sm:p-7"
           >
@@ -96,7 +98,16 @@ function sourceStatusClass(status: FeedbackSourceSelectionStatus) {
             </p>
           </section>
 
-          <section aria-labelledby="sources-title">
+          <CalendarFeedbackResult
+            v-if="feedback.calendar_proposal"
+            :proposal="feedback.calendar_proposal"
+            :duration-ms="feedback.duration_ms"
+          />
+
+          <section
+            v-if="feedback.functionality.uses_knowledge_base"
+            aria-labelledby="sources-title"
+          >
             <h2 id="sources-title" class="text-headline-sm text-primary">Odabir izvora</h2>
             <p class="mt-1 text-body-md text-secondary">
               Retrieval rezultati i njihov prolazak do LLM konteksta.
@@ -279,7 +290,7 @@ function sourceStatusClass(status: FeedbackSourceSelectionStatus) {
                   <span v-else class="text-body-md text-secondary">Nije zabilježena</span>
                 </dd>
               </div>
-              <div>
+              <div v-if="feedback.functionality.uses_knowledge_base">
                 <dt class="text-code-sm text-secondary">ID indeksa baze znanja</dt>
                 <dd class="mt-1 text-label-md text-primary">
                   {{ feedback.index ? feedback.index.id : 'Nije zabilježen' }}

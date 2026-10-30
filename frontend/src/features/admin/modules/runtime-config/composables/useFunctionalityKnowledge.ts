@@ -48,9 +48,7 @@ export function useFunctionalityKnowledge(props: Readonly<{ functionality: Funct
       const allDocuments = await listDocuments()
       const memberDocumentIds = new Set(memberships.value.map(({ document_id }) => document_id))
       availableDocuments.value = allDocuments.filter(
-        (document) =>
-          document.current_version_id !== null &&
-          !memberDocumentIds.has(document.id),
+        (document) => document.current_version_id !== null && !memberDocumentIds.has(document.id),
       )
       importDialog.value?.showModal()
     } catch (error) {

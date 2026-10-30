@@ -57,7 +57,7 @@ const {
           <input
             v-model="search"
             type="search"
-            placeholder="Pretraži po pitanju, korisniku ili funkcionalnosti"
+            placeholder="Pretraži po upitu, korisniku ili funkcionalnosti"
             class="min-h-11 w-full rounded-control border border-border-subtle bg-surface pr-4 pl-10 text-body-md text-primary focus:border-secondary/50 focus:ring-2 focus:ring-border-subtle focus-visible:outline-none"
           />
         </label>
@@ -103,7 +103,7 @@ const {
               class="border-b border-border-subtle bg-surface-subtle text-code-sm text-secondary"
             >
               <tr>
-                <th class="px-5 py-3 font-normal">Pitanje</th>
+                <th class="px-5 py-3 font-normal">Upit</th>
                 <th class="px-5 py-3 font-normal">Funkcionalnost</th>
                 <th class="px-5 py-3 font-normal">Vrijeme</th>
                 <th class="px-5 py-3 font-normal"><span class="sr-only">Akcije</span></th>

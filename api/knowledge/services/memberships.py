@@ -56,6 +56,7 @@ def get_knowledge_base_for_functionality(code: str) -> KnowledgeBase:
         return KnowledgeBase.objects.select_related("functionality").get(
             functionality__code=code,
             functionality__is_active=True,
+            functionality__uses_knowledge_base=True,
         )
     except KnowledgeBase.DoesNotExist as error:
         raise KnowledgeBaseNotConfiguredError(
@@ -75,8 +76,8 @@ def _reserve_rebuild(
         knowledge_base = (
             KnowledgeBase.objects.select_for_update(of=("self",))
             .select_related(
-                "functionality__active_configuration__current_revision__embedding_model",
-                "functionality__active_configuration__current_revision__reranker_model",
+                "functionality__active_configuration__current_revision__knowledge_settings__embedding_model",
+                "functionality__active_configuration__current_revision__knowledge_settings__reranker_model",
                 "functionality__active_configuration__current_revision__llm_endpoint",
             )
             .get(pk=knowledge_base.pk)

@@ -4,6 +4,7 @@ import { errorMessage } from '../../../../../services/http'
 import { useAuthStore } from '../../../../auth/stores/auth'
 import { listGroups } from '../../groups/services/groups'
 import type { Group } from '../../groups/types'
+import { listFunctionalities } from '../../runtime-config/services/runtimeConfig'
 import { getUser, updateUser, updateUserPassword } from '../services/users'
 import type { AdminUser, UserPayload } from '../types'
 
@@ -48,6 +49,7 @@ export function useUserDetail() {
   const passwordError = ref('')
   const passwordSuccess = ref('')
   const isOwnAccount = computed(() => auth.user?.id === userId.value)
+  const calendarEnabled = ref(false)
 
   async function load() {
     if (!Number.isInteger(userId.value) || userId.value < 1) {
@@ -57,9 +59,16 @@ export function useUserDetail() {
     loading.value = true
     loadError.value = ''
     try {
-      const [userValue, groupValues] = await Promise.all([getUser(userId.value), listGroups()])
+      const [userValue, groupValues, functionalities] = await Promise.all([
+        getUser(userId.value),
+        listGroups(),
+        listFunctionalities(),
+      ])
       user.value = userValue
       groups.value = groupValues
+      calendarEnabled.value = functionalities.some(
+        (functionality) => functionality.code === 'calendar' && functionality.is_active,
+      )
       form.value = userForm(userValue)
     } catch (error) {
       loadError.value = errorMessage(error)
@@ -131,6 +140,7 @@ export function useUserDetail() {
     passwordError,
     passwordSuccess,
     isOwnAccount,
+    calendarEnabled,
     load,
     save,
     changePassword,

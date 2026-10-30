@@ -15,6 +15,7 @@ from runtime_config.services.runtime import (
     FunctionalityRuntime,
     build_assistant_configuration,
     configuration_revision_cache_token,
+    get_active_configuration_revision,
     get_functionality_runtime,
 )
 
@@ -26,6 +27,7 @@ __all__ = [
     "deactivate_configuration_profile",
     "deactivate_functionality",
     "configuration_revision_cache_token",
+    "get_active_configuration_revision",
     "get_functionality_runtime",
     "create_draft_revision",
     "create_empty_draft_revision",

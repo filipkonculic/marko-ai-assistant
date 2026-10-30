@@ -126,7 +126,7 @@ class AssistantService:
         prompt = build_prompt(
             question,
             context,
-            self.configuration.system_rules,
+            self.configuration.system_prompt,
             self.configuration.fallback_answer,
         )
         answer = self.generator.generate(prompt)

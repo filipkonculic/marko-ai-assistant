@@ -1,5 +1,5 @@
-type RagAvailability = 'available' | 'unavailable'
-type RagRebuildStatus = 'idle' | 'processing' | 'failed'
+type FunctionalityAvailability = 'available' | 'unavailable'
+type RebuildStatus = 'idle' | 'processing' | 'failed'
 
 export interface Functionality {
   id: number
@@ -7,8 +7,9 @@ export interface Functionality {
   name: string
   description: string
   is_active: boolean
-  availability: RagAvailability
-  rebuild_status: RagRebuildStatus
+  uses_knowledge_base: boolean
+  availability: FunctionalityAvailability
+  rebuild_status: RebuildStatus
   active_profile_id: number | null
   active_revision_id: number | null
   knowledge_base_id: number | null
@@ -35,14 +36,23 @@ export interface ConfigurationRevision {
   version: number
   status: RevisionStatus
   based_on_id: number | null
-  system_rules: string
-  fallback_answer: string
   llm_endpoint: number | null
   llm_endpoint_name: string | null
   llm_model_name: string
   llm_temperature: number | null
   llm_max_tokens: number | null
   llm_timeout_seconds: number | null
+  knowledge_settings: KnowledgeBaseRevisionSettings | null
+  created_by_username: string | null
+  activated_by_username: string | null
+  activated_at: string | null
+  activation_error: string
+  created_at: string
+}
+
+export interface KnowledgeBaseRevisionSettings {
+  system_prompt: string
+  fallback_answer: string
   retrieval_top_k: number | null
   min_relevance_score: number | null
   use_reranking: boolean
@@ -54,34 +64,14 @@ export interface ConfigurationRevision {
   embedding_model: number | null
   chunk_size: number | null
   vector_store_implementation: string
-  created_by_username: string | null
-  activated_by_username: string | null
-  activated_at: string | null
-  activation_error: string
-  created_at: string
 }
 
 export type RevisionPayload = Pick<
   ConfigurationRevision,
-  | 'system_rules'
-  | 'fallback_answer'
-  | 'llm_endpoint'
-  | 'llm_model_name'
-  | 'llm_temperature'
-  | 'llm_max_tokens'
-  | 'llm_timeout_seconds'
-  | 'retrieval_top_k'
-  | 'min_relevance_score'
-  | 'use_reranking'
-  | 'reranker_model'
-  | 'rerank_top_k'
-  | 'min_rerank_score'
-  | 'use_rerank_score_margin'
-  | 'rerank_score_margin'
-  | 'embedding_model'
-  | 'chunk_size'
-  | 'vector_store_implementation'
->
+  'llm_endpoint' | 'llm_model_name' | 'llm_temperature' | 'llm_max_tokens' | 'llm_timeout_seconds'
+> & {
+  knowledge_settings?: KnowledgeBaseRevisionSettings
+}
 
 export interface LlmEndpoint {
   id: number

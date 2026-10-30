@@ -1,3 +1,5 @@
+import type { CalendarEventProposal } from '../calendar/types'
+
 export type ChatSource = string
 
 export interface ChatFunctionality {
@@ -8,7 +10,6 @@ export interface ChatFunctionality {
 type MessageRole = 'user' | 'assistant' | 'system'
 type MessageStatus = 'pending' | 'completed' | 'failed'
 export type MessageRating = 'like' | 'dislike'
-
 export interface MessageSource {
   position: number
   chunk_id: string
@@ -23,6 +24,7 @@ export interface MessageSource {
 
 export interface Message {
   id: number
+  functionality_code: string
   role: MessageRole
   content: string
   sequence_number: number
@@ -30,6 +32,7 @@ export interface Message {
   error_code: string
   rating: MessageRating | null
   sources: MessageSource[]
+  calendar_proposal: CalendarEventProposal | null
   created_at: string
   completed_at: string | null
 }

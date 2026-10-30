@@ -1,11 +1,15 @@
-REVISION_EDITABLE_FIELDS = (
-    "system_rules",
-    "fallback_answer",
+COMMON_REVISION_EDITABLE_FIELDS = (
     "llm_endpoint",
     "llm_model_name",
     "llm_temperature",
     "llm_max_tokens",
     "llm_timeout_seconds",
+)
+
+
+KNOWLEDGE_REVISION_EDITABLE_FIELDS = (
+    "system_prompt",
+    "fallback_answer",
     "retrieval_top_k",
     "min_relevance_score",
     "use_reranking",

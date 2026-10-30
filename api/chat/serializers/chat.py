@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from chat.functionality_results import serialize_message_result
 from chat.models import Conversation, Message, MessageFeedback, MessageSource
 from runtime_config.models import Functionality
 
@@ -62,6 +63,10 @@ class MessageSerializer(serializers.ModelSerializer):
         source="functionality.code",
         read_only=True,
     )
+    calendar_proposal = serializers.SerializerMethodField()
+
+    def get_calendar_proposal(self, message):
+        return serialize_message_result(message)
 
     def get_rating(self, message):
         feedback_entries = getattr(message, "current_user_feedback", [])
@@ -89,6 +94,7 @@ class MessageSerializer(serializers.ModelSerializer):
             "error_code",
             "rating",
             "sources",
+            "calendar_proposal",
             "created_at",
             "completed_at",
         ]

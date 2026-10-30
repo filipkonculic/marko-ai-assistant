@@ -187,9 +187,7 @@ const {
           {{ users.length ? 'Nema rezultata' : 'Nema korisnika' }}
         </h2>
         <p class="mt-2 text-body-md text-secondary">
-          {{
-            users.length ? 'Promijenite pretragu.' : 'Kreirajte prvi korisnički nalog.'
-          }}
+          {{ users.length ? 'Promijenite pretragu.' : 'Kreirajte prvi korisnički nalog.' }}
         </p>
       </div>
     </section>

@@ -58,7 +58,7 @@ const {
       href="#chat-question"
       class="sr-only z-50 rounded-control bg-surface p-3 text-label-md focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
     >
-      Pređi na pitanje
+      Pređi na upit
     </a>
     <aside
       aria-label="Bočni meni"
@@ -155,7 +155,11 @@ const {
             :messages="currentConversation.messages"
             :participant-name="participantName"
             :interactive="canInteract"
+            :calendar-proposal-busy-ids="chat.calendarProposalBusyIds"
+            :calendar-proposal-errors="chat.calendarProposalErrors"
             @rate-message="chat.toggleMessageRating"
+            @confirm-calendar-proposal="chat.confirmCalendarProposal"
+            @cancel-calendar-proposal="chat.cancelCalendarProposal"
           />
           <ChatWelcome v-else />
           <p

@@ -15,7 +15,7 @@ const { functionalities, loading, loadError, search, filteredFunctionalities, lo
     <header class="border-b border-border-subtle pb-7">
       <h1 class="font-editorial text-headline-lg text-primary">Funkcionalnosti</h1>
       <p class="mt-2 max-w-reading text-body-md text-secondary">
-        Upravljajte funkcionalnostima, njihovim konfiguracijama i bazama znanja.
+        Upravljajte funkcionalnostima i njihovim postavkama.
       </p>
     </header>
     <section aria-label="Pregled funkcionalnosti" class="mt-7">

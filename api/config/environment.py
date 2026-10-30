@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import dotenv_values
@@ -10,8 +11,8 @@ class Environment:
         self.base_dir = base_dir
         self.file_values = dotenv_values(base_dir.parent / ".env")
 
-    def string(self, name: str) -> str:
-        configured = os.environ.get(name, self.file_values.get(name))
+    def string(self, name: str, default: str | None = None) -> str:
+        configured = os.environ.get(name, self.file_values.get(name, default))
         if configured is None:
             raise ImproperlyConfigured(f"Missing required configuration: {name}")
         return str(configured)
@@ -44,6 +45,22 @@ class Environment:
                 f"Configuration {name} must be an integer."
             ) from exc
 
+    def positive_integer(self, name: str, default: str | None = None) -> int:
+        value = self.integer(name, default)
+        if value <= 0:
+            raise ImproperlyConfigured(f"Configuration {name} must be positive.")
+        return value
+
+    def timezone_name(self, name: str, default: str | None = None) -> str:
+        value = self.string(name, default)
+        try:
+            ZoneInfo(value)
+        except ZoneInfoNotFoundError as exc:
+            raise ImproperlyConfigured(
+                f"Configuration {name} must be a valid IANA timezone."
+            ) from exc
+        return value
+
     def number(self, name: str) -> float:
         try:
             return float(self.string(name))
@@ -73,6 +90,14 @@ def load_static_configuration(base_dir: Path) -> dict:
     return {
         "SECRET_KEY": environment.string("DJANGO_SECRET_KEY"),
         "CONFIG_ENCRYPTION_KEY": environment.string("CONFIG_ENCRYPTION_KEY"),
+        "NEXTCLOUD_BASE_URL": environment.string("NEXTCLOUD_BASE_URL", "").rstrip("/"),
+        "NEXTCLOUD_VERIFY_SSL": environment.boolean("NEXTCLOUD_VERIFY_SSL", "true"),
+        "CALENDAR_TIME_ZONE": environment.timezone_name(
+            "CALENDAR_TIME_ZONE", "Europe/Warsaw"
+        ),
+        "CALENDAR_DEFAULT_DURATION_MINUTES": environment.positive_integer(
+            "CALENDAR_DEFAULT_DURATION_MINUTES", "60"
+        ),
         "DEBUG": environment.boolean("DJANGO_DEBUG"),
         "ALLOWED_HOSTS": environment.string_list(
             "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver"
