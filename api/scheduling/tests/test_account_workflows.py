@@ -11,7 +11,7 @@ from scheduling.models import NextcloudCalendarAccount
 
 
 @override_settings(NEXTCLOUD_BASE_URL="https://nextcloud.example.test")
-class CalendarAccountApiTests(APITestCase):
+class CalendarAccountWorkflowTests(APITestCase):
     def setUp(self):
         self.admin = create_user(suffix="calendar-admin")
         self.admin.is_staff = True

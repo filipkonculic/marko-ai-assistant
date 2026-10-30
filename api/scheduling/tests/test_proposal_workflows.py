@@ -22,7 +22,7 @@ from scheduling.models import CalendarEventProposal, NextcloudCalendarAccount
 
 
 @override_settings(NEXTCLOUD_BASE_URL="http://nextcloud.test")
-class CalendarProposalAPITests(APITestCase):
+class CalendarProposalWorkflowTests(APITestCase):
     def setUp(self):
         self.user = create_user(suffix="proposal-api")
         self.other_user = create_user(suffix="proposal-api-other")

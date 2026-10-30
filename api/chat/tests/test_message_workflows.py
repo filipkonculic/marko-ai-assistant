@@ -11,7 +11,7 @@ from runtime_config.exceptions import FunctionalityNotConfiguredError
 from runtime_config.tests.factories import create_configured_rag, create_user
 
 
-class MessageApiRegressionTests(APITestCase):
+class ConversationMessageWorkflowTests(APITestCase):
     def setUp(self):
         self.fixture = create_configured_rag(suffix="chat-api").activate()
         self.index = self.fixture.create_ready_index()
@@ -99,7 +99,7 @@ class MessageApiRegressionTests(APITestCase):
         )
 
 
-class MessageServiceRegressionTests(APITestCase):
+class FailedMessageWorkflowTests(APITestCase):
     def test_assistant_failure_marks_pending_message_as_failed(self):
         fixture = create_configured_rag(suffix="chat-failure").activate()
         index = fixture.create_ready_index()

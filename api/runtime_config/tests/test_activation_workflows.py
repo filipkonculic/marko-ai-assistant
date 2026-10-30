@@ -10,7 +10,7 @@ from runtime_config.services.revisions import create_draft_revision
 from runtime_config.tests.factories import create_configured_rag
 
 
-class ActivationRegressionTests(TestCase):
+class ConfigurationActivationWorkflowTests(TestCase):
     def test_activates_non_knowledge_functionality_without_index(self):
         fixture = create_configured_rag(suffix="non-knowledge")
         fixture.revision.knowledge_settings.delete()

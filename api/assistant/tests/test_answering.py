@@ -36,7 +36,7 @@ def _candidate(**overrides):
     return values
 
 
-class AssistantServiceRegressionTests(SimpleTestCase):
+class AssistantAnsweringTests(SimpleTestCase):
     def test_returns_fallback_without_calling_model_when_retrieval_is_empty(self):
         retrieval = Mock()
         retrieval.search.return_value = []
