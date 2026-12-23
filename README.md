@@ -1,97 +1,75 @@
-# Marko AI assistant
+# Marko - Modular AI Assistant
 
-Marko is a self-hosted assistant with retrieval-augmented chat, versioned runtime
-configuration, answer feedback, document management, and optional Nextcloud
-calendar event creation.
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/d173a87d-93e4-4a17-be2a-71874a1f005b" alt="Marko mascot" width="75" />
+</p>
 
-The application consists of two containers:
+<p align="center">
+  <strong>A modular AI assistant with Retrieval-Augmented Generation (RAG) and controlled agent capabilities for business environments.</strong>
+</p>
 
-- `frontend`: Vue build served by Nginx, with `/api/` proxied to Django;
-- `api`: Django served by Gunicorn.
+<p align="center">
+  <img src="https://img.shields.io/badge/Django-Backend-092E20?logo=django&logoColor=white" alt="Django Backend" />
+  <img src="https://img.shields.io/badge/Vue.js-Frontend-4FC08D?logo=vuedotjs&logoColor=white" alt="Vue.js Frontend" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL Database" />
+  <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white" alt="Docker Containerized" />
+</p>
 
-PostgreSQL, the SMTP server, the OpenAI-compatible LLM endpoint, and Nextcloud are
-external. A new database contains only the system records created by migrations;
-demo content is not installed.
+## Overview
 
-## Requirements
+**Marko** is a self-hosted AI assistant that combines RAG-based chat, document management, and human-in-the-loop actions. It answers questions against your own documents with source references and handles calendar event creation via Nextcloud by generating structured proposals for you to approve before anything executes.
 
-- Docker with Compose;
-- PostgreSQL with the `pgvector` extension;
-- an SMTP server;
-- an OpenAI-compatible chat-completions endpoint;
-- Nextcloud with CalDAV access when calendar integration is enabled.
+https://github.com/user-attachments/assets/c02620ca-82db-4798-ae0a-aa91e2f1bf70
 
-## Deployment
+## Key Features
 
-```powershell
-Copy-Item .env.example .env
-docker compose up -d --build
-```
+- **Knowledge-based conversations**: RAG pipeline with semantic retrieval, reranking, grounded generation, and source references.
+- **Document & knowledge management**: Document upload, versioning, chunking, indexing, and persistent vector storage.
+- **Controlled agent actions**: Natural-language calendar event proposals via Nextcloud, validated and reviewed by the user before execution.
+- **Administration & configuration**: User and group management, configurable OpenAI-compatible LLM endpoints, versioned runtime settings, and response feedback.
 
-Before starting, configure the database, SMTP server, public host/origin,
-frontend URL, secrets, and initial administrator in `.env`. The API applies
-migrations and creates the administrator automatically. The account is created
-only when its username does not already exist.
+## How RAG Works
 
-The external PostgreSQL server must have the pgvector server extension
-installed before the API applies migrations.
+**1. Document indexing**
 
-Generate the required secrets with:
+1. Documents are uploaded and segmented into smaller chunks.
+2. Sentence Transformers generates vector embeddings for each segment.
+3. Embeddings and metadata are persisted in the vector store (pgvector or NumPy).
 
-```powershell
-python -c "import secrets; print(secrets.token_urlsafe(64))"
-python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
-```
+**2. Query and response generation**
 
-After signing in, configure the LLM endpoint, profile, permissions, and
-documents through the application.
+1. The user's question is embedded into a vector.
+2. Candidate segments are retrieved via semantic similarity and reranked.
+3. The LLM generates a grounded answer from the top context with source references.
 
-For calendar event creation, configure the trusted Nextcloud server in `.env`,
-then open each user's administration page and save their Nextcloud username,
-app password, and writable destination calendar. App passwords are encrypted at
-rest with `CONFIG_ENCRYPTION_KEY`.
+## Technology Stack
 
-## Configuration notes
+| Area                   | Technologies                                  |
+| ---------------------- | --------------------------------------------- |
+| Backend & API          | Python, Django, Django REST Framework         |
+| Frontend               | Vue.js 3, TypeScript, Vite, Pinia, Vue Router |
+| Database & Vectors     | PostgreSQL, pgvector, NumPy                   |
+| Embeddings & Reranking | Sentence Transformers                         |
+| Document Processing    | python-docx                                   |
+| AI Integration         | OpenAI-compatible LLM endpoints               |
+| Calendar Integration   | Nextcloud, CalDAV                             |
+| Deployment & Serving   | Docker, Docker Compose, Gunicorn, Nginx       |
 
-- `DB_HOST` is used when Django runs directly on the host.
-- `DOCKER_DB_HOST` is used inside the API container. For PostgreSQL running on
-  Docker Desktop's host, use `host.docker.internal`.
-- `DJANGO_ALLOWED_HOSTS` contains host names; `DJANGO_CSRF_TRUSTED_ORIGINS`
-  contains complete public origins including the scheme.
-- `CONFIG_ENCRYPTION_KEY` encrypts stored endpoint API keys and must remain
-  unchanged after deployment.
-- `NEXTCLOUD_BASE_URL` is the trusted Nextcloud server root. Keep
-  `NEXTCLOUD_VERIFY_SSL=true` for HTTPS deployments; disable verification only
-  for an explicitly trusted local development server.
-- `CALENDAR_TIME_ZONE` must be an IANA timezone name. It controls interpretation
-  of calendar requests without an explicit UTC offset.
-- `EMAIL_HOST` is used when Django runs directly on the host;
-  `DOCKER_EMAIL_HOST` is used inside the API container. `EMAIL_PORT` and
-  `DEFAULT_FROM_EMAIL` configure the SMTP connection and sender.
-- `FRONTEND_BASE_URL` is the public frontend URL used in password-reset links;
-  `PASSWORD_RESET_TIMEOUT` defines their lifetime in seconds.
-- The LLM does not need to be available while the application starts.
+## Architecture
 
-## Production checklist
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/83982ba3-d5d3-483b-a060-3dd31884c4db" alt="Marko architecture" width="750" />
+</p>
 
-- replace every placeholder credential in `.env`;
-- serve the application through HTTPS;
-- enable secure session and CSRF cookies, SSL redirect, and HSTS;
-- keep Nextcloud certificate verification enabled;
-- restrict `DJANGO_ALLOWED_HOSTS` and trusted CSRF origins to public endpoints;
-- keep `.env`, database backups, and the application-data volume private.
+The frontend is served via Nginx and the Django backend runs behind Gunicorn, orchestrated with Docker Compose. PostgreSQL handles relational data, while vector storage can be switched between pgvector and a NumPy-based backend via configuration. External services include configurable LLM endpoints, Nextcloud, and SMTP.
 
-## Persistent data
+## Roadmap
 
-PostgreSQL stores application records and pgvector embeddings. The
-`application-data` volume stores documents, NumPy vector indexes, and downloaded
-embedding/reranking models. Back up both PostgreSQL and the application volume.
+- Email, Slack, and Jira integrations.
+- Hybrid search combining semantic and keyword retrieval.
+- Support for additional document formats and knowledge sources.
+- Multi-step business workflows.
 
-Do not run `docker compose down --volumes` unless those runtime files should be
-deleted.
+## Author
 
-Changing `DJANGO_SUPERUSER_PASSWORD` after account creation does not change the
-existing password. Use Django's `changepassword` command instead.
-
-Local API and frontend startup details are in `api/README.md` and
-`frontend/README.md`.
+**Filip Konculić** ([GitHub](https://github.com/filipkonculic))
